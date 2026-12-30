@@ -9,13 +9,13 @@
  * is reflected immediately. The backend re-checks every rule and its errors are
  * surfaced. Administrators also cancel the match or reopen a cancelled one, and
  * get the link to record or correct the score and,
- * while the match is planned, the actions that mark arrivals, generate balanced
- * rosters and manage the substitutions.
+ * while the match is planned, the actions that record the players' answers and
+ * arrivals, generate balanced rosters and manage the substitutions.
  */
 import type { ApiError } from '~/types/api'
 import type { AttendanceArrival, AttendanceStatus, AttendanceType } from '~/types/attendance'
 import { MatchStatus, type MatchType } from '~/types/match'
-import type { Player } from '~/types/player'
+import { PlayerStatus, type Player } from '~/types/player'
 
 // The backend maximum: the group has 20–30 players, so the list fits one page.
 const PER_PAGE = 100
@@ -26,7 +26,7 @@ const id = Number(route.params.id)
 const { user, isAdmin } = useAuth()
 const { fetchOne, generateTeams, loading: generating, error: generateError } = useMatches()
 const { cancel, reopen, loading: changingStatus, error: statusError } = useMatches()
-const { fetchOne: fetchPlayer } = usePlayers()
+const { players, fetchList: fetchPlayers, fetchOne: fetchPlayer } = usePlayers()
 const { attendances, saving, error, fetchList, confirm, updateArrival } = useAttendance(id)
 
 const match = ref<MatchType | null>(null)
@@ -40,6 +40,7 @@ try {
     fetchOne(id),
     playerId === null ? null : fetchPlayer(playerId),
     fetchList({ per_page: PER_PAGE }),
+    isAdmin.value ? fetchPlayers({ status: PlayerStatus.Active, per_page: PER_PAGE }) : null,
   ])
   match.value = loadedMatch
   player.value = loadedPlayer
@@ -53,6 +54,16 @@ const isFinished = computed(() => match.value?.status === MatchStatus.Finished)
 const ownStatus = computed(
   () => attendances.value.find((current) => current.playerId === playerId)?.status ?? null,
 )
+
+/** The active players still to answer; loaded for administrators only. */
+const unanswered = computed(() => {
+  if (!isAdmin.value) return []
+
+  const answered = new Set(attendances.value.map((current) => current.playerId))
+  return players.value
+    .filter((current) => !answered.has(current.id))
+    .sort((a, b) => a.name.localeCompare(b.name))
+})
 
 /** Cancel the match, or reopen it once cancelled. */
 async function onToggleCancelled() {
@@ -71,11 +82,9 @@ async function onGenerateTeams() {
   }
 }
 
-async function onConfirm(status: AttendanceStatus) {
-  if (!player.value) return
-
+async function onAnswer(answering: Player, status: AttendanceStatus) {
   try {
-    await confirm(player.value, status)
+    await confirm(answering, status)
   } catch {
     // Captured in `error` by useAttendance and rendered below.
   }
@@ -203,7 +212,11 @@ async function onArrival(attendance: AttendanceType, arrival: AttendanceArrival)
 
       <section v-if="player && isPlanned" class="flex flex-col gap-3">
         <h2 class="text-lg font-semibold text-default">Your attendance</h2>
-        <AttendanceConfirm :current="ownStatus" :saving="saving" @confirm="onConfirm" />
+        <AttendanceConfirm
+          :current="ownStatus"
+          :saving="saving"
+          @confirm="onAnswer(player, $event)"
+        />
         <p class="text-sm text-muted">
           Answer by 12:00 on match day. Later answers lose the starting place.
         </p>
@@ -212,12 +225,16 @@ async function onArrival(attendance: AttendanceType, arrival: AttendanceArrival)
       <section class="flex flex-col gap-3">
         <h2 class="text-lg font-semibold text-default">Confirmation list</h2>
         <p v-if="isAdmin && isPlanned" class="text-sm text-muted">
-          Late players start on the bench and no-shows are left out. Generate the teams again after
-          changing an arrival.
+          Record the answers players gave elsewhere. After 12:00 on match day they are marked late;
+          set who answered in time back to on time. Late players start on the bench and no-shows are
+          left out. Generate the teams again after any change.
         </p>
         <AttendanceList
           :attendances="attendances"
+          :unanswered="unanswered"
           :editable="isAdmin && isPlanned"
+          :saving="saving"
+          @answer="onAnswer"
           @arrival="onArrival"
         />
       </section>

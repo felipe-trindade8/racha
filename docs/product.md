@@ -208,7 +208,8 @@ Business rules:
   without notice: no answer, or confirmed and did not show up. Any other answer
   is notice. Matches that were cancelled or have no attendance and no roster do
   not count. Nobody is deactivated automatically.
-- An administrator can correct the arrival while the match is `planned`.
+- While the match is `planned`, an administrator can record or correct the answer
+  of any active player, for example one given on WhatsApp, and their arrival.
 
 ### FinancialTransaction
 

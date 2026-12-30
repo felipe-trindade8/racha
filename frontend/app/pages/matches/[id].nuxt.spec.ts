@@ -4,6 +4,7 @@ import { flushPromises, type VueWrapper } from '@vue/test-utils'
 import { ref } from 'vue'
 import MatchPage from './[id].vue'
 import AttendanceConfirm from '~/components/AttendanceConfirm.vue'
+import AttendanceList from '~/components/AttendanceList.vue'
 import type { ApiError } from '~/types/api'
 import { AttendanceArrival, AttendanceStatus, type AttendanceType } from '~/types/attendance'
 import { MatchStatus, type MatchType } from '~/types/match'
@@ -39,7 +40,14 @@ mockNuxtImport('useMatches', () => () => ({
   loading: ref(false),
   error: generateError,
 }))
-mockNuxtImport('usePlayers', () => () => ({ fetchOne: fetchPlayer }))
+const players = ref<Player[]>([])
+const fetchPlayers = vi.fn()
+
+mockNuxtImport('usePlayers', () => () => ({
+  players,
+  fetchList: fetchPlayers,
+  fetchOne: fetchPlayer,
+}))
 mockNuxtImport('useAttendance', () => () => ({ attendances, saving, error, fetchList, confirm }))
 mockNuxtImport('useAuth', () => () => ({ user, isAuthenticated, isAdmin, fetchUser: vi.fn() }))
 mockNuxtImport('useRoute', () => () => ({ params: { id: '7' } }))
@@ -99,6 +107,7 @@ describe('match detail page', () => {
   beforeEach(() => {
     vi.resetAllMocks()
     attendances.value = []
+    players.value = []
     saving.value = false
     error.value = null
     generateError.value = null
@@ -173,6 +182,29 @@ describe('match detail page', () => {
     expect(fetchPlayer).not.toHaveBeenCalled()
     expect(wrapper.findComponent(AttendanceConfirm).exists()).toBe(false)
     expect(wrapper.text()).toContain('Bia')
+  })
+
+  it('lets an administrator answer for the players who have not', async () => {
+    isAdmin.value = true
+    players.value = [caio, bia, ana]
+    attendances.value = [makeAttendance(ana, AttendanceStatus.Available)]
+    const wrapper = await mountSuspended(MatchPage)
+    const list = wrapper.findComponent(AttendanceList)
+
+    expect(fetchPlayers).toHaveBeenCalledWith({ status: PlayerStatus.Active, per_page: 100 })
+    expect(list.props('unanswered')).toEqual([bia, caio])
+
+    list.vm.$emit('answer', bia, AttendanceStatus.Missing)
+    await flushPromises()
+    expect(confirm).toHaveBeenCalledWith(bia, AttendanceStatus.Missing)
+  })
+
+  it('does not load the other players for a player', async () => {
+    players.value = [bia]
+    const wrapper = await mountSuspended(MatchPage)
+
+    expect(fetchPlayers).not.toHaveBeenCalled()
+    expect(wrapper.text()).not.toContain('Bia')
   })
 
   it('locks the confirmation once the match is finished', async () => {

@@ -80,9 +80,41 @@ describe('AttendanceList', () => {
 
     // USelect is generic, which the test utils do not type as a component.
     const selects = wrapper.findAllComponents(USelect) as unknown as VueWrapper[]
-    expect(selects).toHaveLength(1)
-    selects[0]!.vm.$emit('update:modelValue', AttendanceArrival.Late)
+    const arrivals = selects.filter((s) =>
+      String(s.vm.$attrs['aria-label']).startsWith('Arrival of'),
+    )
+    expect(arrivals).toHaveLength(1)
+    arrivals[0]!.vm.$emit('update:modelValue', AttendanceArrival.Late)
 
     expect(wrapper.emitted('arrival')).toEqual([[ana, AttendanceArrival.Late]])
+  })
+
+  it('emits the answer chosen for unanswered and answered players when editable', async () => {
+    const ana = makeAttendance(1, 'Ana')
+    const { player: bia } = makeAttendance(2, 'Bia')
+    const wrapper = await mountSuspended(AttendanceList, {
+      props: { attendances: [ana], unanswered: [bia], editable: true },
+    })
+
+    expect(wrapper.get('[aria-labelledby="attendance-unanswered"] li').text()).toContain('Bia')
+    const answerOf = (name: string) =>
+      (wrapper.findAllComponents(USelect) as unknown as VueWrapper[]).find(
+        (s) => s.vm.$attrs['aria-label'] === `Answer of ${name}`,
+      )!
+    answerOf('Bia').vm.$emit('update:modelValue', AttendanceStatus.Available)
+    answerOf('Ana').vm.$emit('update:modelValue', AttendanceStatus.Missing)
+
+    expect(wrapper.emitted('answer')).toEqual([
+      [bia, AttendanceStatus.Available],
+      [ana.player, AttendanceStatus.Missing],
+    ])
+  })
+
+  it('hides the unanswered players unless editable', async () => {
+    const wrapper = await mountSuspended(AttendanceList, {
+      props: { attendances: [], unanswered: [makeAttendance(1, 'Ana').player] },
+    })
+
+    expect(wrapper.text()).toBe('No confirmations yet.')
   })
 })
