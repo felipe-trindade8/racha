@@ -1,0 +1,137 @@
+<?php
+
+use App\Models\Attendance;
+use App\Models\GameMatch;
+use App\Models\Player;
+use App\Models\Position;
+use App\Models\TeamPlayer;
+use App\Models\User;
+use App\Services\TeamBalanceService;
+use Database\Seeders\PositionSeeder;
+use Illuminate\Support\Collection;
+
+beforeEach(function (): void {
+    $this->match = GameMatch::factory()->withTeams()->create();
+    $this->uri = "/api/v1/matches/{$this->match->id}/teams/generate";
+    $this->adminToken = User::factory()->administrator()->create()->createToken('api')->plainTextToken;
+});
+
+/** Confirm a new available player with the given rating for the match. */
+function confirmPlayer(GameMatch $match, int $rating = 3): Player
+{
+    $player = Player::factory()->create(['rating' => $rating]);
+    Attendance::factory()->forMatch($match)->forPlayer($player)->confirmed()->create();
+
+    return $player;
+}
+
+/** The ids of the players rostered on either team of the match. */
+function rosteredPlayerIds(GameMatch $match): Collection
+{
+    return TeamPlayer::whereIn('game_match_team_id', [$match->team_a_id, $match->team_b_id])->pluck('player_id');
+}
+
+it('splits the available players into two balanced rosters', function (): void {
+    $players = collect([5, 5, 4, 3, 2, 1])->map(fn (int $rating): Player => confirmPlayer($this->match, $rating));
+
+    $teams = $this->withToken($this->adminToken)
+        ->postJson($this->uri)
+        ->assertOk()
+        ->json('data.teams');
+
+    $ratings = collect($teams)->map(fn (array $team) => collect($team['players'])->pluck('player.rating'));
+
+    expect($ratings[0])->toHaveCount(3)
+        ->and($ratings[1])->toHaveCount(3)
+        ->and($ratings[0]->sum())->toBe(10)
+        ->and($ratings[1]->sum())->toBe(10)
+        ->and(rosteredPlayerIds($this->match)->sort()->values()->all())->toBe($players->pluck('id')->all());
+});
+
+it('rosters only active players confirmed as available for this match', function (): void {
+    $expected = [confirmPlayer($this->match)->id, confirmPlayer($this->match)->id];
+
+    Attendance::factory()->forMatch($this->match)->confirmed()->injured()->create();
+    Attendance::factory()->forMatch($this->match)->confirmed()->missing()->create();
+    Attendance::factory()->forMatch($this->match)->create();
+    Attendance::factory()->confirmed()->create();
+    confirmPlayer($this->match)->update(['status' => 'inactive']);
+
+    $this->withToken($this->adminToken)->postJson($this->uri)->assertOk();
+
+    expect(rosteredPlayerIds($this->match)->sort()->values()->all())->toBe($expected);
+});
+
+it('replaces the previous rosters', function (): void {
+    TeamPlayer::factory()->forTeam($this->match->fresh()->teamA)->create();
+    $expected = [confirmPlayer($this->match)->id, confirmPlayer($this->match)->id];
+
+    $this->withToken($this->adminToken)->postJson($this->uri)->assertOk();
+    $this->withToken($this->adminToken)->postJson($this->uri)->assertOk();
+
+    expect(rosteredPlayerIds($this->match)->sort()->values()->all())->toBe($expected);
+});
+
+it('spreads the positions between the teams and lines the players up', function (): void {
+    $this->seed(PositionSeeder::class);
+    [$goalkeeper, $forward] = [Position::firstWhere('code', 'GK'), Position::firstWhere('code', 'FWD')];
+    foreach ([$goalkeeper, $goalkeeper, $forward, $forward] as $position) {
+        confirmPlayer($this->match)->positions()->attach($position);
+    }
+
+    $teams = $this->withToken($this->adminToken)->postJson($this->uri)->assertOk()->json('data.teams');
+
+    foreach ($teams as $team) {
+        expect(collect($team['players'])->pluck('positionId')->sort()->values()->all())
+            ->toBe([$goalkeeper->id, $forward->id]);
+    }
+});
+
+it('keeps sizes within one player and averages close for any group size', function (int $size): void {
+    mt_srand($size);
+    $players = Player::factory()
+        ->count($size)
+        ->sequence(fn (): array => ['rating' => mt_rand(1, 5)])
+        ->create()
+        ->load('positions');
+
+    [$teamA, $teamB] = app(TeamBalanceService::class)->split($players->all());
+    $average = fn (array $team): float => collect($team)->avg('rating');
+
+    expect(abs(count($teamA) - count($teamB)))->toBeLessThanOrEqual(1)
+        ->and(count($teamA) + count($teamB))->toBe($size)
+        ->and(abs($average($teamA) - $average($teamB)))->toBeLessThanOrEqual(0.25);
+})->with([10, 11, 14, 15, 22, 23, 30]);
+
+it('rejects a match with fewer than two available players', function (): void {
+    confirmPlayer($this->match);
+
+    $this->withToken($this->adminToken)
+        ->postJson($this->uri)
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['players']);
+});
+
+it('rejects a finished match and keeps its rosters', function (): void {
+    $this->match->update(['status' => 'finished']);
+    $rostered = TeamPlayer::factory()->forTeam($this->match->fresh()->teamA)->create();
+    confirmPlayer($this->match);
+    confirmPlayer($this->match);
+
+    $this->withToken($this->adminToken)
+        ->postJson($this->uri)
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['status']);
+
+    expect(rosteredPlayerIds($this->match)->all())->toBe([$rostered->player_id]);
+});
+
+it('forbids a player from generating the teams', function (): void {
+    $this->withToken(User::factory()->create()->createToken('api')->plainTextToken)
+        ->postJson($this->uri)
+        ->assertForbidden();
+});
+
+it('requires authentication to generate the teams', function (): void {
+    $this->postJson($this->uri)->assertUnauthorized();
+});

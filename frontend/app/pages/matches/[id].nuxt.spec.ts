@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mountSuspended, mockNuxtImport } from '@nuxt/test-utils/runtime'
-import { flushPromises } from '@vue/test-utils'
+import { flushPromises, type VueWrapper } from '@vue/test-utils'
 import { ref } from 'vue'
 import MatchPage from './[id].vue'
 import AttendanceConfirm from '~/components/AttendanceConfirm.vue'
@@ -9,8 +9,9 @@ import { AttendanceStatus, type AttendanceType } from '~/types/attendance'
 import { MatchStatus, type MatchType } from '~/types/match'
 import { PlayerStatus, type Player } from '~/types/player'
 
-const { fetchMatch, fetchPlayer, fetchList, confirm } = vi.hoisted(() => ({
+const { fetchMatch, generateTeams, fetchPlayer, fetchList, confirm } = vi.hoisted(() => ({
   fetchMatch: vi.fn(),
+  generateTeams: vi.fn(),
   fetchPlayer: vi.fn(),
   fetchList: vi.fn(),
   confirm: vi.fn(),
@@ -19,13 +20,19 @@ const { fetchMatch, fetchPlayer, fetchList, confirm } = vi.hoisted(() => ({
 const attendances = ref<AttendanceType[]>([])
 const saving = ref(false)
 const error = ref<ApiError | null>(null)
+const generateError = ref<ApiError | null>(null)
 // The global auth guard also calls useAuth(); give it the shape it reads so the
 // mock satisfies both the page and the middleware.
 const user = ref<{ id: number; player_id: number | null }>({ id: 1, player_id: 1 })
 const isAuthenticated = ref(true)
 const isAdmin = ref(false)
 
-mockNuxtImport('useMatches', () => () => ({ fetchOne: fetchMatch }))
+mockNuxtImport('useMatches', () => () => ({
+  fetchOne: fetchMatch,
+  generateTeams,
+  loading: ref(false),
+  error: generateError,
+}))
 mockNuxtImport('usePlayers', () => () => ({ fetchOne: fetchPlayer }))
 mockNuxtImport('useAttendance', () => () => ({ attendances, saving, error, fetchList, confirm }))
 mockNuxtImport('useAuth', () => () => ({ user, isAuthenticated, isAdmin, fetchUser: vi.fn() }))
@@ -77,12 +84,17 @@ const ana = makePlayer(1, 'Ana')
 const bia = makePlayer(2, 'Bia')
 const caio = makePlayer(3, 'Caio')
 
+function generateButton(wrapper: VueWrapper) {
+  return wrapper.findAll('button').find((button) => button.text() === 'Generate balanced teams')
+}
+
 describe('match detail page', () => {
   beforeEach(() => {
     vi.resetAllMocks()
     attendances.value = []
     saving.value = false
     error.value = null
+    generateError.value = null
     isAdmin.value = false
     user.value = { id: 1, player_id: ana.id }
     fetchMatch.mockResolvedValue(makeMatch(MatchStatus.Planned))
@@ -162,6 +174,59 @@ describe('match detail page', () => {
 
     expect(wrapper.findComponent(AttendanceConfirm).exists()).toBe(false)
     expect(wrapper.text()).toContain('3 – 1')
+  })
+
+  it('lets an administrator generate the teams and shows the new rosters', async () => {
+    isAdmin.value = true
+    const planned = makeMatch(MatchStatus.Planned)
+    generateTeams.mockResolvedValue({
+      ...planned,
+      teams: [ana, bia].map((player, index) => ({
+        ...planned.teams[index]!,
+        players: [
+          {
+            id: index,
+            playerId: player.id,
+            positionId: null,
+            gameRating: null,
+            isStarter: false,
+            player,
+          },
+        ],
+      })),
+    })
+    const wrapper = await mountSuspended(MatchPage)
+    expect(wrapper.text()).toContain('No players yet.')
+
+    await generateButton(wrapper)!.trigger('click')
+    await flushPromises()
+
+    expect(generateTeams).toHaveBeenCalledWith(7)
+    expect(wrapper.get('[aria-labelledby="roster-10"]').text()).toContain('Ana')
+    expect(wrapper.get('[aria-labelledby="roster-10"]').text()).toContain('avg 3.0')
+    expect(wrapper.get('[aria-labelledby="roster-11"]').text()).toContain('Bia')
+  })
+
+  it('surfaces an error when the teams cannot be generated', async () => {
+    isAdmin.value = true
+    generateTeams.mockImplementation(async () => {
+      generateError.value = { message: 'At least two available players are needed.' }
+      throw generateError.value
+    })
+    const wrapper = await mountSuspended(MatchPage)
+
+    await generateButton(wrapper)!.trigger('click')
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('At least two available players are needed.')
+  })
+
+  it('offers generating teams only to administrators on planned matches', async () => {
+    expect(generateButton(await mountSuspended(MatchPage))).toBeUndefined()
+
+    isAdmin.value = true
+    fetchMatch.mockResolvedValue(makeMatch(MatchStatus.Finished))
+    expect(generateButton(await mountSuspended(MatchPage))).toBeUndefined()
   })
 
   it('links only administrators to the score page', async () => {

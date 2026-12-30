@@ -103,6 +103,15 @@ export function useMatches() {
     })
   }
 
+  /** Generate balanced rosters and replace the match in the current list when present. */
+  function generateTeams(id: number) {
+    return run(async () => {
+      const { data } = await service.generateTeams(id)
+      replaceInList(data)
+      return data
+    })
+  }
+
   function replaceInList(match: MatchType) {
     matches.value = matches.value.map((current) => (current.id === match.id ? match : current))
   }
@@ -121,5 +130,6 @@ export function useMatches() {
     update,
     score,
     reopen,
+    generateTeams,
   }
 }

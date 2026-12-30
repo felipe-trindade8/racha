@@ -31,6 +31,7 @@ const create = vi.fn()
 const update = vi.fn()
 const score = vi.fn()
 const reopen = vi.fn()
+const generateTeams = vi.fn()
 const history = vi.fn()
 
 vi.mock('~/services/MatchService', () => ({
@@ -41,6 +42,7 @@ vi.mock('~/services/MatchService', () => ({
     update = update
     score = score
     reopen = reopen
+    generateTeams = generateTeams
     history = history
   },
 }))
@@ -150,6 +152,18 @@ describe('useMatches', () => {
 
     expect(score).toHaveBeenCalledWith(match.id, { team_a_result: '3', team_b_result: '1' })
     expect(matches.value).toEqual([finished])
+  })
+
+  it('replaces the match in the list after generating its teams', async () => {
+    useState<MatchType[]>('matches.list').value = [match]
+    const generated = { ...match, updatedAt: '2026-07-02T00:00:00Z' }
+    generateTeams.mockResolvedValue({ data: generated })
+
+    const { matches, generateTeams: doGenerate } = useMatches()
+    await doGenerate(match.id)
+
+    expect(generateTeams).toHaveBeenCalledWith(match.id)
+    expect(matches.value).toEqual([generated])
   })
 
   it('replaces a reopened match in the list', async () => {
