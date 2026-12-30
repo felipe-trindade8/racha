@@ -9,6 +9,7 @@ use App\Models\FinancialTransaction;
 use App\Models\Player;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -230,19 +231,86 @@ class FinancialTransactionService
      */
     public function overduePlayerIds(array $playerIds): array
     {
-        $today = CarbonImmutable::today();
-        $dueDate = $today->firstOfMonth(CarbonImmutable::SATURDAY)->addWeek();
-        $latestDue = $today->greaterThan($dueDate) ? $today : $today->subMonthNoOverflow();
-
-        return FinancialTransaction::query()
+        return $this->openMonthlyPaymentsQuery()
             ->whereIn('player_id', $playerIds)
-            ->where('type', FinancialTransactionTypeEnum::Income)
-            ->where('status', FinancialTransactionStatusEnum::Open)
-            ->where('description', 'like', self::MONTHLY_PAYMENT_PREFIX.'%')
-            ->where('description', '<=', self::MONTHLY_PAYMENT_PREFIX.$latestDue->format('Y-m'))
+            ->where('description', '<=', self::MONTHLY_PAYMENT_PREFIX.$this->latestDueMonth())
             ->distinct()
             ->pluck('player_id')
             ->all();
+    }
+
+    /**
+     * Report the open monthly payments by player, largest debt first.
+     *
+     * Players who left the group are included while they owe something.
+     *
+     * @return array{
+     *     total: string,
+     *     overdueTotal: string,
+     *     players: list<array{playerId: int, name: string, nickname: string|null, months: list<string>, total: string, isOverdue: bool}>
+     * }
+     */
+    public function openMonthlyPayments(): array
+    {
+        $latestDue = $this->latestDueMonth();
+        $total = '0.00';
+        $overdueTotal = '0.00';
+        $players = [];
+
+        $payments = $this->openMonthlyPaymentsQuery()
+            ->whereNotNull('player_id')
+            ->with('player:id,name,nickname')
+            ->orderBy('description')
+            ->get(['id', 'player_id', 'description', 'amount']);
+
+        foreach ($payments as $payment) {
+            $month = substr($payment->description, strlen(self::MONTHLY_PAYMENT_PREFIX));
+            $players[$payment->player_id] ??= [
+                'playerId' => $payment->player_id,
+                'name' => $payment->player->name,
+                'nickname' => $payment->player->nickname,
+                'months' => [],
+                'total' => '0.00',
+                'isOverdue' => false,
+            ];
+
+            $row = &$players[$payment->player_id];
+            $row['months'][] = $month;
+            $row['total'] = bcadd($row['total'], (string) $payment->amount, 2);
+            $total = bcadd($total, (string) $payment->amount, 2);
+
+            if ($month <= $latestDue) {
+                $row['isOverdue'] = true;
+                $overdueTotal = bcadd($overdueTotal, (string) $payment->amount, 2);
+            }
+            unset($row);
+        }
+
+        usort($players, fn (array $a, array $b): int => bccomp($b['total'], $a['total'], 2) ?: $a['name'] <=> $b['name']);
+
+        return ['total' => $total, 'overdueTotal' => $overdueTotal, 'players' => $players];
+    }
+
+    /**
+     * @return Builder<FinancialTransaction>
+     */
+    private function openMonthlyPaymentsQuery(): Builder
+    {
+        return FinancialTransaction::query()
+            ->where('type', FinancialTransactionTypeEnum::Income)
+            ->where('status', FinancialTransactionStatusEnum::Open)
+            ->where('description', 'like', self::MONTHLY_PAYMENT_PREFIX.'%');
+    }
+
+    /**
+     * The latest month (`Y-m`) whose monthly payment is past its due date.
+     */
+    private function latestDueMonth(): string
+    {
+        $today = CarbonImmutable::today();
+        $dueDate = $today->firstOfMonth(CarbonImmutable::SATURDAY)->addWeek();
+
+        return ($today->greaterThan($dueDate) ? $today : $today->subMonthNoOverflow())->format('Y-m');
     }
 
     /**

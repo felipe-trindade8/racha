@@ -8,6 +8,7 @@ use App\Enums\GameMatchStatusEnum;
 use App\Enums\PlayerStatusEnum;
 use App\Models\Attendance;
 use App\Models\GameMatch;
+use App\Models\GameMatchTeam;
 use App\Models\Player;
 use App\Models\TeamPlayer;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -210,16 +211,18 @@ class AttendanceService
      * @param  list<AttendanceStatusEnum>  $statuses
      * @return list<int>
      */
-    private function accountedPlayerIds(GameMatch $match, array $statuses): array
+    public function accountedPlayerIds(GameMatch $match, array $statuses): array
     {
-        $attendances = $match->attendances()->get(['player_id', 'status', 'confirmed', 'arrival']);
+        $match->loadMissing(['attendances', 'teams.teamPlayers']);
 
-        return TeamPlayer::query()
-            ->join('game_match_teams', 'game_match_teams.id', '=', 'team_players.game_match_team_id')
-            ->where('game_match_teams.game_match_id', $match->id)
-            ->pluck('team_players.player_id')
-            ->merge($attendances->where('confirmed', true)->whereIn('status', $statuses)->pluck('player_id'))
-            ->diff($attendances->where('arrival', AttendanceArrivalEnum::Absent)->pluck('player_id'))
+        return $match->teams
+            ->toBase()
+            ->flatMap(fn (GameMatchTeam $team) => $team->teamPlayers->pluck('player_id'))
+            ->merge($match->attendances
+                ->where('confirmed', true)
+                ->whereIn('status', $statuses)
+                ->pluck('player_id'))
+            ->diff($match->attendances->where('arrival', AttendanceArrivalEnum::Absent)->pluck('player_id'))
             ->values()
             ->all();
     }

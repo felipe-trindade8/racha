@@ -72,7 +72,7 @@ it('groups the endpoints by feature', function (): void {
         ->values()
         ->all();
 
-    expect($tags)->toBe(['Attendance', 'Auth', 'Finance', 'Health', 'Matches', 'Players', 'Positions']);
+    expect($tags)->toBe(['Attendance', 'Auth', 'Finance', 'Health', 'Matches', 'Players', 'Positions', 'Reports']);
 });
 
 it('documents the resource of each paginated list', function (string $path, string $resource): void {

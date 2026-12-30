@@ -34,6 +34,9 @@ use App\Http\Controllers\Api\V1\Players\StorePlayerController;
 use App\Http\Controllers\Api\V1\Players\UpdatePlayerController;
 use App\Http\Controllers\Api\V1\Players\UpdatePlayerStatusController;
 use App\Http\Controllers\Api\V1\Positions\IndexPositionController;
+use App\Http\Controllers\Api\V1\Reports\MatchesReportController;
+use App\Http\Controllers\Api\V1\Reports\MonthlyPaymentsReportController;
+use App\Http\Controllers\Api\V1\Reports\PlayersReportController;
 use Dedoc\Scramble\Scramble;
 use Illuminate\Support\Facades\Route;
 
@@ -76,6 +79,10 @@ Route::prefix('v1')->group(function (): void {
         Route::post('matches/{gameMatch}/attendance', StoreAttendanceController::class);
         Route::patch('matches/{gameMatch}/attendance/{attendance}/arrival', UpdateAttendanceArrivalController::class)
             ->scopeBindings();
+
+        Route::get('reports/monthly-payments', MonthlyPaymentsReportController::class);
+        Route::get('reports/players', PlayersReportController::class);
+        Route::get('reports/matches', MatchesReportController::class);
 
         Route::post('financial-transactions/monthly-payments', GenerateMonthlyPaymentsController::class);
         Route::get('financial-transactions/cash-flow', CashFlowController::class);
