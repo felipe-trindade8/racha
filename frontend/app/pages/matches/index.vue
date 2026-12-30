@@ -5,7 +5,8 @@
  * Mobile-first page with two tabs: a "Planned" list of matches with a
  * status/date filter and server-side pagination, and a "History" tab of
  * finished matches with their results. Both are driven by {@link useMatches};
- * the page is read-only (creating, editing and scoring live elsewhere). Viewing
+ * the page is read-only (creating, editing and scoring live elsewhere) and each
+ * match links to its detail page, where attendance is confirmed. Viewing
  * matches is allowed for every role, so the page relies on the global auth guard
  * and adds no `admin` middleware.
  */
@@ -136,9 +137,12 @@ watch([statusFilter, dateFilter], () => {
           <UCard>
             <div class="flex items-center justify-between gap-3">
               <div class="min-w-0">
-                <p class="truncate font-medium text-default">
+                <NuxtLink
+                  :to="`/matches/${match.id}`"
+                  class="block truncate font-medium text-default hover:underline"
+                >
                   {{ teamName(match, 0) }} vs {{ teamName(match, 1) }}
-                </p>
+                </NuxtLink>
                 <p class="text-sm text-muted">{{ match.date }}</p>
               </div>
               <div class="flex shrink-0 items-center gap-2">
@@ -185,9 +189,12 @@ watch([statusFilter, dateFilter], () => {
           <UCard>
             <div class="flex items-center justify-between gap-3">
               <div class="min-w-0">
-                <p class="truncate font-medium text-default">
+                <NuxtLink
+                  :to="`/matches/${entry.id}`"
+                  class="block truncate font-medium text-default hover:underline"
+                >
                   {{ entry.teamA.teamName }} vs {{ entry.teamB.teamName }}
-                </p>
+                </NuxtLink>
                 <p class="text-sm text-muted">{{ entry.date }}</p>
               </div>
               <span class="shrink-0 font-semibold tabular-nums text-default">

@@ -127,6 +127,12 @@ describe('matches list page', () => {
     expect(wrapper.text()).toContain('Something went wrong.')
   })
 
+  it('links each match to its detail page', async () => {
+    const wrapper = await mountSuspended(MatchesPage)
+
+    expect(wrapper.get('a[href="/matches/1"]').text()).toContain('Reds vs Blues')
+  })
+
   it('hides the New match button from non-administrators', async () => {
     const wrapper = await mountSuspended(MatchesPage)
 

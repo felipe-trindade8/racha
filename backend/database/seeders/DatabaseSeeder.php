@@ -34,5 +34,14 @@ class DatabaseSeeder extends Seeder
                     $positions->random(rand(1, 2))->pluck('id'),
                 );
             });
+
+        // A player login for exercising the player role in development and E2E.
+        $player = Player::factory()->create(['name' => 'Seeded Player']);
+
+        User::factory()->create([
+            'name' => 'Player',
+            'email' => 'player@example.com',
+            'player_id' => $player->id,
+        ]);
     }
 }

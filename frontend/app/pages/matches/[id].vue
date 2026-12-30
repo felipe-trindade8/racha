@@ -1,0 +1,122 @@
+<script setup lang="ts">
+/**
+ * Match detail with attendance (all roles).
+ *
+ * Shows the match, its confirmation list and — for users linked to a player,
+ * while the match is planned — the control to confirm or change their own
+ * attendance. Orchestrates {@link useMatches}, {@link usePlayers} and
+ * {@link useAttendance}; the latter updates the list optimistically, so a choice
+ * is reflected immediately. The backend re-checks every rule and its errors are
+ * surfaced.
+ */
+import type { ApiError } from '~/types/api'
+import type { AttendanceStatus } from '~/types/attendance'
+import { MatchStatus, type MatchType } from '~/types/match'
+import type { Player } from '~/types/player'
+
+// The backend maximum: the group has 20–30 players, so the list fits one page.
+const PER_PAGE = 100
+
+const route = useRoute()
+const id = Number(route.params.id)
+
+const { user } = useAuth()
+const { fetchOne } = useMatches()
+const { fetchOne: fetchPlayer } = usePlayers()
+const { attendances, saving, error, fetchList, confirm } = useAttendance(id)
+
+const match = ref<MatchType | null>(null)
+const player = ref<Player | null>(null)
+const loadError = ref<string | null>(null)
+
+const playerId = user.value?.player_id ?? null
+
+try {
+  const [loadedMatch, loadedPlayer] = await Promise.all([
+    fetchOne(id),
+    playerId === null ? null : fetchPlayer(playerId),
+    fetchList({ per_page: PER_PAGE }),
+  ])
+  match.value = loadedMatch
+  player.value = loadedPlayer
+} catch (e) {
+  loadError.value = (e as ApiError).message
+}
+
+const isFinished = computed(() => match.value?.status === MatchStatus.Finished)
+
+const ownStatus = computed(
+  () => attendances.value.find((current) => current.playerId === playerId)?.status ?? null,
+)
+
+async function onConfirm(status: AttendanceStatus) {
+  if (!player.value) return
+
+  try {
+    await confirm(player.value, status)
+  } catch {
+    // Captured in `error` by useAttendance and rendered below.
+  }
+}
+</script>
+
+<template>
+  <div class="mx-auto flex max-w-2xl flex-col gap-4">
+    <div class="flex items-center gap-3">
+      <UButton
+        to="/matches"
+        icon="i-lucide-arrow-left"
+        color="neutral"
+        variant="ghost"
+        aria-label="Back to matches"
+      />
+      <h1 class="text-2xl font-semibold text-default">Match</h1>
+    </div>
+
+    <UAlert
+      v-if="loadError"
+      color="error"
+      variant="subtle"
+      icon="i-lucide-circle-alert"
+      :title="loadError"
+    />
+
+    <template v-else-if="match">
+      <UCard>
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="truncate font-medium text-default">
+              {{ match.teams[0]?.teamName ?? 'TBD' }} vs {{ match.teams[1]?.teamName ?? 'TBD' }}
+            </p>
+            <p class="text-sm text-muted">{{ match.date }}</p>
+          </div>
+          <div class="flex shrink-0 items-center gap-2">
+            <span v-if="isFinished" class="font-semibold tabular-nums text-default">
+              {{ match.teams[0]?.result ?? '–' }} – {{ match.teams[1]?.result ?? '–' }}
+            </span>
+            <UBadge :color="isFinished ? 'success' : 'info'" variant="subtle">
+              {{ match.status }}
+            </UBadge>
+          </div>
+        </div>
+      </UCard>
+
+      <section v-if="player && !isFinished" class="flex flex-col gap-3">
+        <h2 class="text-lg font-semibold text-default">Your attendance</h2>
+        <UAlert
+          v-if="error"
+          color="error"
+          variant="subtle"
+          icon="i-lucide-circle-alert"
+          :title="error.message"
+        />
+        <AttendanceConfirm :current="ownStatus" :saving="saving" @confirm="onConfirm" />
+      </section>
+
+      <section class="flex flex-col gap-3">
+        <h2 class="text-lg font-semibold text-default">Confirmation list</h2>
+        <AttendanceList :attendances="attendances" />
+      </section>
+    </template>
+  </div>
+</template>
