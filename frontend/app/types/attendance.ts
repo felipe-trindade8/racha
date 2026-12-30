@@ -27,6 +27,8 @@ export interface AttendanceType {
   gameMatchId: number
   status: AttendanceStatus
   confirmed: boolean
+  /** Has an overdue monthly payment; present for administrators and the player themself. */
+  isOverdue?: boolean
   player: Player
   createdAt: string
   updatedAt: string

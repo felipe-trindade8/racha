@@ -27,6 +27,11 @@ class AttendanceResource extends JsonResource
             'gameMatchId' => $this->game_match_id,
             'status' => $this->status,
             'confirmed' => $this->confirmed,
+            // Debt is private: only administrators and the player themself see it.
+            'isOverdue' => $this->when(
+                $request->user()?->can('confirm', [Attendance::class, $this->player]) ?? false,
+                fn (): bool => (bool) $this->is_overdue,
+            ),
             'player' => new PlayerResource($this->whenLoaded('player')),
             'createdAt' => $this->created_at,
             'updatedAt' => $this->updated_at,

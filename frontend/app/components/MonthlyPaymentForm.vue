@@ -3,7 +3,7 @@
  * Monthly payment generation form.
  *
  * A small form rendered inside the finances page modal to generate the monthly
- * payment charges for active players. The backend derives the billed month from
+ * payment charges for active players and, at half the amount, injured ones. The backend derives the billed month from
  * the given date and is idempotent per player/month, so re-running a month is
  * safe. The component owns client-side validation and surfaces server errors
  * from the standard `{ message, errors }` envelope.
@@ -92,8 +92,8 @@ function onSubmit(event: FormSubmitEvent<FormState>) {
     />
 
     <p class="text-sm text-muted">
-      Generates one open income charge per active player for the date's month. Re-running the same
-      month does not create duplicates.
+      Generates one open income charge per active player for the date's month, due by its second
+      Saturday. Injured players pay half. Re-running the same month does not create duplicates.
     </p>
 
     <div class="flex flex-col gap-4 sm:flex-row">

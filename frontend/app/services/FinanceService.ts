@@ -48,7 +48,7 @@ export class FinanceService extends BaseService<FinancialTransaction> {
     })
   }
 
-  /** Generate the monthly payment charges for active players. */
+  /** Generate the monthly payment charges; injured players pay half. */
   generateMonthly(payload: MonthlyPaymentPayload) {
     return this.client<Resource<FinancialTransaction[]>>(`${this.resource}/monthly-payments`, {
       method: 'POST',

@@ -25,6 +25,8 @@ use Illuminate\Validation\ValidationException;
  */
 class AttendanceService
 {
+    public function __construct(private readonly FinancialTransactionService $financialTransactionService) {}
+
     /**
      * The attendance columns selected by default when listing.
      *
@@ -56,12 +58,16 @@ class AttendanceService
      */
     public function paginate(GameMatch $match, int $perPage = 15, array $columns = self::DEFAULT_COLUMNS): LengthAwarePaginator
     {
-        return $match->attendances()
+        $attendances = $match->attendances()
             ->join('players', 'players.id', '=', 'attendances.player_id')
             ->with('player')
             ->orderBy('players.name')
             ->orderBy('attendances.id')
             ->paginate($perPage, $columns);
+
+        $this->flagOverdue($attendances->items());
+
+        return $attendances;
     }
 
     /**
@@ -78,10 +84,29 @@ class AttendanceService
         $this->ensureMatchIsOpen($match);
         $this->ensurePlayerIsActive($player);
 
-        return DB::transaction(fn (): Attendance => Attendance::updateOrCreate(
+        $attendance = DB::transaction(fn (): Attendance => Attendance::updateOrCreate(
             ['player_id' => $player->id, 'game_match_id' => $match->id],
             ['status' => $status, 'confirmed' => true],
         ));
+
+        $this->flagOverdue([$attendance]);
+
+        return $attendance;
+    }
+
+    /**
+     * Set a transient `is_overdue` on each record: whether its player has an
+     * overdue monthly payment and so cannot play.
+     *
+     * @param  array<int, Attendance>  $attendances
+     */
+    private function flagOverdue(array $attendances): void
+    {
+        $overdue = $this->financialTransactionService->overduePlayerIds(array_column($attendances, 'player_id'));
+
+        foreach ($attendances as $attendance) {
+            $attendance->setAttribute('is_overdue', in_array($attendance->player_id, $overdue, true));
+        }
     }
 
     /**

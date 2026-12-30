@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Attendance;
+use App\Models\FinancialTransaction;
 use App\Models\GameMatch;
 use App\Models\Player;
 use App\Models\Position;
@@ -134,6 +135,16 @@ it('discards the substitutions of the replaced rosters', function (): void {
         ->postJson($this->uri)
         ->assertOk()
         ->assertJsonPath('data.teams.0.substitutions', []);
+});
+
+it('leaves out players with an overdue monthly payment', function (): void {
+    $expected = [confirmPlayer($this->match)->id, confirmPlayer($this->match)->id];
+    FinancialTransaction::factory()->income()->forPlayer(confirmPlayer($this->match))
+        ->create(['description' => 'Monthly payment 2020-01']);
+
+    $this->withToken($this->adminToken)->postJson($this->uri)->assertOk();
+
+    expect(rosteredPlayerIds($this->match)->sort()->values()->all())->toBe($expected);
 });
 
 it('rejects a match with fewer than two available players', function (): void {

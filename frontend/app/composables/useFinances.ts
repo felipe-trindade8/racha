@@ -90,7 +90,7 @@ export function useFinances() {
     return changeStatus(id, TransactionStatus.Open)
   }
 
-  /** Generate the monthly payment charges for active players. */
+  /** Generate the monthly payment charges; injured players pay half. */
   function generateMonthly(payload: MonthlyPaymentPayload) {
     return run(async () => (await service.generateMonthly(payload)).data)
   }

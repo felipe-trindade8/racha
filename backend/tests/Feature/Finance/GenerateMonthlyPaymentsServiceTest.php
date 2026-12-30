@@ -28,10 +28,38 @@ it('generates one open income charge per active player dated to the given date',
     }
 });
 
-it('skips inactive and injured players', function (): void {
+it('charges injured players half', function (): void {
+    $injured = Player::factory()->injured()->create();
+
+    $this->service->generateMonthlyPayments('2026-06-14', '50.00');
+
+    expect(FinancialTransaction::where('player_id', $injured->id)->sole()->amount)->toBe('25.00');
+});
+
+it('flags monthly payments as overdue after the second Saturday', function (string $today, array $overdue): void {
+    [$june, $july, $paid, $extra] = Player::factory()->count(4)->create()->all();
+    foreach ([[$june, '2026-06'], [$july, '2026-07'], [$paid, '2026-06']] as [$player, $month]) {
+        FinancialTransaction::factory()->income()->forPlayer($player)
+            ->create(['description' => "Monthly payment {$month}"]);
+    }
+    FinancialTransaction::where('player_id', $paid->id)->update(['status' => 'paid']);
+    FinancialTransaction::factory()->income()->forPlayer($extra)->create(['description' => 'Barbecue']);
+
+    $this->travelTo($today);
+    $players = ['june' => $june->id, 'july' => $july->id, 'paid' => $paid->id, 'extra' => $extra->id];
+
+    expect($this->service->overduePlayerIds(array_values($players)))
+        ->toEqualCanonicalizing(array_values(array_intersect_key($players, array_flip($overdue))));
+})->with([
+    'on the due date' => ['2026-06-13 18:00', []],
+    'the day after' => ['2026-06-14 00:00', ['june']],
+    'early in the next month' => ['2026-07-02 12:00', ['june']],
+    'after the next due date' => ['2026-07-12 12:00', ['june', 'july']],
+]);
+
+it('skips inactive players', function (): void {
     $active = Player::factory()->create();
     Player::factory()->inactive()->create();
-    Player::factory()->injured()->create();
 
     $transactions = $this->service->generateMonthlyPayments('2026-06-14', '50.00');
 
