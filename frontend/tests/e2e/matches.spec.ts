@@ -92,3 +92,30 @@ test('an administrator creates a match, records the score, and sees it in histor
   await page.getByRole('button', { name: 'Finish match' }).click()
   await expect(page.getByText('4 – 1')).toBeVisible()
 })
+
+test('an administrator cancels a match and reopens it', async ({ page }) => {
+  await login(page)
+  const teamA = `Rainy ${Date.now()}`
+
+  await page.goto('/admin/matches/new')
+  await page.waitForLoadState('networkidle')
+  await page.getByLabel('Team 1 name').fill(teamA)
+  await page.getByRole('button', { name: 'Create match' }).click()
+  await expect(page).toHaveURL(/\/matches$/)
+  await page.getByRole('link', { name: teamA, exact: false }).first().click()
+  await page.waitForLoadState('networkidle')
+
+  await page.getByRole('button', { name: 'Cancel match' }).click()
+  await expect(page.getByText('cancelled', { exact: true })).toBeVisible()
+
+  // It leaves the planned list and shows under its own filter.
+  await page.goto('/matches')
+  await page.waitForLoadState('networkidle')
+  await expect(page.locator('li', { hasText: teamA })).toHaveCount(0)
+  await page.getByRole('combobox').click()
+  await page.getByRole('option', { name: 'Cancelled' }).click()
+  await page.getByRole('link', { name: teamA }).click()
+
+  await page.getByRole('button', { name: 'Reopen match' }).click()
+  await expect(page.getByText('planned', { exact: true })).toBeVisible()
+})

@@ -42,14 +42,14 @@ class TeamBalanceService
      * Replace both rosters of a planned match with a balanced split,
      * discarding its substitutions.
      *
-     * @throws ValidationException when the match is finished or fewer than two
-     *                             players are available.
+     * @throws ValidationException when the match is not planned or fewer than
+     *                             two players are available.
      */
     public function generate(GameMatch $match): GameMatch
     {
-        if ($match->status === GameMatchStatusEnum::Finished) {
+        if ($match->status !== GameMatchStatusEnum::Planned) {
             throw ValidationException::withMessages([
-                'status' => 'Teams cannot be generated for a finished match.',
+                'status' => 'Teams cannot be generated for a finished or cancelled match.',
             ]);
         }
 

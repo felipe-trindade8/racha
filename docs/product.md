@@ -133,6 +133,9 @@ Business rules:
 - A `finished` match is locked: it cannot be scored again until it is
   reopened (status back to `planned`). This keeps a settled result from
   being overwritten underneath its finished state.
+- A `planned` match that will not take place, for example because of rain, can be
+  `cancelled`. It is locked until reopened and counts neither as play time nor as
+  an absence. Its teams and attendance are kept.
 - Reopening keeps the recorded results and ratings as the starting point of the
   correction; scoring the match again overwrites them.
 
@@ -178,7 +181,8 @@ Business rules:
   starter with the most play time; ties go to the closest rating, then to a
   shared position. The goalkeeper only leaves for another one, or when nobody
   else is left to leave. Administrators may adjust them before saving.
-- The substitutions of a `finished` match are locked until it is reopened.
+- The substitutions of a `finished` or `cancelled` match are locked until it is
+  reopened.
 
 ### Attendance
 

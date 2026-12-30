@@ -5,9 +5,9 @@
  * Loads the match by route id and, while it is planned, orchestrates the shared
  * {@link ScoreForm} and the {@link useMatches} score mutation. On success the
  * returned (finished) match replaces the local one, so the UI reflects the
- * finished state in place. A finished match is shown read-only, since the
- * backend locks it, until it is reopened here; the form then starts from the
- * recorded score. Server errors from the standard envelope are surfaced.
+ * finished state in place. A finished or cancelled match is shown read-only,
+ * since the backend locks it, until it is reopened here; the form then starts
+ * from the recorded score, if any. Server errors from the standard envelope are surfaced.
  */
 import type { ApiError, ValidationErrors } from '~/types/api'
 import { MatchStatus, type MatchScorePayload, type MatchType } from '~/types/match'
@@ -30,6 +30,7 @@ try {
   loadError.value = (error as ApiError).message
 }
 
+const isPlanned = computed(() => match.value?.status === MatchStatus.Planned)
 const isFinished = computed(() => match.value?.status === MatchStatus.Finished)
 
 /** A team's result by position, falling back to a dash. */
@@ -93,20 +94,25 @@ async function onReopen() {
           </p>
           <p class="text-sm text-muted">{{ match.date }}</p>
         </div>
-        <UBadge :color="isFinished ? 'success' : 'info'" variant="subtle">{{
-          match.status
-        }}</UBadge>
+        <UBadge :color="matchStatusColor[match.status]" variant="subtle">{{ match.status }}</UBadge>
       </div>
 
-      <!-- Finished: locked, show the settled result read-only. -->
-      <UCard v-if="isFinished">
-        <div class="flex items-center justify-center gap-3 text-lg font-semibold text-default">
+      <!-- Finished or cancelled: locked, show the settled result read-only. -->
+      <UCard v-if="!isPlanned">
+        <div
+          v-if="isFinished"
+          class="flex items-center justify-center gap-3 text-lg font-semibold text-default"
+        >
           <span class="truncate">{{ match.teams[0]?.teamName }}</span>
           <span class="tabular-nums">{{ teamResult(0) }} – {{ teamResult(1) }}</span>
           <span class="truncate">{{ match.teams[1]?.teamName }}</span>
         </div>
         <p class="mt-2 text-center text-sm text-muted">
-          This match is finished. Reopen it to change the score.
+          {{
+            isFinished
+              ? 'This match is finished. Reopen it to change the score.'
+              : 'This match was cancelled. Reopen it to record a score.'
+          }}
         </p>
         <UAlert
           v-if="serverError"

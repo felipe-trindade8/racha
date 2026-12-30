@@ -9,13 +9,17 @@ import { AttendanceArrival, AttendanceStatus, type AttendanceType } from '~/type
 import { MatchStatus, type MatchType } from '~/types/match'
 import { PlayerStatus, type Player } from '~/types/player'
 
-const { fetchMatch, generateTeams, fetchPlayer, fetchList, confirm } = vi.hoisted(() => ({
-  fetchMatch: vi.fn(),
-  generateTeams: vi.fn(),
-  fetchPlayer: vi.fn(),
-  fetchList: vi.fn(),
-  confirm: vi.fn(),
-}))
+const { fetchMatch, generateTeams, cancel, reopen, fetchPlayer, fetchList, confirm } = vi.hoisted(
+  () => ({
+    cancel: vi.fn(),
+    reopen: vi.fn(),
+    fetchMatch: vi.fn(),
+    generateTeams: vi.fn(),
+    fetchPlayer: vi.fn(),
+    fetchList: vi.fn(),
+    confirm: vi.fn(),
+  }),
+)
 
 const attendances = ref<AttendanceType[]>([])
 const saving = ref(false)
@@ -30,6 +34,8 @@ const isAdmin = ref(false)
 mockNuxtImport('useMatches', () => () => ({
   fetchOne: fetchMatch,
   generateTeams,
+  cancel,
+  reopen,
   loading: ref(false),
   error: generateError,
 }))
@@ -228,6 +234,37 @@ describe('match detail page', () => {
     isAdmin.value = true
     fetchMatch.mockResolvedValue(makeMatch(MatchStatus.Finished))
     expect(generateButton(await mountSuspended(MatchPage))).toBeUndefined()
+  })
+
+  it('lets an administrator cancel and reopen the match', async () => {
+    isAdmin.value = true
+    cancel.mockResolvedValue(makeMatch(MatchStatus.Cancelled))
+    reopen.mockResolvedValue(makeMatch(MatchStatus.Planned))
+    const wrapper = await mountSuspended(MatchPage)
+    const button = (label: string) => wrapper.findAll('button').find((b) => b.text() === label)
+
+    await button('Cancel match')!.trigger('click')
+    await flushPromises()
+
+    expect(cancel).toHaveBeenCalledWith(7)
+    expect(wrapper.text()).toContain('cancelled')
+    expect(wrapper.findComponent(AttendanceConfirm).exists()).toBe(false)
+    expect(generateButton(wrapper)).toBeUndefined()
+    expect(wrapper.find('a[href="/admin/matches/7/score"]').exists()).toBe(false)
+
+    await button('Reopen match')!.trigger('click')
+    await flushPromises()
+
+    expect(reopen).toHaveBeenCalledWith(7)
+    expect(button('Cancel match')).toBeDefined()
+  })
+
+  it('does not offer cancelling to players or on a finished match', async () => {
+    expect((await mountSuspended(MatchPage)).text()).not.toContain('Cancel match')
+
+    isAdmin.value = true
+    fetchMatch.mockResolvedValue(makeMatch(MatchStatus.Finished))
+    expect((await mountSuspended(MatchPage)).text()).not.toContain('Cancel match')
   })
 
   it('links only administrators to the score page', async () => {
