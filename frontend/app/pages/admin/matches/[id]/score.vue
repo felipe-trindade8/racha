@@ -5,9 +5,9 @@
  * Loads the match by route id and, while it is planned, orchestrates the shared
  * {@link ScoreForm} and the {@link useMatches} score mutation. On success the
  * returned (finished) match replaces the local one, so the UI reflects the
- * finished state in place; an already-finished match is shown read-only, since
- * the backend locks it until it is reopened. Server errors from the standard
- * envelope are surfaced.
+ * finished state in place. A finished match is shown read-only, since the
+ * backend locks it, until it is reopened here; the form then starts from the
+ * recorded score. Server errors from the standard envelope are surfaced.
  */
 import type { ApiError, ValidationErrors } from '~/types/api'
 import { MatchStatus, type MatchScorePayload, type MatchType } from '~/types/match'
@@ -17,7 +17,7 @@ definePageMeta({ middleware: 'admin' })
 const route = useRoute()
 const id = Number(route.params.id)
 
-const { fetchOne, score, loading } = useMatches()
+const { fetchOne, score, reopen, loading } = useMatches()
 
 const match = ref<MatchType | null>(null)
 const loadError = ref<string | null>(null)
@@ -49,6 +49,17 @@ async function onSubmit(payload: MatchScorePayload) {
     const apiError = error as ApiError
     serverError.value = apiError.message
     validationErrors.value = apiError.errors ?? null
+  }
+}
+
+async function onReopen() {
+  serverError.value = null
+  validationErrors.value = null
+
+  try {
+    match.value = await reopen(id)
+  } catch (error) {
+    serverError.value = (error as ApiError).message
   }
 }
 </script>
@@ -97,6 +108,24 @@ async function onSubmit(payload: MatchScorePayload) {
         <p class="mt-2 text-center text-sm text-muted">
           This match is finished. Reopen it to change the score.
         </p>
+        <UAlert
+          v-if="serverError"
+          color="error"
+          variant="subtle"
+          icon="i-lucide-circle-alert"
+          class="mt-4"
+          :title="serverError"
+        />
+        <div class="mt-4 flex justify-center">
+          <UButton
+            icon="i-lucide-lock-open"
+            color="neutral"
+            variant="subtle"
+            label="Reopen match"
+            :loading="loading"
+            @click="onReopen"
+          />
+        </div>
       </UCard>
 
       <!-- Planned: enter the score. -->

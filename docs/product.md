@@ -124,6 +124,8 @@ Business rules:
 - A `finished` match is locked: it cannot be scored again until it is
   reopened (status back to `planned`). This keeps a settled result from
   being overwritten underneath its finished state.
+- Reopening keeps the recorded results and ratings as the starting point of the
+  correction; scoring the match again overwrites them.
 
 ### GameMatchTeam
 

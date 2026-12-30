@@ -30,6 +30,7 @@ const show = vi.fn()
 const create = vi.fn()
 const update = vi.fn()
 const score = vi.fn()
+const reopen = vi.fn()
 const history = vi.fn()
 
 vi.mock('~/services/MatchService', () => ({
@@ -39,6 +40,7 @@ vi.mock('~/services/MatchService', () => ({
     create = create
     update = update
     score = score
+    reopen = reopen
     history = history
   },
 }))
@@ -148,5 +150,16 @@ describe('useMatches', () => {
 
     expect(score).toHaveBeenCalledWith(match.id, { team_a_result: '3', team_b_result: '1' })
     expect(matches.value).toEqual([finished])
+  })
+
+  it('replaces a reopened match in the list', async () => {
+    useState<MatchType[]>('matches.list').value = [{ ...match, status: MatchStatus.Finished }]
+    reopen.mockResolvedValue({ data: match })
+
+    const { matches, reopen: doReopen } = useMatches()
+    await doReopen(match.id)
+
+    expect(reopen).toHaveBeenCalledWith(match.id)
+    expect(matches.value).toEqual([match])
   })
 })

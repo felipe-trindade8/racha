@@ -7,7 +7,7 @@
  * attendance. Orchestrates {@link useMatches}, {@link usePlayers} and
  * {@link useAttendance}; the latter updates the list optimistically, so a choice
  * is reflected immediately. The backend re-checks every rule and its errors are
- * surfaced.
+ * surfaced. Administrators also get the link to record or correct the score.
  */
 import type { ApiError } from '~/types/api'
 import type { AttendanceStatus } from '~/types/attendance'
@@ -20,7 +20,7 @@ const PER_PAGE = 100
 const route = useRoute()
 const id = Number(route.params.id)
 
-const { user } = useAuth()
+const { user, isAdmin } = useAuth()
 const { fetchOne } = useMatches()
 const { fetchOne: fetchPlayer } = usePlayers()
 const { attendances, saving, error, fetchList, confirm } = useAttendance(id)
@@ -100,6 +100,16 @@ async function onConfirm(status: AttendanceStatus) {
           </div>
         </div>
       </UCard>
+
+      <UButton
+        v-if="isAdmin"
+        :to="`/admin/matches/${match.id}/score`"
+        icon="i-lucide-clipboard-pen"
+        color="neutral"
+        variant="subtle"
+        :label="isFinished ? 'Correct score' : 'Record score'"
+        class="w-fit"
+      />
 
       <section v-if="player && !isFinished" class="flex flex-col gap-3">
         <h2 class="text-lg font-semibold text-default">Your attendance</h2>
