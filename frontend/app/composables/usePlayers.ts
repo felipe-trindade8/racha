@@ -54,6 +54,11 @@ export function usePlayers() {
     return run(async () => (await service.show(id)).data)
   }
 
+  /** Fetch the players to warn about for repeated absences, without touching the list. */
+  function fetchAbsenceWarnings() {
+    return run(async () => (await service.absenceWarnings()).data)
+  }
+
   /** Create a player and prepend it to the current list. */
   function create(payload: PlayerPayload) {
     return run(async () => {
@@ -102,6 +107,7 @@ export function usePlayers() {
     error,
     fetchList,
     fetchOne,
+    fetchAbsenceWarnings,
     create,
     update,
     updateStatus,

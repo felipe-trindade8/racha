@@ -204,6 +204,10 @@ Business rules:
 
 - The list closes at 12:00 on match day. An answer given or changed later is
   marked `late`.
+- Administrators are warned about active players who missed the last 4 matches
+  without notice: no answer, or confirmed and did not show up. Any other answer
+  is notice. Matches that were cancelled or have no attendance and no roster do
+  not count. Nobody is deactivated automatically.
 - An administrator can correct the arrival while the match is `planned`.
 
 ### FinancialTransaction

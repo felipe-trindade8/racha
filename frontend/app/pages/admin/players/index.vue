@@ -6,7 +6,7 @@
  * server-side pagination, driven by {@link usePlayers}. Listing is an
  * administrator-only action on the backend (PlayerPolicy::viewAny), so the page
  * is gated by the `admin` middleware; the create action is additionally guarded
- * by `isAdmin` for clarity.
+ * by `isAdmin` for clarity. {@link AbsenceWarnings} tops the list.
  */
 import { PlayerStatus, type PlayerQuery } from '~/types/player'
 
@@ -89,6 +89,8 @@ function onStatusChange(value: string) {
         color="primary"
       />
     </div>
+
+    <AbsenceWarnings />
 
     <div class="flex flex-col gap-3 sm:flex-row">
       <UInput
