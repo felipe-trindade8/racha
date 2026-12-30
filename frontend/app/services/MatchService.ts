@@ -58,6 +58,13 @@ export class MatchService extends BaseService<MatchType> {
     return this.client<Resource<MatchType>>(`${this.resource}/${id}/reopen`, { method: 'PATCH' })
   }
 
+  /** Replace both rosters with a balanced split of the available players. */
+  generateTeams(id: number) {
+    return this.client<Resource<MatchType>>(`${this.resource}/${id}/teams/generate`, {
+      method: 'POST',
+    })
+  }
+
   /** Fetch the paginated history of finished matches with results. */
   history(query?: MatchHistoryQuery) {
     return this.client<Paginated<MatchHistoryType>>(`${this.resource}/history`, { query })

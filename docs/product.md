@@ -62,11 +62,10 @@ After the match, the score and statistics are recorded.
 
 ### Matches
 
-- Split similar teams
 - Control interval substitutions
 - Automatic substitution
 
-### Team Balancing
+### Team Balancing (implemented)
 
 Generate balanced teams based on:
 
@@ -74,6 +73,14 @@ Generate balanced teams based on:
 - Preferred positions
 - Attendance confirmation
   The system should attempt to keep the average rating of both teams as close as possible.
+
+Business rules:
+
+- An administrator generates both rosters of a `planned` match from the active
+  players confirmed as `available` (at least two). Generating again replaces the
+  current rosters.
+- Team sizes differ by at most one. Close average ratings take precedence;
+  spreading the preferred positions decides between equally close splits.
 
 ### Reports
 

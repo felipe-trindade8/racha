@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\V1\Finance\UpdateFinancialTransactionController;
 use App\Http\Controllers\Api\V1\Finance\UpdateFinancialTransactionStatusController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\Matches\GameMatchHistoryController;
+use App\Http\Controllers\Api\V1\Matches\GenerateGameMatchTeamsController;
 use App\Http\Controllers\Api\V1\Matches\IndexGameMatchController;
 use App\Http\Controllers\Api\V1\Matches\RecordGameMatchScoreController;
 use App\Http\Controllers\Api\V1\Matches\ReopenGameMatchController;
@@ -61,6 +62,7 @@ Route::prefix('v1')->group(function (): void {
         Route::put('matches/{gameMatch}', UpdateGameMatchController::class);
         Route::patch('matches/{gameMatch}/score', RecordGameMatchScoreController::class);
         Route::patch('matches/{gameMatch}/reopen', ReopenGameMatchController::class);
+        Route::post('matches/{gameMatch}/teams/generate', GenerateGameMatchTeamsController::class);
         Route::get('matches/{gameMatch}/attendance', IndexAttendanceController::class);
         Route::post('matches/{gameMatch}/attendance', StoreAttendanceController::class);
 

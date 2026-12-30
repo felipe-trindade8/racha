@@ -1,0 +1,53 @@
+import { expect, test, type Page } from '@playwright/test'
+
+// Credentials seeded by the backend DatabaseSeeder (admin@example.com).
+const ADMIN_EMAIL = 'admin@example.com'
+const ADMIN_PASSWORD = 'password'
+
+// The setup below calls the API directly, over the Compose network by default.
+const API_BASE = process.env.PLAYWRIGHT_API_BASE ?? 'http://backend:8000/api/v1'
+
+/** Open the login form and sign in as the seeded administrator (see auth.spec.ts). */
+async function login(page: Page) {
+  await page.goto('/login')
+  await page.waitForLoadState('networkidle')
+
+  await page.getByLabel('Email').fill(ADMIN_EMAIL)
+  await page.getByLabel('Password').fill(ADMIN_PASSWORD)
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page).toHaveURL(/\/$/)
+}
+
+test('an administrator generates balanced teams from the confirmed players', async ({
+  page,
+  request,
+}) => {
+  // A planned match with four seeded players confirmed. There is no screen for
+  // confirming on behalf of other players, so this goes through the API.
+  const session = await request.post(`${API_BASE}/auth/login`, {
+    data: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD },
+  })
+  const headers = { Authorization: `Bearer ${(await session.json()).data.token}` }
+  const created = await request.post(`${API_BASE}/matches`, {
+    headers,
+    data: { date: '2099-01-10', teams: [{ team_name: 'Reds' }, { team_name: 'Blues' }] },
+  })
+  const matchId = (await created.json()).data.id
+  for (const playerId of [1, 2, 3, 4]) {
+    const confirmed = await request.post(`${API_BASE}/matches/${matchId}/attendance`, {
+      headers,
+      data: { player_id: playerId, status: 'available' },
+    })
+    expect(confirmed.ok()).toBe(true)
+  }
+
+  await login(page)
+  await page.goto(`/matches/${matchId}`)
+  await page.waitForLoadState('networkidle')
+  await expect(page.getByText('No players yet.')).toHaveCount(2)
+
+  await page.getByRole('button', { name: 'Generate balanced teams' }).click()
+
+  await expect(page.getByRole('region', { name: 'Reds' }).getByRole('listitem')).toHaveCount(2)
+  await expect(page.getByRole('region', { name: 'Blues' }).getByRole('listitem')).toHaveCount(2)
+})
