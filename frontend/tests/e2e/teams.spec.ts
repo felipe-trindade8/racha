@@ -22,7 +22,7 @@ test('an administrator generates balanced teams and makes the half-time substitu
   page,
   request,
 }) => {
-  // A planned match with sixteen seeded players confirmed. There is no screen for
+  // A planned match with seventeen seeded players confirmed. There is no screen for
   // confirming on behalf of other players, so this goes through the API.
   const session = await request.post(`${API_BASE}/auth/login`, {
     data: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD },
@@ -33,8 +33,8 @@ test('an administrator generates balanced teams and makes the half-time substitu
     data: { date: '2099-01-10', teams: [{ team_name: 'Reds' }, { team_name: 'Blues' }] },
   })
   const matchId = (await created.json()).data.id
-  // Seven start on each team, leaving one on each bench.
-  for (let playerId = 1; playerId <= 16; playerId++) {
+  // One will not show up; seven start on each team, leaving one on each bench.
+  for (let playerId = 1; playerId <= 17; playerId++) {
     const confirmed = await request.post(`${API_BASE}/matches/${matchId}/attendance`, {
       headers,
       data: { player_id: playerId, status: 'available' },
@@ -46,6 +46,11 @@ test('an administrator generates balanced teams and makes the half-time substitu
   await page.goto(`/matches/${matchId}`)
   await page.waitForLoadState('networkidle')
   await expect(page.getByText('No players yet.')).toHaveCount(2)
+
+  const arrival = page.getByRole('combobox', { name: /Arrival of/ }).first()
+  await arrival.click()
+  await page.getByRole('option', { name: 'No-show' }).click()
+  await expect(arrival).toContainText('No-show')
 
   await page.getByRole('button', { name: 'Generate balanced teams' }).click()
 

@@ -6,7 +6,8 @@
  * with a name and a roster of players (position optional, starter flag). The
  * roster picker reuses the player list ({@link usePlayers}) and the position
  * reference data ({@link usePositions}, as in {@link PlayerForm}). Only active
- * players are offered.
+ * players are offered. It starts from the group's usual match: the next Saturday,
+ * blue against red.
  *
  * The duplicate-player rule is enforced client-side by excluding any player
  * already rostered — on either team — from both "add player" pickers, so a
@@ -60,11 +61,19 @@ const { positions, ensureLoaded } = usePositions()
 // PlayerForm). Only active players can be rostered.
 await Promise.all([fetchList({ status: PlayerStatus.Active, per_page: 100 }), ensureLoaded()])
 
+/** The next Saturday as `YYYY-MM-DD`; today when it is one. */
+function nextSaturday(): string {
+  const date = new Date()
+  date.setDate(date.getDate() + (6 - date.getDay()))
+  const pad = (value: number) => String(value).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}
+
 const state = reactive<FormState>({
-  date: '',
+  date: nextSaturday(),
   teams: [
-    { teamName: '', roster: [] },
-    { teamName: '', roster: [] },
+    { teamName: 'Blue', roster: [] },
+    { teamName: 'Red', roster: [] },
   ],
 })
 

@@ -2,12 +2,14 @@
 
 namespace App\Services;
 
+use App\Enums\AttendanceArrivalEnum;
 use App\Enums\AttendanceStatusEnum;
 use App\Enums\GameMatchStatusEnum;
 use App\Enums\PlayerStatusEnum;
 use App\Models\Attendance;
 use App\Models\GameMatch;
 use App\Models\Player;
+use App\Models\TeamPlayer;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -27,6 +29,9 @@ class AttendanceService
 {
     public function __construct(private readonly FinancialTransactionService $financialTransactionService) {}
 
+    /** The attendance list closes at this hour on match day. */
+    private const DEADLINE_HOUR = 12;
+
     /**
      * The attendance columns selected by default when listing.
      *
@@ -42,6 +47,7 @@ class AttendanceService
         'attendances.game_match_id',
         'attendances.status',
         'attendances.confirmed',
+        'attendances.arrival',
         'attendances.created_at',
         'attendances.updated_at',
     ];
@@ -74,7 +80,8 @@ class AttendanceService
      * Confirm (or update) a player's attendance for a match.
      *
      * Always marks the record confirmed; the status reflects the player's
-     * availability (available / injured / missing) for this match.
+     * availability (available / injured / missing) for this match. An answer
+     * given or changed after the list closed counts as a late arrival.
      *
      * @throws ValidationException when the match is finished or the player is
      *                             not active.
@@ -84,14 +91,83 @@ class AttendanceService
         $this->ensureMatchIsOpen($match);
         $this->ensurePlayerIsActive($player);
 
-        $attendance = DB::transaction(fn (): Attendance => Attendance::updateOrCreate(
-            ['player_id' => $player->id, 'game_match_id' => $match->id],
-            ['status' => $status, 'confirmed' => true],
-        ));
+        $attendance = DB::transaction(function () use ($player, $match, $status): Attendance {
+            $attendance = Attendance::firstOrNew(['player_id' => $player->id, 'game_match_id' => $match->id]);
+            $answered = $attendance->confirmed && $attendance->status === $status;
+
+            if (! $answered && $attendance->arrival !== AttendanceArrivalEnum::Absent) {
+                $attendance->arrival = now()->greaterThan($match->date->setTime(self::DEADLINE_HOUR, 0))
+                    ? AttendanceArrivalEnum::Late
+                    : AttendanceArrivalEnum::OnTime;
+            }
+
+            $attendance->fill(['status' => $status, 'confirmed' => true])->save();
+
+            return $attendance;
+        });
 
         $this->flagOverdue([$attendance]);
 
         return $attendance;
+    }
+
+    /**
+     * Mark whether the player arrived on time, late or not at all.
+     *
+     * @throws ValidationException when the match is finished.
+     */
+    public function updateArrival(GameMatch $match, Attendance $attendance, AttendanceArrivalEnum $arrival): Attendance
+    {
+        $this->ensureMatchIsOpen($match);
+
+        $attendance->update(['arrival' => $arrival]);
+        $this->flagOverdue([$attendance]);
+
+        return $attendance;
+    }
+
+    /**
+     * Which of the given players missed the last match finished before this one,
+     * whatever the reason.
+     *
+     * Being on a roster or having confirmed as available counts as present,
+     * unless marked as a no-show. Players who joined the group after that match
+     * did not miss it.
+     *
+     * @param  list<int>  $playerIds
+     * @return list<int>
+     */
+    public function absentFromPreviousMatch(GameMatch $match, array $playerIds): array
+    {
+        $previous = GameMatch::query()
+            ->where('status', GameMatchStatusEnum::Finished)
+            ->whereDate('date', '<', $match->date)
+            ->orderByDesc('date')
+            ->orderByDesc('id')
+            ->first(['id', 'date']);
+
+        if ($previous === null) {
+            return [];
+        }
+
+        $attendances = $previous->attendances()->get(['player_id', 'status', 'confirmed', 'arrival']);
+        $noShows = $attendances->where('arrival', AttendanceArrivalEnum::Absent)->pluck('player_id');
+        $present = TeamPlayer::query()
+            ->join('game_match_teams', 'game_match_teams.id', '=', 'team_players.game_match_team_id')
+            ->where('game_match_teams.game_match_id', $previous->id)
+            ->pluck('team_players.player_id')
+            ->merge($attendances
+                ->where('confirmed', true)
+                ->where('status', AttendanceStatusEnum::Available)
+                ->pluck('player_id'))
+            ->diff($noShows);
+
+        return Player::query()
+            ->whereIn('id', $playerIds)
+            ->whereNotIn('id', $present)
+            ->where('created_at', '<', $previous->date->endOfDay())
+            ->pluck('id')
+            ->all();
     }
 
     /**

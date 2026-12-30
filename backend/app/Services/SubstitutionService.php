@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\GameMatchStatusEnum;
 use App\Models\GameMatch;
 use App\Models\GameMatchTeam;
+use App\Models\Position;
 use App\Models\Substitution;
 use App\Models\TeamPlayer;
 use Illuminate\Support\Collection;
@@ -23,7 +24,8 @@ class SubstitutionService
      *
      * The bench enters in queue order, less play time first. Each one replaces
      * the starter with the most play time; ties go to the closest rating, which
-     * keeps the teams balanced, and then to a shared position.
+     * keeps the teams balanced, and then to a shared position. The goalkeeper
+     * only leaves for another one, or when nobody else is left to leave.
      *
      * @return Collection<int, Substitution>
      *
@@ -33,7 +35,7 @@ class SubstitutionService
     {
         $this->ensureMatchIsOpen($match);
 
-        $match->load('teams.teamPlayers.player.positions');
+        $match->load(['teams.teamPlayers.player.positions', 'teams.teamPlayers.position']);
         $halves = $this->playTimeService->halves(
             $match->teams->flatMap->teamPlayers->pluck('player_id')->all(),
         );
@@ -109,8 +111,10 @@ class SubstitutionService
 
         $suggestions = [];
         foreach ($queue->take($starters->count()) as $in) {
+            $isGoalkeeper = $in->player->positions->contains('code', Position::GOALKEEPER);
             $out = $starters
                 ->sortBy(fn (TeamPlayer $starter): array => [
+                    $starter->position?->code === Position::GOALKEEPER && ! $isGoalkeeper ? 1 : 0,
                     -$halves[$starter->player_id],
                     abs($starter->player->rating - $in->player->rating),
                     $starter->player->positions->intersect($in->player->positions)->isEmpty() ? 1 : 0,

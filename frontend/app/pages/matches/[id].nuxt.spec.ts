@@ -5,7 +5,7 @@ import { ref } from 'vue'
 import MatchPage from './[id].vue'
 import AttendanceConfirm from '~/components/AttendanceConfirm.vue'
 import type { ApiError } from '~/types/api'
-import { AttendanceStatus, type AttendanceType } from '~/types/attendance'
+import { AttendanceArrival, AttendanceStatus, type AttendanceType } from '~/types/attendance'
 import { MatchStatus, type MatchType } from '~/types/match'
 import { PlayerStatus, type Player } from '~/types/player'
 
@@ -59,6 +59,7 @@ function makeAttendance(player: Player, status: AttendanceStatus): AttendanceTyp
     gameMatchId: 7,
     status,
     confirmed: true,
+    arrival: AttendanceArrival.OnTime,
     player,
     createdAt: '2026-07-01T00:00:00Z',
     updatedAt: '2026-07-01T00:00:00Z',

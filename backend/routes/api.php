@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\Attendance\IndexAttendanceController;
 use App\Http\Controllers\Api\V1\Attendance\StoreAttendanceController;
+use App\Http\Controllers\Api\V1\Attendance\UpdateAttendanceArrivalController;
 use App\Http\Controllers\Api\V1\Auth\LoginController;
 use App\Http\Controllers\Api\V1\Auth\LogoutController;
 use App\Http\Controllers\Api\V1\Auth\MeController;
@@ -69,6 +70,8 @@ Route::prefix('v1')->group(function (): void {
         Route::put('matches/{gameMatch}/substitutions', SaveSubstitutionsController::class);
         Route::get('matches/{gameMatch}/attendance', IndexAttendanceController::class);
         Route::post('matches/{gameMatch}/attendance', StoreAttendanceController::class);
+        Route::patch('matches/{gameMatch}/attendance/{attendance}/arrival', UpdateAttendanceArrivalController::class)
+            ->scopeBindings();
 
         Route::post('financial-transactions/monthly-payments', GenerateMonthlyPaymentsController::class);
         Route::get('financial-transactions/cash-flow', CashFlowController::class);

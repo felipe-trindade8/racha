@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { useAttendance } from './useAttendance'
 import type { ApiError, PaginationMeta } from '~/types/api'
-import { AttendanceStatus, type AttendanceType } from '~/types/attendance'
+import { AttendanceArrival, AttendanceStatus, type AttendanceType } from '~/types/attendance'
 import { PlayerStatus, type Player } from '~/types/player'
 
 const MATCH_ID = 7
@@ -27,6 +27,7 @@ function makeAttendance(id: number, player: Player, status: AttendanceStatus): A
     gameMatchId: MATCH_ID,
     status,
     confirmed: true,
+    arrival: AttendanceArrival.OnTime,
     player,
     createdAt: '2026-07-01T00:00:00Z',
     updatedAt: '2026-07-01T00:00:00Z',
@@ -38,10 +39,11 @@ const bia = makePlayer(2, 'Bia')
 const caio = makePlayer(3, 'Caio')
 const meta: PaginationMeta = { current_page: 1, per_page: 15, total: 2, last_page: 1 }
 
-const { construct, list, confirm } = vi.hoisted(() => ({
+const { construct, list, confirm, updateArrival } = vi.hoisted(() => ({
   construct: vi.fn(),
   list: vi.fn(),
   confirm: vi.fn(),
+  updateArrival: vi.fn(),
 }))
 
 vi.mock('~/services/AttendanceService', () => ({
@@ -51,6 +53,7 @@ vi.mock('~/services/AttendanceService', () => ({
     }
     list = list
     confirm = confirm
+    updateArrival = updateArrival
   },
 }))
 
@@ -179,5 +182,29 @@ describe('useAttendance', () => {
     expect(pageMeta.value).toEqual(meta)
     expect(error.value).toEqual(failure)
     expect(saving.value).toBe(false)
+  })
+
+  it('replaces the record after marking the arrival', async () => {
+    const { attendances, updateArrival: doUpdate } = await withLoadedList()
+    const [first] = attendances.value
+    const late = { ...first!, arrival: AttendanceArrival.Late }
+    updateArrival.mockResolvedValue({ data: late })
+
+    await doUpdate(first!, AttendanceArrival.Late)
+
+    expect(updateArrival).toHaveBeenCalledWith(first!.id, AttendanceArrival.Late)
+    expect(attendances.value[0]).toEqual(late)
+    expect(attendances.value).toHaveLength(2)
+  })
+
+  it('captures and re-throws a failure to mark the arrival', async () => {
+    const { attendances, error, updateArrival: doUpdate } = await withLoadedList()
+    const failure: ApiError = { message: 'The match is finished.' }
+    updateArrival.mockRejectedValue(failure)
+
+    await expect(doUpdate(attendances.value[0]!, AttendanceArrival.Late)).rejects.toBe(failure)
+
+    expect(error.value).toEqual(failure)
+    expect(attendances.value[0]!.arrival).toBe(AttendanceArrival.OnTime)
   })
 })

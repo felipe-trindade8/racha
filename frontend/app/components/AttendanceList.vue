@@ -4,11 +4,26 @@
  *
  * Presentational: every status with at least one player gets a labeled section
  * with its count, in a fixed order; the players keep the order they are given.
- * Players with an overdue monthly payment are flagged when the API reveals it.
+ * Late players and no-shows are flagged; when `editable`, a select on the
+ * available players marks how each one turned up instead. Players with an overdue monthly payment are flagged when the API reveals it.
  */
-import { AttendanceStatus, type AttendanceType } from '~/types/attendance'
+import { AttendanceArrival, AttendanceStatus, type AttendanceType } from '~/types/attendance'
 
-const props = defineProps<{ attendances: AttendanceType[] }>()
+const props = withDefaults(defineProps<{ attendances: AttendanceType[]; editable?: boolean }>(), {
+  editable: false,
+})
+
+const emit = defineEmits<{ arrival: [attendance: AttendanceType, arrival: AttendanceArrival] }>()
+
+const arrivals = [
+  { label: 'On time', value: AttendanceArrival.OnTime },
+  { label: 'Late', value: AttendanceArrival.Late },
+  { label: 'No-show', value: AttendanceArrival.Absent },
+]
+
+function arrivalLabel(arrival: AttendanceArrival) {
+  return arrivals.find(({ value }) => value === arrival)?.label
+}
 
 const sections = [
   { status: AttendanceStatus.Available, label: 'Available', color: 'success' },
@@ -54,9 +69,27 @@ const groups = computed(() =>
               ({{ attendance.player.nickname }})
             </span>
           </span>
-          <UBadge v-if="attendance.isOverdue" color="error" variant="subtle" class="shrink-0">
-            Overdue fee
-          </UBadge>
+          <span class="flex shrink-0 items-center gap-2">
+            <UBadge v-if="attendance.isOverdue" color="error" variant="subtle">Overdue fee</UBadge>
+            <template v-if="group.status === AttendanceStatus.Available">
+              <USelect
+                v-if="editable"
+                :model-value="attendance.arrival"
+                :items="arrivals"
+                size="sm"
+                class="w-28"
+                :aria-label="`Arrival of ${attendance.player.name}`"
+                @update:model-value="emit('arrival', attendance, $event)"
+              />
+              <UBadge
+                v-else-if="attendance.arrival !== AttendanceArrival.OnTime"
+                color="warning"
+                variant="subtle"
+              >
+                {{ arrivalLabel(attendance.arrival) }}
+              </UBadge>
+            </template>
+          </span>
         </li>
       </ul>
     </section>

@@ -50,8 +50,27 @@ describe('MatchForm', () => {
     expect(wrapper.text()).toContain('Team 2 name')
   })
 
-  it('does not emit when a team name is empty (client validation)', async () => {
+  it('starts from the next Saturday, blue against red', async () => {
     const wrapper = await mountSuspended(MatchForm)
+    const { state } = wrapper.vm as unknown as {
+      state: { date: string; teams: { teamName: string }[] }
+    }
+
+    const date = new Date(`${state.date}T12:00:00`)
+    const daysAhead = (date.getTime() - Date.now()) / 86_400_000
+    expect(date.getDay()).toBe(6)
+    expect(daysAhead).toBeGreaterThan(-1)
+    expect(daysAhead).toBeLessThan(7)
+    expect(state.teams.map(({ teamName }) => teamName)).toEqual(['Blue', 'Red'])
+  })
+
+  it('does not emit when the date or a team name is empty (client validation)', async () => {
+    const wrapper = await mountSuspended(MatchForm)
+    const { state } = wrapper.vm as unknown as {
+      state: { date: string; teams: { teamName: string }[] }
+    }
+    state.date = ''
+    state.teams[0]!.teamName = ''
 
     await wrapper.find('form').trigger('submit.prevent')
     await flushPromises()

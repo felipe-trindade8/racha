@@ -8,7 +8,13 @@
  * docs/coding-standards.md).
  */
 import { BaseService } from '~/services/BaseService'
-import type { AttendancePayload, AttendanceQuery, AttendanceType } from '~/types/attendance'
+import type { Resource } from '~/types/api'
+import type {
+  AttendanceArrival,
+  AttendancePayload,
+  AttendanceQuery,
+  AttendanceType,
+} from '~/types/attendance'
 
 export class AttendanceService extends BaseService<AttendanceType> {
   constructor(matchId: number) {
@@ -23,5 +29,13 @@ export class AttendanceService extends BaseService<AttendanceType> {
   /** Confirm (or update) a player's attendance for the match. */
   confirm(payload: AttendancePayload) {
     return super.create(payload)
+  }
+
+  /** Mark whether a player arrived on time, late or not at all. */
+  updateArrival(id: number, arrival: AttendanceArrival) {
+    return this.client<Resource<AttendanceType>>(`${this.resource}/${id}/arrival`, {
+      method: 'PATCH',
+      body: { arrival },
+    })
   }
 }
