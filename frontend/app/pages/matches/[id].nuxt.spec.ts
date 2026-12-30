@@ -1,0 +1,171 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { mountSuspended, mockNuxtImport } from '@nuxt/test-utils/runtime'
+import { flushPromises } from '@vue/test-utils'
+import { ref } from 'vue'
+import MatchPage from './[id].vue'
+import AttendanceConfirm from '~/components/AttendanceConfirm.vue'
+import type { ApiError } from '~/types/api'
+import { AttendanceStatus, type AttendanceType } from '~/types/attendance'
+import { MatchStatus, type MatchType } from '~/types/match'
+import { PlayerStatus, type Player } from '~/types/player'
+
+const { fetchMatch, fetchPlayer, fetchList, confirm } = vi.hoisted(() => ({
+  fetchMatch: vi.fn(),
+  fetchPlayer: vi.fn(),
+  fetchList: vi.fn(),
+  confirm: vi.fn(),
+}))
+
+const attendances = ref<AttendanceType[]>([])
+const saving = ref(false)
+const error = ref<ApiError | null>(null)
+// The global auth guard also calls useAuth(); give it the shape it reads so the
+// mock satisfies both the page and the middleware.
+const user = ref<{ id: number; player_id: number | null }>({ id: 1, player_id: 1 })
+const isAuthenticated = ref(true)
+
+mockNuxtImport('useMatches', () => () => ({ fetchOne: fetchMatch }))
+mockNuxtImport('usePlayers', () => () => ({ fetchOne: fetchPlayer }))
+mockNuxtImport('useAttendance', () => () => ({ attendances, saving, error, fetchList, confirm }))
+mockNuxtImport('useAuth', () => () => ({ user, isAuthenticated, fetchUser: vi.fn() }))
+mockNuxtImport('useRoute', () => () => ({ params: { id: '7' } }))
+
+function makePlayer(id: number, name: string): Player {
+  return {
+    id,
+    name,
+    nickname: null,
+    rating: 3,
+    status: PlayerStatus.Active,
+    phone: null,
+    positions: [],
+    createdAt: '2026-07-01T00:00:00Z',
+    updatedAt: '2026-07-01T00:00:00Z',
+  }
+}
+
+function makeAttendance(player: Player, status: AttendanceStatus): AttendanceType {
+  return {
+    id: player.id,
+    playerId: player.id,
+    gameMatchId: 7,
+    status,
+    confirmed: true,
+    player,
+    createdAt: '2026-07-01T00:00:00Z',
+    updatedAt: '2026-07-01T00:00:00Z',
+  }
+}
+
+function makeMatch(status: MatchStatus): MatchType {
+  const finished = status === MatchStatus.Finished
+  return {
+    id: 7,
+    date: '2026-07-11',
+    status,
+    teams: [
+      { id: 10, teamName: 'Reds', result: finished ? '3' : null },
+      { id: 11, teamName: 'Blues', result: finished ? '1' : null },
+    ],
+    createdAt: '2026-07-01T00:00:00Z',
+    updatedAt: '2026-07-01T00:00:00Z',
+  }
+}
+
+const ana = makePlayer(1, 'Ana')
+const bia = makePlayer(2, 'Bia')
+const caio = makePlayer(3, 'Caio')
+
+describe('match detail page', () => {
+  beforeEach(() => {
+    vi.resetAllMocks()
+    attendances.value = []
+    saving.value = false
+    error.value = null
+    user.value = { id: 1, player_id: ana.id }
+    fetchMatch.mockResolvedValue(makeMatch(MatchStatus.Planned))
+    fetchPlayer.mockResolvedValue(ana)
+  })
+
+  it('loads the match, the own player and the attendance list', async () => {
+    const wrapper = await mountSuspended(MatchPage)
+
+    expect(fetchMatch).toHaveBeenCalledWith(7)
+    expect(fetchPlayer).toHaveBeenCalledWith(ana.id)
+    expect(fetchList).toHaveBeenCalledWith({ per_page: 100 })
+    expect(wrapper.text()).toContain('Reds vs Blues')
+    expect(wrapper.text()).toContain('No confirmations yet.')
+  })
+
+  it('groups the confirmation list by status', async () => {
+    attendances.value = [
+      makeAttendance(ana, AttendanceStatus.Available),
+      makeAttendance(bia, AttendanceStatus.Injured),
+      makeAttendance(caio, AttendanceStatus.Available),
+    ]
+    const wrapper = await mountSuspended(MatchPage)
+
+    const available = wrapper.get('[aria-labelledby="attendance-available"]')
+    expect(available.findAll('li').map((item) => item.text())).toEqual(['Ana', 'Caio'])
+    const injured = wrapper.get('[aria-labelledby="attendance-injured"]')
+    expect(injured.findAll('li').map((item) => item.text())).toEqual(['Bia'])
+    expect(wrapper.find('[aria-labelledby="attendance-missing"]').exists()).toBe(false)
+  })
+
+  it('confirms the own attendance with the chosen status', async () => {
+    const wrapper = await mountSuspended(MatchPage)
+
+    wrapper.findComponent(AttendanceConfirm).vm.$emit('confirm', AttendanceStatus.Injured)
+    await flushPromises()
+
+    expect(confirm).toHaveBeenCalledWith(ana, AttendanceStatus.Injured)
+  })
+
+  it('highlights the own current status', async () => {
+    attendances.value = [
+      makeAttendance(ana, AttendanceStatus.Missing),
+      makeAttendance(bia, AttendanceStatus.Available),
+    ]
+    const wrapper = await mountSuspended(MatchPage)
+
+    expect(wrapper.findComponent(AttendanceConfirm).props('current')).toBe(AttendanceStatus.Missing)
+  })
+
+  it('surfaces a rejected confirmation', async () => {
+    confirm.mockImplementation(async () => {
+      error.value = { message: 'Only active players can confirm.' }
+      throw error.value
+    })
+    const wrapper = await mountSuspended(MatchPage)
+
+    wrapper.findComponent(AttendanceConfirm).vm.$emit('confirm', AttendanceStatus.Available)
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Only active players can confirm.')
+  })
+
+  it('shows only the list to a user without a linked player', async () => {
+    user.value = { id: 1, player_id: null }
+    attendances.value = [makeAttendance(bia, AttendanceStatus.Available)]
+    const wrapper = await mountSuspended(MatchPage)
+
+    expect(fetchPlayer).not.toHaveBeenCalled()
+    expect(wrapper.findComponent(AttendanceConfirm).exists()).toBe(false)
+    expect(wrapper.text()).toContain('Bia')
+  })
+
+  it('locks the confirmation once the match is finished', async () => {
+    fetchMatch.mockResolvedValue(makeMatch(MatchStatus.Finished))
+    const wrapper = await mountSuspended(MatchPage)
+
+    expect(wrapper.findComponent(AttendanceConfirm).exists()).toBe(false)
+    expect(wrapper.text()).toContain('3 – 1')
+  })
+
+  it('surfaces a load error', async () => {
+    fetchMatch.mockRejectedValue({ message: 'Resource not found.' })
+    const wrapper = await mountSuspended(MatchPage)
+
+    expect(wrapper.text()).toContain('Resource not found.')
+  })
+})
