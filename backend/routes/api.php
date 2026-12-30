@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\Attendance\StoreAttendanceController;
 use App\Http\Controllers\Api\V1\Auth\LoginController;
 use App\Http\Controllers\Api\V1\Auth\LogoutController;
 use App\Http\Controllers\Api\V1\Auth\MeController;
+use App\Http\Controllers\Api\V1\Auth\UpdatePasswordController;
 use App\Http\Controllers\Api\V1\Finance\CashFlowController;
 use App\Http\Controllers\Api\V1\Finance\GenerateMonthlyPaymentsController;
 use App\Http\Controllers\Api\V1\Finance\IndexFinancialTransactionController;
@@ -19,7 +20,9 @@ use App\Http\Controllers\Api\V1\Matches\ShowGameMatchController;
 use App\Http\Controllers\Api\V1\Matches\StoreGameMatchController;
 use App\Http\Controllers\Api\V1\Matches\UpdateGameMatchController;
 use App\Http\Controllers\Api\V1\Players\IndexPlayerController;
+use App\Http\Controllers\Api\V1\Players\SavePlayerLoginController;
 use App\Http\Controllers\Api\V1\Players\ShowPlayerController;
+use App\Http\Controllers\Api\V1\Players\ShowPlayerLoginController;
 use App\Http\Controllers\Api\V1\Players\StorePlayerController;
 use App\Http\Controllers\Api\V1\Players\UpdatePlayerController;
 use App\Http\Controllers\Api\V1\Players\UpdatePlayerStatusController;
@@ -38,6 +41,7 @@ Route::prefix('v1')->group(function (): void {
     Route::middleware('auth:sanctum')->group(function (): void {
         Route::post('auth/logout', LogoutController::class);
         Route::get('auth/me', MeController::class);
+        Route::put('auth/password', UpdatePasswordController::class);
 
         Route::get('positions', IndexPositionController::class);
 
@@ -46,6 +50,8 @@ Route::prefix('v1')->group(function (): void {
         Route::get('players/{player}', ShowPlayerController::class);
         Route::put('players/{player}', UpdatePlayerController::class);
         Route::patch('players/{player}/status', UpdatePlayerStatusController::class);
+        Route::get('players/{player}/login', ShowPlayerLoginController::class);
+        Route::put('players/{player}/login', SavePlayerLoginController::class);
 
         Route::get('matches', IndexGameMatchController::class);
         Route::get('matches/history', GameMatchHistoryController::class);

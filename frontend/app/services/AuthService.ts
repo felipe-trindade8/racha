@@ -9,7 +9,7 @@
  */
 import { BaseService } from '~/services/BaseService'
 import type { Resource } from '~/types/api'
-import type { LoginResult, User } from '~/types/auth'
+import type { ChangePasswordPayload, LoginResult, User } from '~/types/auth'
 
 export class AuthService extends BaseService<never> {
   constructor() {
@@ -32,5 +32,10 @@ export class AuthService extends BaseService<never> {
   /** Fetch the currently authenticated user. */
   me() {
     return this.client<Resource<User>>('auth/me')
+  }
+
+  /** Change the authenticated user's own password. */
+  changePassword(payload: ChangePasswordPayload) {
+    return this.client('auth/password', { method: 'PUT', body: payload })
   }
 }

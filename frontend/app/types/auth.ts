@@ -35,3 +35,10 @@ export interface LoginResult {
   token: string
   user: User
 }
+
+/** Body accepted by `PUT auth/password`. */
+export type ChangePasswordPayload = {
+  current_password: string
+  password: string
+  password_confirmation: string
+}
