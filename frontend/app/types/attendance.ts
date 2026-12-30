@@ -20,6 +20,18 @@ export const AttendanceStatus = {
 
 export type AttendanceStatus = (typeof AttendanceStatus)[keyof typeof AttendanceStatus]
 
+/**
+ * How a player turned up, mirroring the backend `AttendanceArrivalEnum`. `late`
+ * also covers answers given after the list closed (12:00 on match day).
+ */
+export const AttendanceArrival = {
+  OnTime: 'on_time',
+  Late: 'late',
+  Absent: 'absent',
+} as const
+
+export type AttendanceArrival = (typeof AttendanceArrival)[keyof typeof AttendanceArrival]
+
 /** An attendance record as returned by `AttendanceResource`. */
 export interface AttendanceType {
   id: number
@@ -27,6 +39,7 @@ export interface AttendanceType {
   gameMatchId: number
   status: AttendanceStatus
   confirmed: boolean
+  arrival: AttendanceArrival
   /** Has an overdue monthly payment; present for administrators and the player themself. */
   isOverdue?: boolean
   player: Player

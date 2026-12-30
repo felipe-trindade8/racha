@@ -8,11 +8,11 @@
  * {@link useAttendance}; the latter updates the list optimistically, so a choice
  * is reflected immediately. The backend re-checks every rule and its errors are
  * surfaced. Administrators also get the link to record or correct the score and,
- * while the match is planned, the actions that generate balanced rosters and
- * manage the substitutions.
+ * while the match is planned, the actions that mark arrivals, generate balanced
+ * rosters and manage the substitutions.
  */
 import type { ApiError } from '~/types/api'
-import type { AttendanceStatus } from '~/types/attendance'
+import type { AttendanceArrival, AttendanceStatus, AttendanceType } from '~/types/attendance'
 import { MatchStatus, type MatchType } from '~/types/match'
 import type { Player } from '~/types/player'
 
@@ -25,7 +25,7 @@ const id = Number(route.params.id)
 const { user, isAdmin } = useAuth()
 const { fetchOne, generateTeams, loading: generating, error: generateError } = useMatches()
 const { fetchOne: fetchPlayer } = usePlayers()
-const { attendances, saving, error, fetchList, confirm } = useAttendance(id)
+const { attendances, saving, error, fetchList, confirm, updateArrival } = useAttendance(id)
 
 const match = ref<MatchType | null>(null)
 const player = ref<Player | null>(null)
@@ -64,6 +64,14 @@ async function onConfirm(status: AttendanceStatus) {
 
   try {
     await confirm(player.value, status)
+  } catch {
+    // Captured in `error` by useAttendance and rendered below.
+  }
+}
+
+async function onArrival(attendance: AttendanceType, arrival: AttendanceArrival) {
+  try {
+    await updateArrival(attendance, arrival)
   } catch {
     // Captured in `error` by useAttendance and rendered below.
   }
@@ -141,8 +149,8 @@ async function onConfirm(status: AttendanceStatus) {
               @click="onGenerateTeams"
             />
             <p class="text-sm text-muted">
-              Replaces both teams and their substitutions. The seven available players with less
-              play time start on each team.
+              Replaces both teams and their substitutions. Whoever has less play time starts, seven
+              on each team with one goalkeeper.
             </p>
           </div>
         </template>
@@ -155,21 +163,33 @@ async function onConfirm(status: AttendanceStatus) {
         @saved="match = $event"
       />
 
+      <UAlert
+        v-if="error"
+        color="error"
+        variant="subtle"
+        icon="i-lucide-circle-alert"
+        :title="error.message"
+      />
+
       <section v-if="player && !isFinished" class="flex flex-col gap-3">
         <h2 class="text-lg font-semibold text-default">Your attendance</h2>
-        <UAlert
-          v-if="error"
-          color="error"
-          variant="subtle"
-          icon="i-lucide-circle-alert"
-          :title="error.message"
-        />
         <AttendanceConfirm :current="ownStatus" :saving="saving" @confirm="onConfirm" />
+        <p class="text-sm text-muted">
+          Answer by 12:00 on match day. Later answers lose the starting place.
+        </p>
       </section>
 
       <section class="flex flex-col gap-3">
         <h2 class="text-lg font-semibold text-default">Confirmation list</h2>
-        <AttendanceList :attendances="attendances" />
+        <p v-if="isAdmin && !isFinished" class="text-sm text-muted">
+          Late players start on the bench and no-shows are left out. Generate the teams again after
+          changing an arrival.
+        </p>
+        <AttendanceList
+          :attendances="attendances"
+          :editable="isAdmin && !isFinished"
+          @arrival="onArrival"
+        />
       </section>
     </template>
   </div>

@@ -9,6 +9,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 #[Fillable(['code', 'name'])]
 class Position extends Model
 {
+    /** The code of the goalkeeper position; each team plays with one. */
+    public const GOALKEEPER = 'GK';
+
     /**
      * The players that hold this position.
      *

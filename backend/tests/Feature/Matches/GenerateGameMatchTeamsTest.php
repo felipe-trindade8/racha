@@ -137,6 +137,72 @@ it('discards the substitutions of the replaced rosters', function (): void {
         ->assertJsonPath('data.teams.0.substitutions', []);
 });
 
+it('starts one goalkeeper on each team, even from the back of the queue', function (): void {
+    $this->seed(PositionSeeder::class);
+    $goalkeeper = Position::firstWhere('code', 'GK');
+    foreach (range(1, 14) as $index) {
+        confirmPlayer($this->match, $index % 5 + 1);
+    }
+    foreach ([5, 1] as $rating) {
+        confirmPlayer($this->match, $rating)->positions()->attach($goalkeeper);
+    }
+
+    $teams = $this->withToken($this->adminToken)->postJson($this->uri)->assertOk()->json('data.teams');
+
+    foreach ($teams as $team) {
+        $starters = collect($team['players'])->where('isStarter', true);
+
+        expect($starters)->toHaveCount(7)
+            ->and($starters->where('positionId', $goalkeeper->id))->toHaveCount(1);
+    }
+});
+
+it('benches late players and those who missed the previous match', function (): void {
+    $this->match->update(['date' => '2027-01-09']);
+    $previous = GameMatch::factory()->withTeams()->finished()->create(['date' => '2027-01-02'])->fresh();
+    $this->travelTo('2027-01-01');
+    $late = confirmPlayer($this->match);
+    $noShow = confirmPlayer($this->match);
+    $absent = confirmPlayer($this->match);
+    $others = collect(range(1, 13))->map(fn (): Player => confirmPlayer($this->match));
+    $this->travelTo('2027-01-05');
+    $newcomer = confirmPlayer($this->match);
+
+    $others->push($late, $noShow)->each(
+        fn (Player $player) => TeamPlayer::factory()->forTeam($previous->teamA)->starter()
+            ->create(['player_id' => $player->id]),
+    );
+    Attendance::factory()->forMatch($previous)->forPlayer($noShow)->confirmed()->create(['arrival' => 'absent']);
+    Attendance::factory()->forMatch($previous)->forPlayer($absent)->confirmed()->missing()->create();
+    $this->match->attendances()->where('player_id', $late->id)->update(['arrival' => 'late']);
+
+    $teams = $this->withToken($this->adminToken)->postJson($this->uri)->assertOk()->json('data.teams');
+    $bench = collect($teams)->flatMap(fn (array $team) => $team['players'])->where('isStarter', false);
+
+    expect($bench->pluck('playerId')->sort()->values()->all())->toBe([$late->id, $noShow->id, $absent->id])
+        ->and($bench->pluck('playerId'))->not->toContain($newcomer->id);
+});
+
+it('starts late players when there are not enough others', function (): void {
+    confirmPlayer($this->match);
+    confirmPlayer($this->match);
+    $this->match->attendances()->update(['arrival' => 'late']);
+
+    $teams = $this->withToken($this->adminToken)->postJson($this->uri)->assertOk()->json('data.teams');
+
+    expect(collect($teams)->flatMap(fn (array $team) => $team['players'])->where('isStarter', true))->toHaveCount(2);
+});
+
+it('leaves out no-shows', function (): void {
+    $expected = [confirmPlayer($this->match)->id, confirmPlayer($this->match)->id];
+    $noShow = confirmPlayer($this->match);
+    $this->match->attendances()->where('player_id', $noShow->id)->update(['arrival' => 'absent']);
+
+    $this->withToken($this->adminToken)->postJson($this->uri)->assertOk();
+
+    expect(rosteredPlayerIds($this->match)->sort()->values()->all())->toBe($expected);
+});
+
 it('leaves out players with an overdue monthly payment', function (): void {
     $expected = [confirmPlayer($this->match)->id, confirmPlayer($this->match)->id];
     FinancialTransaction::factory()->income()->forPlayer(confirmPlayer($this->match))

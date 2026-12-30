@@ -2,14 +2,19 @@
  * Attendance list state and confirmation for a single match.
  *
  * Exposes the match's attendance list plus pagination metadata,
- * loading/saving/error flags and the confirm mutation. The list is held in
+ * loading/saving/error flags and the confirm and arrival mutations. The list is held in
  * shared SSR-friendly state via `useState`, keyed by match so one match never
  * shows another's list; business logic lives here, API communication in
  * {@link AttendanceService} (see docs/coding-standards.md).
  */
 import { AttendanceService } from '~/services/AttendanceService'
 import type { ApiError, PaginationMeta } from '~/types/api'
-import type { AttendanceQuery, AttendanceStatus, AttendanceType } from '~/types/attendance'
+import {
+  AttendanceArrival,
+  type AttendanceQuery,
+  type AttendanceStatus,
+  type AttendanceType,
+} from '~/types/attendance'
 import type { Player } from '~/types/player'
 
 /** Placeholder id of a record that is shown before the server has created it. */
@@ -67,6 +72,22 @@ export function useAttendance(matchId: number) {
     }
   }
 
+  /** Mark how a player turned up and replace their record in the list. */
+  async function updateArrival(attendance: AttendanceType, arrival: AttendanceArrival) {
+    saving.value = true
+    error.value = null
+    try {
+      const { data } = await service.updateArrival(attendance.id, arrival)
+      upsert(data)
+      return data
+    } catch (e) {
+      error.value = e as ApiError
+      throw e
+    } finally {
+      saving.value = false
+    }
+  }
+
   function optimisticRecord(player: Player, status: AttendanceStatus): AttendanceType {
     const existing = attendances.value.find((current) => current.playerId === player.id)
     if (existing) return { ...existing, status, confirmed: true }
@@ -78,6 +99,7 @@ export function useAttendance(matchId: number) {
       gameMatchId: matchId,
       status,
       confirmed: true,
+      arrival: AttendanceArrival.OnTime,
       player,
       createdAt: now,
       updatedAt: now,
@@ -103,5 +125,5 @@ export function useAttendance(matchId: number) {
     }
   }
 
-  return { attendances, meta, loading, saving, error, fetchList, confirm }
+  return { attendances, meta, loading, saving, error, fetchList, confirm, updateArrival }
 }

@@ -3,10 +3,12 @@
 use App\Models\GameMatch;
 use App\Models\GameMatchTeam;
 use App\Models\Player;
+use App\Models\Position;
 use App\Models\Substitution;
 use App\Models\TeamPlayer;
 use App\Models\User;
 use App\Services\PlayTimeService;
+use Database\Seeders\PositionSeeder;
 
 beforeEach(function (): void {
     $this->match = GameMatch::factory()->withTeams()->create()->fresh();
@@ -75,6 +77,26 @@ it('replaces the closest rating when play time is equal', function (): void {
         ->getJson("{$this->uri}/suggestion")
         ->assertOk()
         ->assertJsonPath('data.0.playerOutId', $starters[4]->id);
+});
+
+it('keeps the goalkeeper on unless another one enters', function (): void {
+    $this->seed(PositionSeeder::class);
+    $goalkeeper = Position::firstWhere('code', 'GK');
+    $team = $this->match->teamA;
+    [$inGoal, $outfield] = [rosterPlayer($team, true), rosterPlayer($team, true)];
+    $team->teamPlayers()->where('player_id', $inGoal->id)->update(['position_id' => $goalkeeper->id]);
+    playFullMatches($inGoal, 2);
+    $entering = rosterPlayer($team, false);
+
+    $suggestedToLeave = fn () => $this->withToken($this->adminToken)
+        ->getJson("{$this->uri}/suggestion")
+        ->assertOk()
+        ->json('data.0.playerOutId');
+
+    expect($suggestedToLeave())->toBe($outfield->id);
+
+    $entering->positions()->attach($goalkeeper);
+    expect($suggestedToLeave())->toBe($inGoal->id);
 });
 
 it('never suggests more entries than starters', function (): void {

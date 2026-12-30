@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\AttendanceArrivalEnum;
 use App\Enums\AttendanceStatusEnum;
 use Database\Factories\AttendanceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -9,7 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['player_id', 'game_match_id', 'status', 'confirmed'])]
+#[Fillable(['player_id', 'game_match_id', 'status', 'confirmed', 'arrival'])]
 class Attendance extends Model
 {
     /** @use HasFactory<AttendanceFactory> */
@@ -25,6 +26,7 @@ class Attendance extends Model
         return [
             'status' => AttendanceStatusEnum::class,
             'confirmed' => 'boolean',
+            'arrival' => AttendanceArrivalEnum::class,
         ];
     }
 

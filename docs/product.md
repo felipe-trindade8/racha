@@ -15,7 +15,8 @@ System to manage weekly soccer matches for a group of friends.
 
 ## Business Context
 
-A group of approximately 20 to 30 players meets weekly on saturdays to play soccer in a fixed place.
+A group of approximately 20 to 30 players meets weekly on saturdays to play soccer in a fixed place, blue against red.
+A match has two halves of 45 minutes and a 10 minute break. Players arrive by 15:45 and it starts at 16:00.
 Each player pays a monthly fee that covers field rental, equipment and other expenses.
 Before each match, players confirm attendance.
 Based on attended players, balanced teams are generated.
@@ -75,8 +76,13 @@ Business rules:
   players confirmed as `available` whose monthly payment is not overdue (at
   least two). Generating again replaces the
   current rosters.
-- Team sizes differ by at most one. Close average ratings take precedence;
-  spreading the preferred positions decides between equally close splits.
+- Each team is one goalkeeper and six outfield players. Goalkeepers are brought
+  forward to start when needed; without one, anyone can fill in.
+- Team sizes differ by at most one. After the goalkeepers, close average ratings
+  take precedence; spreading the preferred positions decides between equally
+  close splits.
+- Late players and those who missed the previous match, for any reason, only
+  start when there are not enough others. No-shows are left out.
 
 ### Reports
 
@@ -166,11 +172,12 @@ Business rules:
   brings a bench player on for a starter of the same team.
 - Play time is counted in halves over finished matches: a starter plays 2, or 1
   when replaced; a substitute who enters plays 1; the bench plays 0.
-- When teams are generated, the players with less play time start. Ties follow
-  the order of confirmation.
+- When teams are generated, the players with less play time start, after the
+  lineup rules in Team Balancing. Ties follow the order of confirmation.
 - The suggested substitutions bring the bench on by less play time, each for the
   starter with the most play time; ties go to the closest rating, then to a
-  shared position. Administrators may adjust them before saving.
+  shared position. The goalkeeper only leaves for another one, or when nobody
+  else is left to leave. Administrators may adjust them before saving.
 - The substitutions of a `finished` match are locked until it is reopened.
 
 ### Attendance
@@ -183,9 +190,17 @@ Represents attendance list with status for better plan.
 - Status (available/injured/missing, where `missing` means the player cannot
   attend the match)
 - Confirmed
+- Arrival (on_time/late/absent, where `absent` means the player confirmed but did
+  not show up)
 
 A player has at most one attendance record per match (unique on player +
 match).
+
+Business rules:
+
+- The list closes at 12:00 on match day. An answer given or changed later is
+  marked `late`.
+- An administrator can correct the arrival while the match is `planned`.
 
 ### FinancialTransaction
 
