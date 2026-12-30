@@ -29,7 +29,7 @@ class SubstitutionService
      *
      * @return Collection<int, Substitution>
      *
-     * @throws ValidationException when the match is finished.
+     * @throws ValidationException when the match is not planned.
      */
     public function suggest(GameMatch $match): Collection
     {
@@ -52,7 +52,7 @@ class SubstitutionService
      *
      * @param  list<array{player_in_id: int, player_out_id: int}>  $substitutions
      *
-     * @throws ValidationException when the match is finished or a pair is not a
+     * @throws ValidationException when the match is not planned or a pair is not a
      *                             bench player replacing a starter of their team.
      */
     public function save(GameMatch $match, array $substitutions): GameMatch
@@ -134,15 +134,16 @@ class SubstitutionService
     }
 
     /**
-     * A finished match is settled: its substitutions count as play time.
+     * A finished match is settled, as its substitutions count as play time, and a
+     * cancelled one has none.
      *
      * @throws ValidationException
      */
     private function ensureMatchIsOpen(GameMatch $match): void
     {
-        if ($match->status === GameMatchStatusEnum::Finished) {
+        if ($match->status !== GameMatchStatusEnum::Planned) {
             throw ValidationException::withMessages([
-                'status' => 'Substitutions cannot be changed on a finished match. Reopen it first.',
+                'status' => 'Substitutions cannot be changed on a finished or cancelled match. Reopen it first.',
             ]);
         }
     }

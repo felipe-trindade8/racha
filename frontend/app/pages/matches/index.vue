@@ -34,13 +34,9 @@ const historyPage = ref(1)
 const statusItems = [
   { label: 'Planned', value: MatchStatus.Planned },
   { label: 'Finished', value: MatchStatus.Finished },
+  { label: 'Cancelled', value: MatchStatus.Cancelled },
   { label: 'All', value: ALL },
 ]
-
-const statusBadgeColor: Record<MatchStatus, 'info' | 'success'> = {
-  [MatchStatus.Planned]: 'info',
-  [MatchStatus.Finished]: 'success',
-}
 
 const listQuery = computed<MatchQuery>(() => ({
   status: statusFilter.value === ALL ? undefined : (statusFilter.value as MatchStatus),
@@ -152,7 +148,7 @@ watch([statusFilter, dateFilter], () => {
                 >
                   {{ teamResult(match, 0) }} – {{ teamResult(match, 1) }}
                 </span>
-                <UBadge :color="statusBadgeColor[match.status]" variant="subtle">
+                <UBadge :color="matchStatusColor[match.status]" variant="subtle">
                   {{ match.status }}
                 </UBadge>
                 <UButton

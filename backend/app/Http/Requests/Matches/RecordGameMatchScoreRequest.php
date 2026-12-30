@@ -50,8 +50,8 @@ class RecordGameMatchScoreRequest extends FormRequest
     /**
      * Configure the validator instance.
      *
-     * A finished match is locked: it cannot be scored again until it is reopened
-     * (status back to `planned`). This keeps a settled result from being
+     * A finished or cancelled match is locked: it cannot be scored until it is
+     * reopened (status back to `planned`). This keeps a settled result from being
      * overwritten underneath its finished state.
      */
     public function withValidator(Validator $validator): void
@@ -59,10 +59,10 @@ class RecordGameMatchScoreRequest extends FormRequest
         $validator->after(function (Validator $validator): void {
             $match = $this->route('gameMatch');
 
-            if ($match instanceof GameMatch && $match->status === GameMatchStatusEnum::Finished) {
+            if ($match instanceof GameMatch && $match->status !== GameMatchStatusEnum::Planned) {
                 $validator->errors()->add(
                     'status',
-                    'A finished match cannot be scored again. Reopen it before scoring.',
+                    'A finished or cancelled match cannot be scored. Reopen it before scoring.',
                 );
             }
         });

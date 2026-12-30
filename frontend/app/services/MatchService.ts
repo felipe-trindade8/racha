@@ -60,6 +60,11 @@ export class MatchService extends BaseService<MatchType> {
     return this.client<Resource<MatchType>>(`${this.resource}/${id}/reopen`, { method: 'PATCH' })
   }
 
+  /** Cancel a planned match. */
+  cancel(id: number) {
+    return this.client<Resource<MatchType>>(`${this.resource}/${id}/cancel`, { method: 'PATCH' })
+  }
+
   /** Replace both rosters with a balanced split of the available players. */
   generateTeams(id: number) {
     return this.client<Resource<MatchType>>(`${this.resource}/${id}/teams/generate`, {

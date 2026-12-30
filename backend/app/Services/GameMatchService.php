@@ -20,7 +20,7 @@ use Illuminate\Validation\ValidationException;
  * two teams, that no player is rostered more than once and that a team has at
  * most seven starters; they are checked before the transaction opens, so a rejected input never writes a
  * partial match. Field-level and state validation (team name presence, player
- * existence, the finished-match scoring guard) lives in the Form Requests that
+ * existence, the scoring status guard) lives in the Form Requests that
  * drive the endpoints; this service trusts the shape it receives.
  */
 class GameMatchService
@@ -153,8 +153,8 @@ class GameMatchService
      * Record a match's score: set each team's result, apply any per-player
      * ratings and move the match to finished, all in one transaction.
      *
-     * The finished-match guard (a finished match must be reopened before it can
-     * be scored again) and the shape of the payload are enforced by the Form
+     * The status guard (a finished or cancelled match must be reopened before it
+     * can be scored) and the shape of the payload are enforced by the Form
      * Request, so this service trusts the data it receives.
      *
      * Expected shape:
@@ -184,18 +184,41 @@ class GameMatchService
     }
 
     /**
-     * Reopen a finished match so its score can be corrected.
+     * Cancel a planned match that will not take place.
+     *
+     * Its teams and attendance are kept, in case it is reopened.
+     *
+     * @throws ValidationException when the match is not planned.
+     */
+    public function cancel(GameMatch $match): GameMatch
+    {
+        if ($match->status !== GameMatchStatusEnum::Planned) {
+            throw ValidationException::withMessages([
+                'status' => 'Only a planned match can be cancelled.',
+            ]);
+        }
+
+        return DB::transaction(function () use ($match): GameMatch {
+            $match->update(['status' => GameMatchStatusEnum::Cancelled]);
+
+            return $match;
+        });
+    }
+
+    /**
+     * Reopen a finished match so its score can be corrected, or a cancelled one
+     * that will take place after all.
      *
      * The recorded results and ratings are kept: they are the starting point of
      * the correction and are overwritten when the match is scored again.
      *
-     * @throws ValidationException when the match is not finished.
+     * @throws ValidationException when the match is already planned.
      */
     public function reopen(GameMatch $match): GameMatch
     {
-        if ($match->status !== GameMatchStatusEnum::Finished) {
+        if ($match->status === GameMatchStatusEnum::Planned) {
             throw ValidationException::withMessages([
-                'status' => 'Only a finished match can be reopened.',
+                'status' => 'Only a finished or cancelled match can be reopened.',
             ]);
         }
 

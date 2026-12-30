@@ -22,7 +22,7 @@ use Illuminate\Validation\ValidationException;
  * (the unique `(player_id, game_match_id)` constraint), so confirming again
  * overwrites the prior status rather than adding a row. The two rules this
  * service owns are checked before the transaction opens, so a rejected input
- * never writes: a finished match cannot take attendance, and only an active
+ * never writes: only a planned match takes attendance, and only an active
  * player may confirm. Both surface as a `422` through the global handler.
  */
 class AttendanceService
@@ -83,8 +83,8 @@ class AttendanceService
      * availability (available / injured / missing) for this match. An answer
      * given or changed after the list closed counts as a late arrival.
      *
-     * @throws ValidationException when the match is finished or the player is
-     *                             not active.
+     * @throws ValidationException when the match is not planned or the player
+     *                             is not active.
      */
     public function confirm(Player $player, GameMatch $match, AttendanceStatusEnum $status): Attendance
     {
@@ -114,7 +114,7 @@ class AttendanceService
     /**
      * Mark whether the player arrived on time, late or not at all.
      *
-     * @throws ValidationException when the match is finished.
+     * @throws ValidationException when the match is not planned.
      */
     public function updateArrival(GameMatch $match, Attendance $attendance, AttendanceArrivalEnum $arrival): Attendance
     {
@@ -186,15 +186,15 @@ class AttendanceService
     }
 
     /**
-     * A finished match is settled and no longer takes attendance.
+     * A finished or cancelled match no longer takes attendance.
      *
      * @throws ValidationException
      */
     private function ensureMatchIsOpen(GameMatch $match): void
     {
-        if ($match->status === GameMatchStatusEnum::Finished) {
+        if ($match->status !== GameMatchStatusEnum::Planned) {
             throw ValidationException::withMessages([
-                'game_match_id' => 'Attendance cannot be confirmed for a finished match.',
+                'game_match_id' => 'Attendance cannot be changed on a finished or cancelled match.',
             ]);
         }
     }

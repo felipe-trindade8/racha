@@ -18,6 +18,7 @@ import type { Player } from '~/types/player'
 export const MatchStatus = {
   Planned: 'planned',
   Finished: 'finished',
+  Cancelled: 'cancelled',
 } as const
 
 export type MatchStatus = (typeof MatchStatus)[keyof typeof MatchStatus]

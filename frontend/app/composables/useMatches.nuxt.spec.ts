@@ -32,6 +32,7 @@ const update = vi.fn()
 const score = vi.fn()
 const reopen = vi.fn()
 const generateTeams = vi.fn()
+const cancel = vi.fn()
 const suggestSubstitutions = vi.fn()
 const saveSubstitutions = vi.fn()
 const history = vi.fn()
@@ -45,6 +46,7 @@ vi.mock('~/services/MatchService', () => ({
     score = score
     reopen = reopen
     generateTeams = generateTeams
+    cancel = cancel
     suggestSubstitutions = suggestSubstitutions
     saveSubstitutions = saveSubstitutions
     history = history
@@ -191,6 +193,18 @@ describe('useMatches', () => {
 
     expect(saveSubstitutions).toHaveBeenCalledWith(match.id, payload)
     expect(matches.value).toEqual([saved])
+  })
+
+  it('replaces a cancelled match in the list', async () => {
+    useState<MatchType[]>('matches.list').value = [match]
+    const cancelled = { ...match, status: MatchStatus.Cancelled }
+    cancel.mockResolvedValue({ data: cancelled })
+
+    const { matches, cancel: doCancel } = useMatches()
+    await doCancel(match.id)
+
+    expect(cancel).toHaveBeenCalledWith(match.id)
+    expect(matches.value).toEqual([cancelled])
   })
 
   it('replaces a reopened match in the list', async () => {

@@ -7,7 +7,8 @@
  * control to confirm or change their own attendance. Orchestrates {@link useMatches}, {@link usePlayers} and
  * {@link useAttendance}; the latter updates the list optimistically, so a choice
  * is reflected immediately. The backend re-checks every rule and its errors are
- * surfaced. Administrators also get the link to record or correct the score and,
+ * surfaced. Administrators also cancel the match or reopen a cancelled one, and
+ * get the link to record or correct the score and,
  * while the match is planned, the actions that mark arrivals, generate balanced
  * rosters and manage the substitutions.
  */
@@ -24,6 +25,7 @@ const id = Number(route.params.id)
 
 const { user, isAdmin } = useAuth()
 const { fetchOne, generateTeams, loading: generating, error: generateError } = useMatches()
+const { cancel, reopen, loading: changingStatus, error: statusError } = useMatches()
 const { fetchOne: fetchPlayer } = usePlayers()
 const { attendances, saving, error, fetchList, confirm, updateArrival } = useAttendance(id)
 
@@ -45,11 +47,21 @@ try {
   loadError.value = (e as ApiError).message
 }
 
+const isPlanned = computed(() => match.value?.status === MatchStatus.Planned)
 const isFinished = computed(() => match.value?.status === MatchStatus.Finished)
 
 const ownStatus = computed(
   () => attendances.value.find((current) => current.playerId === playerId)?.status ?? null,
 )
+
+/** Cancel the match, or reopen it once cancelled. */
+async function onToggleCancelled() {
+  try {
+    match.value = isPlanned.value ? await cancel(id) : await reopen(id)
+  } catch {
+    // Captured in `statusError` by useMatches and rendered below.
+  }
+}
 
 async function onGenerateTeams() {
   try {
@@ -112,27 +124,45 @@ async function onArrival(attendance: AttendanceType, arrival: AttendanceArrival)
             <span v-if="isFinished" class="font-semibold tabular-nums text-default">
               {{ match.teams[0]?.result ?? '–' }} – {{ match.teams[1]?.result ?? '–' }}
             </span>
-            <UBadge :color="isFinished ? 'success' : 'info'" variant="subtle">
+            <UBadge :color="matchStatusColor[match.status]" variant="subtle">
               {{ match.status }}
             </UBadge>
           </div>
         </div>
       </UCard>
 
-      <UButton
-        v-if="isAdmin"
-        :to="`/admin/matches/${match.id}/score`"
-        icon="i-lucide-clipboard-pen"
-        color="neutral"
+      <UAlert
+        v-if="statusError"
+        color="error"
         variant="subtle"
-        :label="isFinished ? 'Correct score' : 'Record score'"
-        class="w-fit"
+        icon="i-lucide-circle-alert"
+        :title="statusError.message"
       />
+
+      <div v-if="isAdmin" class="flex flex-wrap gap-2">
+        <UButton
+          v-if="isPlanned || isFinished"
+          :to="`/admin/matches/${match.id}/score`"
+          icon="i-lucide-clipboard-pen"
+          color="neutral"
+          variant="subtle"
+          :label="isFinished ? 'Correct score' : 'Record score'"
+        />
+        <UButton
+          v-if="!isFinished"
+          :icon="isPlanned ? 'i-lucide-calendar-x' : 'i-lucide-lock-open'"
+          :color="isPlanned ? 'error' : 'neutral'"
+          variant="subtle"
+          :label="isPlanned ? 'Cancel match' : 'Reopen match'"
+          :loading="changingStatus"
+          @click="onToggleCancelled"
+        />
+      </div>
 
       <section class="flex flex-col gap-3">
         <h2 class="text-lg font-semibold text-default">Teams</h2>
         <TeamRosters :teams="match.teams" :show-average="isAdmin" />
-        <template v-if="isAdmin && !isFinished">
+        <template v-if="isAdmin && isPlanned">
           <UAlert
             v-if="generateError"
             color="error"
@@ -159,7 +189,7 @@ async function onArrival(attendance: AttendanceType, arrival: AttendanceArrival)
       <HalfTimeSubstitutions
         :match-id="match.id"
         :teams="match.teams"
-        :editable="isAdmin && !isFinished"
+        :editable="isAdmin && isPlanned"
         @saved="match = $event"
       />
 
@@ -171,7 +201,7 @@ async function onArrival(attendance: AttendanceType, arrival: AttendanceArrival)
         :title="error.message"
       />
 
-      <section v-if="player && !isFinished" class="flex flex-col gap-3">
+      <section v-if="player && isPlanned" class="flex flex-col gap-3">
         <h2 class="text-lg font-semibold text-default">Your attendance</h2>
         <AttendanceConfirm :current="ownStatus" :saving="saving" @confirm="onConfirm" />
         <p class="text-sm text-muted">
@@ -181,13 +211,13 @@ async function onArrival(attendance: AttendanceType, arrival: AttendanceArrival)
 
       <section class="flex flex-col gap-3">
         <h2 class="text-lg font-semibold text-default">Confirmation list</h2>
-        <p v-if="isAdmin && !isFinished" class="text-sm text-muted">
+        <p v-if="isAdmin && isPlanned" class="text-sm text-muted">
           Late players start on the bench and no-shows are left out. Generate the teams again after
           changing an arrival.
         </p>
         <AttendanceList
           :attendances="attendances"
-          :editable="isAdmin && !isFinished"
+          :editable="isAdmin && isPlanned"
           @arrival="onArrival"
         />
       </section>

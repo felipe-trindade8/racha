@@ -88,6 +88,15 @@ describe('record score page', () => {
     expect(wrapper.text()).toContain('Reopen it to change the score.')
   })
 
+  it('locks a cancelled match until it is reopened', async () => {
+    fetchOne.mockResolvedValue(makeMatch(MatchStatus.Cancelled, [null, null]))
+    const wrapper = await mountSuspended(ScorePage)
+
+    expect(wrapper.findComponent(ScoreForm).exists()).toBe(false)
+    expect(wrapper.text()).toContain('This match was cancelled.')
+    expect(wrapper.text()).toContain('Reopen match')
+  })
+
   it('reopens a finished match and starts from the recorded score', async () => {
     fetchOne.mockResolvedValue(makeMatch(MatchStatus.Finished, ['2', '0']))
     reopen.mockResolvedValue(makeMatch(MatchStatus.Planned, ['2', '0']))

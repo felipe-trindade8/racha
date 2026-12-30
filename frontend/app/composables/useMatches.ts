@@ -95,7 +95,16 @@ export function useMatches() {
     })
   }
 
-  /** Reopen a finished match and replace it in the current list when present. */
+  /** Cancel a planned match and replace it in the current list when present. */
+  function cancel(id: number) {
+    return run(async () => {
+      const { data } = await service.cancel(id)
+      replaceInList(data)
+      return data
+    })
+  }
+
+  /** Reopen a finished or cancelled match and replace it in the current list when present. */
   function reopen(id: number) {
     return run(async () => {
       const { data } = await service.reopen(id)
@@ -144,6 +153,7 @@ export function useMatches() {
     create,
     update,
     score,
+    cancel,
     reopen,
     generateTeams,
     suggestSubstitutions,
