@@ -32,6 +32,8 @@ const update = vi.fn()
 const score = vi.fn()
 const reopen = vi.fn()
 const generateTeams = vi.fn()
+const suggestSubstitutions = vi.fn()
+const saveSubstitutions = vi.fn()
 const history = vi.fn()
 
 vi.mock('~/services/MatchService', () => ({
@@ -43,6 +45,8 @@ vi.mock('~/services/MatchService', () => ({
     score = score
     reopen = reopen
     generateTeams = generateTeams
+    suggestSubstitutions = suggestSubstitutions
+    saveSubstitutions = saveSubstitutions
     history = history
   },
 }))
@@ -164,6 +168,29 @@ describe('useMatches', () => {
 
     expect(generateTeams).toHaveBeenCalledWith(match.id)
     expect(matches.value).toEqual([generated])
+  })
+
+  it('returns the suggested substitutions without touching the list', async () => {
+    const suggestion = [{ gameMatchTeamId: 10, playerInId: 2, playerOutId: 1 }]
+    suggestSubstitutions.mockResolvedValue({ data: suggestion })
+
+    const { matches, suggestSubstitutions: doSuggest } = useMatches()
+
+    expect(await doSuggest(match.id)).toEqual(suggestion)
+    expect(matches.value).toEqual([])
+  })
+
+  it('replaces the match in the list after saving substitutions', async () => {
+    useState<MatchType[]>('matches.list').value = [match]
+    const saved = { ...match, updatedAt: '2026-07-02T00:00:00Z' }
+    saveSubstitutions.mockResolvedValue({ data: saved })
+    const payload = { substitutions: [{ player_in_id: 2, player_out_id: 1 }] }
+
+    const { matches, saveSubstitutions: doSave } = useMatches()
+    await doSave(match.id, payload)
+
+    expect(saveSubstitutions).toHaveBeenCalledWith(match.id, payload)
+    expect(matches.value).toEqual([saved])
   })
 
   it('replaces a reopened match in the list', async () => {

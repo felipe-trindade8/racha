@@ -35,13 +35,22 @@ export interface TeamPlayerType {
 
 /**
  * A team within a match as returned by `GameMatchTeamResource`. `players` is
- * present on the detail and create responses and omitted from the list.
+ * present on the detail and create responses and omitted from the list;
+ * `substitutions` is present on the detail only.
  */
 export interface MatchTeamType {
   id: number
   teamName: string
   result: string | null
   players?: TeamPlayerType[]
+  substitutions?: SubstitutionType[]
+}
+
+/** A half-time substitution, recorded or suggested (`SubstitutionResource`). */
+export interface SubstitutionType {
+  gameMatchTeamId: number
+  playerInId: number
+  playerOutId: number
 }
 
 /** A match as returned by `GameMatchResource`. */
@@ -105,6 +114,11 @@ export type MatchScorePayload = {
   team_a_result: string
   team_b_result: string
   player_ratings?: PlayerRatingPayload[]
+}
+
+/** Body accepted by `PUT /matches/{id}/substitutions`; replaces all of them. */
+export type SubstitutionsPayload = {
+  substitutions: { player_in_id: number; player_out_id: number }[]
 }
 
 /** Query params accepted by the match listing endpoint. */

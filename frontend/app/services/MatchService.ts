@@ -18,6 +18,8 @@ import type {
   MatchScorePayload,
   MatchType,
   MatchUpdatePayload,
+  SubstitutionsPayload,
+  SubstitutionType,
 } from '~/types/match'
 
 export class MatchService extends BaseService<MatchType> {
@@ -62,6 +64,21 @@ export class MatchService extends BaseService<MatchType> {
   generateTeams(id: number) {
     return this.client<Resource<MatchType>>(`${this.resource}/${id}/teams/generate`, {
       method: 'POST',
+    })
+  }
+
+  /** Fetch suggested half-time substitutions; nothing is stored. */
+  suggestSubstitutions(id: number) {
+    return this.client<Resource<SubstitutionType[]>>(
+      `${this.resource}/${id}/substitutions/suggestion`,
+    )
+  }
+
+  /** Replace the match's half-time substitutions. */
+  saveSubstitutions(id: number, payload: SubstitutionsPayload) {
+    return this.client<Resource<MatchType>>(`${this.resource}/${id}/substitutions`, {
+      method: 'PUT',
+      body: payload,
     })
   }
 

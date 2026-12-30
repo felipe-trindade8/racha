@@ -21,7 +21,7 @@ class ReopenGameMatchController extends Controller
         $match = $this->gameMatchService->reopen($gameMatch);
 
         return ApiResponse::success(
-            new GameMatchResource($match->load('teams.teamPlayers.player')),
+            new GameMatchResource($match->load(['teams.teamPlayers.player', 'teams.substitutions'])),
         );
     }
 }

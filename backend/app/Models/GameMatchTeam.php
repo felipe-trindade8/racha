@@ -15,6 +15,9 @@ class GameMatchTeam extends Model
     /** @use HasFactory<GameMatchTeamFactory> */
     use HasFactory;
 
+    /** How many players start the match on each team. */
+    public const MAX_STARTERS = 7;
+
     /**
      * The match this team belongs to.
      *
@@ -33,5 +36,15 @@ class GameMatchTeam extends Model
     public function teamPlayers(): HasMany
     {
         return $this->hasMany(TeamPlayer::class);
+    }
+
+    /**
+     * The team's half-time substitutions.
+     *
+     * @return HasMany<Substitution, $this>
+     */
+    public function substitutions(): HasMany
+    {
+        return $this->hasMany(Substitution::class);
     }
 }

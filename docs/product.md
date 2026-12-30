@@ -21,7 +21,7 @@ Before each match, players confirm attendance.
 Based on attended players, balanced teams are generated.
 Substitutions ocurr in the half time, keeping the teams balanced.
 A scale of players are used to substitute players.
-Substitute players are ordered in a substitution queue based on .
+Substitute players are ordered in a substitution queue based on play time, less first.
 At half time, players leave and enter the match following the queue order.
 The system must keep track of who has already played and prioritize players with less play time.
 After the match, the score and statistics are recorded.
@@ -59,11 +59,6 @@ After the match, the score and statistics are recorded.
 - Player positions
 
 ## Future Functionalities
-
-### Matches
-
-- Control interval substitutions
-- Automatic substitution
 
 ### Team Balancing (implemented)
 
@@ -162,7 +157,20 @@ Represents substitutions that might happen in game.
 - GameMatchTeam Id
 - Player Id In
 - Player Id Out
-- Match Time (minute)
+
+Business rules:
+
+- Each team starts with up to 7 players; the others wait on the bench.
+- Substitutions happen only at half time, so no match time is recorded. Each one
+  brings a bench player on for a starter of the same team.
+- Play time is counted in halves over finished matches: a starter plays 2, or 1
+  when replaced; a substitute who enters plays 1; the bench plays 0.
+- When teams are generated, the players with less play time start. Ties follow
+  the order of confirmation.
+- The suggested substitutions bring the bench on by less play time, each for the
+  starter with the most play time; ties go to the closest rating, then to a
+  shared position. Administrators may adjust them before saving.
+- The substitutions of a `finished` match are locked until it is reopened.
 
 ### Attendance
 

@@ -2,13 +2,14 @@
 /**
  * Match detail with rosters and attendance (all roles).
  *
- * Shows the match, both rosters, its confirmation list and — for users linked to a player,
- * while the match is planned — the control to confirm or change their own
- * attendance. Orchestrates {@link useMatches}, {@link usePlayers} and
+ * Shows the match, both rosters, the half-time substitutions, the confirmation
+ * list and — for users linked to a player, while the match is planned — the
+ * control to confirm or change their own attendance. Orchestrates {@link useMatches}, {@link usePlayers} and
  * {@link useAttendance}; the latter updates the list optimistically, so a choice
  * is reflected immediately. The backend re-checks every rule and its errors are
  * surfaced. Administrators also get the link to record or correct the score and,
- * while the match is planned, the action that generates balanced rosters.
+ * while the match is planned, the actions that generate balanced rosters and
+ * manage the substitutions.
  */
 import type { ApiError } from '~/types/api'
 import type { AttendanceStatus } from '~/types/attendance'
@@ -139,10 +140,20 @@ async function onConfirm(status: AttendanceStatus) {
               class="w-fit"
               @click="onGenerateTeams"
             />
-            <p class="text-sm text-muted">Replaces both teams with the available players.</p>
+            <p class="text-sm text-muted">
+              Replaces both teams and their substitutions. The seven available players with less
+              play time start on each team.
+            </p>
           </div>
         </template>
       </section>
+
+      <HalfTimeSubstitutions
+        :match-id="match.id"
+        :teams="match.teams"
+        :editable="isAdmin && !isFinished"
+        @saved="match = $event"
+      />
 
       <section v-if="player && !isFinished" class="flex flex-col gap-3">
         <h2 class="text-lg font-semibold text-default">Your attendance</h2>
