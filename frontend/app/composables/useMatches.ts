@@ -16,6 +16,7 @@ import type {
   MatchScorePayload,
   MatchType,
   MatchUpdatePayload,
+  SubstitutionsPayload,
 } from '~/types/match'
 
 export function useMatches() {
@@ -112,6 +113,20 @@ export function useMatches() {
     })
   }
 
+  /** Fetch suggested half-time substitutions without storing them. */
+  function suggestSubstitutions(id: number) {
+    return run(async () => (await service.suggestSubstitutions(id)).data)
+  }
+
+  /** Save the half-time substitutions and replace the match in the current list when present. */
+  function saveSubstitutions(id: number, payload: SubstitutionsPayload) {
+    return run(async () => {
+      const { data } = await service.saveSubstitutions(id, payload)
+      replaceInList(data)
+      return data
+    })
+  }
+
   function replaceInList(match: MatchType) {
     matches.value = matches.value.map((current) => (current.id === match.id ? match : current))
   }
@@ -131,5 +146,7 @@ export function useMatches() {
     score,
     reopen,
     generateTeams,
+    suggestSubstitutions,
+    saveSubstitutions,
   }
 }

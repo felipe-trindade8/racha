@@ -21,7 +21,7 @@ class GenerateGameMatchTeamsController extends Controller
         $match = $this->teamBalanceService->generate($gameMatch);
 
         return ApiResponse::success(
-            new GameMatchResource($match->load('teams.teamPlayers.player')),
+            new GameMatchResource($match->load(['teams.teamPlayers.player', 'teams.substitutions'])),
         );
     }
 }

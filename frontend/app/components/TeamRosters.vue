@@ -2,24 +2,36 @@
 /**
  * A match's two rosters side by side (stacked on small screens).
  *
- * Presentational. `showAverage` adds each team's average player rating, meant
+ * Presentational. Starters and bench are listed apart once a team has starters
+ * defined. `showAverage` adds each team's average player rating, meant
  * for administrators checking the balance.
  */
-import type { MatchTeamType } from '~/types/match'
+import type { MatchTeamType, TeamPlayerType } from '~/types/match'
 
 const props = withDefaults(defineProps<{ teams: MatchTeamType[]; showAverage?: boolean }>(), {
   showAverage: false,
 })
 
+function playersOf(entries: TeamPlayerType[]) {
+  return entries.flatMap(({ player }) => (player ? [player] : []))
+}
+
 const rosters = computed(() =>
   props.teams.map((team) => {
-    const players = (team.players ?? []).flatMap(({ player }) => (player ? [player] : []))
+    const entries = team.players ?? []
+    const starters = entries.filter(({ isStarter }) => isStarter)
+    const bench = entries.filter(({ isStarter }) => !isStarter)
+    const players = playersOf(entries)
     const total = players.reduce((sum, { rating }) => sum + rating, 0)
 
     return {
       id: team.id,
       name: team.teamName,
       players,
+      groups: [
+        { label: 'Starters', players: playersOf(starters) },
+        { label: starters.length > 0 ? 'Bench' : null, players: playersOf(bench) },
+      ].filter((group) => group.players.length > 0),
       average: players.length > 0 ? (total / players.length).toFixed(1) : null,
     }
   }),
@@ -45,15 +57,20 @@ const rosters = computed(() =>
         </span>
       </div>
       <p v-if="roster.players.length === 0" class="px-3 py-2 text-sm text-muted">No players yet.</p>
-      <ul v-else class="divide-y divide-default">
-        <li
-          v-for="player in roster.players"
-          :key="player.id"
-          class="truncate px-3 py-2 text-default"
-        >
-          {{ player.nickname ?? player.name }}
-        </li>
-      </ul>
+      <template v-for="group in roster.groups" v-else :key="group.label">
+        <p v-if="group.label" class="bg-elevated px-3 py-1 text-xs font-medium text-muted">
+          {{ group.label }}
+        </p>
+        <ul class="divide-y divide-default">
+          <li
+            v-for="player in group.players"
+            :key="player.id"
+            class="truncate px-3 py-2 text-default"
+          >
+            {{ player.nickname ?? player.name }}
+          </li>
+        </ul>
+      </template>
     </section>
   </div>
 </template>

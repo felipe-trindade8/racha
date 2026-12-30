@@ -103,6 +103,39 @@ it('keeps sizes within one player and averages close for any group size', functi
         ->and(abs($average($teamA) - $average($teamB)))->toBeLessThanOrEqual(0.25);
 })->with([10, 11, 14, 15, 22, 23, 30]);
 
+it('starts the seven players with less play time on each team', function (): void {
+    $veterans = collect(range(1, 4))->map(fn (): Player => confirmPlayer($this->match, 5));
+    $others = collect(range(1, 14))->map(fn (int $index): Player => confirmPlayer($this->match, $index % 5 + 1));
+
+    $played = GameMatch::factory()->withTeams()->finished()->create()->fresh();
+    $veterans->each(fn (Player $player) => TeamPlayer::factory()->forTeam($played->teamA)->starter()
+        ->create(['player_id' => $player->id]));
+
+    $teams = $this->withToken($this->adminToken)->postJson($this->uri)->assertOk()->json('data.teams');
+
+    foreach ($teams as $team) {
+        [$starters, $bench] = collect($team['players'])->partition('isStarter');
+
+        expect($starters)->toHaveCount(7)
+            ->and($starters->pluck('playerId')->diff($others->pluck('id')))->toBeEmpty()
+            ->and($bench)->toHaveCount(2)
+            ->and($bench->pluck('playerId')->diff($veterans->pluck('id')))->toBeEmpty();
+    }
+});
+
+it('discards the substitutions of the replaced rosters', function (): void {
+    $team = $this->match->fresh()->teamA;
+    $team->substitutions()->create([
+        'player_in_id' => confirmPlayer($this->match)->id,
+        'player_out_id' => confirmPlayer($this->match)->id,
+    ]);
+
+    $this->withToken($this->adminToken)
+        ->postJson($this->uri)
+        ->assertOk()
+        ->assertJsonPath('data.teams.0.substitutions', []);
+});
+
 it('rejects a match with fewer than two available players', function (): void {
     confirmPlayer($this->match);
 

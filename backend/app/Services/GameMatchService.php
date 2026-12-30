@@ -16,9 +16,9 @@ use Illuminate\Validation\ValidationException;
  * two teams and rosters, updating it and recording its score. Each write runs in
  * a single transaction.
  *
- * On create, the two structural rules this service owns are that a match has
- * exactly two teams and that no player is rostered more than once; both are
- * checked before the transaction opens, so a rejected input never writes a
+ * On create, the structural rules this service owns are that a match has exactly
+ * two teams, that no player is rostered more than once and that a team has at
+ * most seven starters; they are checked before the transaction opens, so a rejected input never writes a
  * partial match. Field-level and state validation (team name presence, player
  * existence, the finished-match scoring guard) lives in the Form Requests that
  * drive the endpoints; this service trusts the shape it receives.
@@ -102,8 +102,8 @@ class GameMatchService
      *
      * @param  array<string, mixed>  $data
      *
-     * @throws ValidationException when there are not exactly two teams or a
-     *                             player is rostered more than once.
+     * @throws ValidationException when a structural rule is broken (see
+     *                             validate()).
      */
     public function create(array $data): GameMatch
     {
@@ -207,8 +207,8 @@ class GameMatchService
     }
 
     /**
-     * Enforce the two structural rules: exactly two teams and each player
-     * rostered at most once across the whole match.
+     * Enforce the structural rules: exactly two teams, each player rostered at
+     * most once across the whole match and at most seven starters per team.
      *
      * @param  array<int, array<string, mixed>>  $teams
      *
@@ -229,6 +229,16 @@ class GameMatchService
             throw ValidationException::withMessages([
                 'players' => 'A player cannot be rostered more than once in a match.',
             ]);
+        }
+
+        foreach ($teams as $team) {
+            $starters = array_filter(Arr::pluck(Arr::get($team, 'players', []), 'is_starter'));
+
+            if (count($starters) > GameMatchTeam::MAX_STARTERS) {
+                throw ValidationException::withMessages([
+                    'players' => 'A team cannot have more than '.GameMatchTeam::MAX_STARTERS.' starters.',
+                ]);
+            }
         }
     }
 

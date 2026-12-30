@@ -16,16 +16,21 @@ use Illuminate\Validation\ValidationException;
  * Generates a match's two rosters from the players who confirmed they are
  * available.
  *
- * Team sizes differ by at most one. Within that, the split first brings the
- * average ratings as close as it can and then, among equally close splits,
- * spreads the preferred positions between the teams.
+ * The players with less play time start, up to seven per team; the others wait on
+ * the bench. Starters and bench are split separately, so the teams are balanced
+ * from the first half on. Team sizes differ by at most one. Within that, each
+ * split first brings the average ratings as close as it can and then, among
+ * equally close splits, spreads the preferred positions between the teams.
  */
 class TeamBalanceService
 {
     private const MINIMUM_PLAYERS = 2;
 
+    public function __construct(private readonly PlayTimeService $playTimeService) {}
+
     /**
-     * Replace both rosters of a planned match with a balanced split.
+     * Replace both rosters of a planned match with a balanced split,
+     * discarding its substitutions.
      *
      * @throws ValidationException when the match is finished or fewer than two
      *                             players are available.
@@ -46,11 +51,29 @@ class TeamBalanceService
             ]);
         }
 
-        [$teamA, $teamB] = $this->split($players->all());
+        // Less play time first; equal play time keeps the confirmation order.
+        $halves = $this->playTimeService->halves($players->modelKeys());
+        $queue = $players->sortBy(fn (Player $player): int => $halves[$player->id])->values()->all();
 
-        return DB::transaction(function () use ($match, $teamA, $teamB): GameMatch {
-            $this->replaceRoster($match->teamA, $teamA);
-            $this->replaceRoster($match->teamB, $teamB);
+        $startersCount = 2 * GameMatchTeam::MAX_STARTERS;
+        $starters = $this->split(array_slice($queue, 0, $startersCount));
+        $bench = $this->split(array_slice($queue, $startersCount));
+
+        // Hand each bench to the team that leaves the full rosters closer.
+        if ($this->fullImbalance($starters, array_reverse($bench)) < $this->fullImbalance($starters, $bench)) {
+            $bench = array_reverse($bench);
+        }
+
+        return DB::transaction(function () use ($match, $starters, $bench, $queue): GameMatch {
+            foreach ([$match->teamA, $match->teamB] as $side => $team) {
+                // Stored in queue order, which breaks ties at half time.
+                $benchInOrder = array_values(array_filter(
+                    $queue,
+                    fn (Player $player): bool => in_array($player, $bench[$side], true),
+                ));
+
+                $this->replaceRoster($team, $starters[$side], $benchInOrder);
+            }
 
             return $match;
         });
@@ -144,6 +167,21 @@ class TeamBalanceService
     }
 
     /**
+     * The imbalance of the full rosters, starters and bench together.
+     *
+     * @param  array{list<Player>, list<Player>}  $starters
+     * @param  array{list<Player>, list<Player>}  $bench
+     * @return array{int, int}
+     */
+    private function fullImbalance(array $starters, array $bench): array
+    {
+        return $this->imbalance([
+            [...$starters[0], ...$bench[0]],
+            [...$starters[1], ...$bench[1]],
+        ]);
+    }
+
+    /**
      * @param  list<Player>  $team
      */
     private function totalRating(array $team): int
@@ -152,7 +190,8 @@ class TeamBalanceService
     }
 
     /**
-     * The active players confirmed as available for the match.
+     * The active players confirmed as available for the match, in the order they
+     * confirmed.
      *
      * @return Collection<int, Player>
      */
@@ -165,6 +204,7 @@ class TeamBalanceService
             ->where('attendances.status', AttendanceStatusEnum::Available)
             ->where('players.status', PlayerStatusEnum::Active)
             ->with('positions')
+            ->orderBy('attendances.id')
             ->get(['players.id', 'players.rating']);
     }
 
@@ -172,16 +212,19 @@ class TeamBalanceService
      * Replace a team's roster, lining each player up in their first preferred
      * position.
      *
-     * @param  list<Player>  $players
+     * @param  list<Player>  $starters
+     * @param  list<Player>  $bench
      */
-    private function replaceRoster(GameMatchTeam $team, array $players): void
+    private function replaceRoster(GameMatchTeam $team, array $starters, array $bench): void
     {
+        $team->substitutions()->delete();
         $team->teamPlayers()->delete();
 
-        foreach ($players as $player) {
+        foreach ([...$starters, ...$bench] as $index => $player) {
             $team->teamPlayers()->create([
                 'player_id' => $player->id,
                 'position_id' => $player->positions->min('id'),
+                'is_starter' => $index < count($starters),
             ]);
         }
     }

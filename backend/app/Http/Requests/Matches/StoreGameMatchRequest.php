@@ -19,8 +19,8 @@ class StoreGameMatchRequest extends FormRequest
      * Get the validation rules that apply to the request.
      *
      * These rules validate the shape of the payload only. The structural rules —
-     * exactly two teams and no player rostered more than once — are owned by
-     * GameMatchService and surface as a 422 from there.
+     * exactly two teams, no player rostered more than once and the limit of
+     * starters — are owned by GameMatchService and surface as a 422 from there.
      *
      * @return array<string, array<int, mixed>>
      */
