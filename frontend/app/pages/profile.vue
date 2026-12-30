@@ -1,12 +1,12 @@
 <script setup lang="ts">
 /**
- * Edit your own player profile.
+ * Edit your own player profile and password.
  *
  * Available to any authenticated user. Loads the player linked to the current
  * user (`user.player_id`) and renders the shared {@link PlayerForm} in
  * `restricted` mode, so only own-profile fields are editable — the backend
  * PlayerPolicy enforces the same rule. Users without a linked player see a
- * message instead.
+ * message instead; everyone can change their password.
  */
 import type { ApiError, ValidationErrors } from '~/types/api'
 import type { Player, PlayerPayload } from '~/types/player'
@@ -87,5 +87,12 @@ async function onSubmit(payload: PlayerPayload) {
         @submit="onSubmit"
       />
     </template>
+
+    <USeparator />
+
+    <section class="flex flex-col gap-4" aria-labelledby="password-heading">
+      <h2 id="password-heading" class="text-lg font-semibold text-default">Password</h2>
+      <ChangePasswordForm />
+    </section>
   </div>
 </template>

@@ -22,12 +22,14 @@ const playerUser: User = {
 const login = vi.fn()
 const logout = vi.fn()
 const me = vi.fn()
+const changePassword = vi.fn()
 
 vi.mock('~/services/AuthService', () => ({
   AuthService: class {
     login = login
     logout = logout
     me = me
+    changePassword = changePassword
   },
 }))
 
@@ -42,6 +44,20 @@ describe('useAuth', () => {
     // Reset shared state and token between tests.
     useState<User | null>('auth.user').value = null
     tokenRef.value = null
+  })
+
+  it('changes the password without touching the session', async () => {
+    tokenRef.value = 'token'
+    const payload = {
+      current_password: 'old-pass',
+      password: 'new-pass-1',
+      password_confirmation: 'new-pass-1',
+    }
+
+    await useAuth().changePassword(payload)
+
+    expect(changePassword).toHaveBeenCalledWith(payload)
+    expect(tokenRef.value).toBe('token')
   })
 
   it('reports an unauthenticated user', () => {

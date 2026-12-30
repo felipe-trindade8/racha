@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 /**
@@ -41,5 +42,17 @@ class AuthService
     public function logout(User $user): void
     {
         $user->currentAccessToken()->delete();
+    }
+
+    /**
+     * Change the user's password and sign out every other session, keeping the
+     * one that made the request.
+     */
+    public function changePassword(User $user, string $password): void
+    {
+        DB::transaction(function () use ($user, $password): void {
+            $user->update(['password' => $password]);
+            $user->tokens()->whereKeyNot($user->currentAccessToken()->getKey())->delete();
+        });
     }
 }

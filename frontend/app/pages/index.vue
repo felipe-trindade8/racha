@@ -24,7 +24,6 @@ const { user, isAdmin } = useAuth()
         class="w-fit"
       />
       <UButton
-        v-if="user?.player_id"
         to="/profile"
         color="neutral"
         variant="subtle"

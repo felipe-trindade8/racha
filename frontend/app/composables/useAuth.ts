@@ -8,7 +8,7 @@
  * communication in {@link AuthService} (see docs/coding-standards.md).
  */
 import { AuthService } from '~/services/AuthService'
-import { Role, type User } from '~/types/auth'
+import { Role, type ChangePasswordPayload, type User } from '~/types/auth'
 
 export function useAuth() {
   const user = useState<User | null>('auth.user', () => null)
@@ -41,5 +41,10 @@ export function useAuth() {
     }
   }
 
-  return { user, isAuthenticated, isAdmin, login, logout, fetchUser }
+  /** Change the own password; the current session stays signed in. */
+  async function changePassword(payload: ChangePasswordPayload) {
+    await service.changePassword(payload)
+  }
+
+  return { user, isAuthenticated, isAdmin, login, logout, fetchUser, changePassword }
 }

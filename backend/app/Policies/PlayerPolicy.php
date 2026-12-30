@@ -65,4 +65,15 @@ class PlayerPolicy
     {
         return false;
     }
+
+    /**
+     * Determine whether the user can view and change the player's login.
+     *
+     * Logins are administrator-only; players change their own password through
+     * the auth endpoints.
+     */
+    public function manageLogin(User $user, Player $player): bool
+    {
+        return false;
+    }
 }

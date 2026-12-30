@@ -46,6 +46,21 @@ export type PlayerPayload = {
   position_ids?: number[]
 }
 
+/** The login linked to a player, as returned by `PlayerLoginResource`. */
+export interface PlayerLogin {
+  id: number
+  playerId: number
+  email: string
+  createdAt: string
+  updatedAt: string
+}
+
+/** Body accepted by `PUT /players/{id}/login`; omit the password to keep it. */
+export type PlayerLoginPayload = {
+  email: string
+  password?: string
+}
+
 /** Query params accepted by the player listing endpoint. */
 export type PlayerQuery = {
   status?: PlayerStatus

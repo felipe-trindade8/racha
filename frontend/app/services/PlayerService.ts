@@ -9,7 +9,14 @@
  */
 import { BaseService } from '~/services/BaseService'
 import type { Resource } from '~/types/api'
-import type { Player, PlayerPayload, PlayerQuery, PlayerStatus } from '~/types/player'
+import type {
+  Player,
+  PlayerLogin,
+  PlayerLoginPayload,
+  PlayerPayload,
+  PlayerQuery,
+  PlayerStatus,
+} from '~/types/player'
 
 export class PlayerService extends BaseService<Player> {
   constructor() {
@@ -41,6 +48,19 @@ export class PlayerService extends BaseService<Player> {
     return this.client<Resource<Player>>(`${this.resource}/${id}/status`, {
       method: 'PATCH',
       body: { status },
+    })
+  }
+
+  /** Fetch the login linked to a player; null when there is none. */
+  showLogin(id: number) {
+    return this.client<Resource<PlayerLogin | null>>(`${this.resource}/${id}/login`)
+  }
+
+  /** Create or update the login linked to a player. */
+  saveLogin(id: number, payload: PlayerLoginPayload) {
+    return this.client<Resource<PlayerLogin>>(`${this.resource}/${id}/login`, {
+      method: 'PUT',
+      body: payload,
     })
   }
 }

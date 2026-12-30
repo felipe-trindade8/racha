@@ -8,7 +8,13 @@
  */
 import { PlayerService } from '~/services/PlayerService'
 import type { ApiError, PaginationMeta } from '~/types/api'
-import type { Player, PlayerPayload, PlayerQuery, PlayerStatus } from '~/types/player'
+import type {
+  Player,
+  PlayerLoginPayload,
+  PlayerPayload,
+  PlayerQuery,
+  PlayerStatus,
+} from '~/types/player'
 
 export function usePlayers() {
   const players = useState<Player[]>('players.list', () => [])
@@ -75,9 +81,31 @@ export function usePlayers() {
     })
   }
 
+  /** Fetch the login linked to a player; null when there is none. */
+  function fetchLogin(id: number) {
+    return run(async () => (await service.showLogin(id)).data)
+  }
+
+  /** Create or update the login linked to a player. */
+  function saveLogin(id: number, payload: PlayerLoginPayload) {
+    return run(async () => (await service.saveLogin(id, payload)).data)
+  }
+
   function replaceInList(player: Player) {
     players.value = players.value.map((current) => (current.id === player.id ? player : current))
   }
 
-  return { players, meta, loading, error, fetchList, fetchOne, create, update, updateStatus }
+  return {
+    players,
+    meta,
+    loading,
+    error,
+    fetchList,
+    fetchOne,
+    create,
+    update,
+    updateStatus,
+    fetchLogin,
+    saveLogin,
+  }
 }

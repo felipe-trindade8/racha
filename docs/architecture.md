@@ -128,6 +128,10 @@ codes: `422` validation, `401` unauthenticated, `403` forbidden, `404` not found
 ## Authentication
 
 - Laravel Sanctum
+- There is no self sign-up: administrators create each player's login
+  (`PUT /players/{player}/login`, at most one per player) and users change their
+  own password (`PUT /auth/password`). An administrator reset revokes all of
+  that user's tokens; an own change revokes every token but the current one.
 
 ## Authorization
 
