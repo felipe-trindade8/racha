@@ -184,6 +184,29 @@ class GameMatchService
     }
 
     /**
+     * Reopen a finished match so its score can be corrected.
+     *
+     * The recorded results and ratings are kept: they are the starting point of
+     * the correction and are overwritten when the match is scored again.
+     *
+     * @throws ValidationException when the match is not finished.
+     */
+    public function reopen(GameMatch $match): GameMatch
+    {
+        if ($match->status !== GameMatchStatusEnum::Finished) {
+            throw ValidationException::withMessages([
+                'status' => 'Only a finished match can be reopened.',
+            ]);
+        }
+
+        return DB::transaction(function () use ($match): GameMatch {
+            $match->update(['status' => GameMatchStatusEnum::Planned]);
+
+            return $match;
+        });
+    }
+
+    /**
      * Enforce the two structural rules: exactly two teams and each player
      * rostered at most once across the whole match.
      *

@@ -7,13 +7,14 @@ import ScoreForm from '~/components/ScoreForm.vue'
 import { MatchStatus, type MatchScorePayload, type MatchType } from '~/types/match'
 
 const loading = ref(false)
-const { fetchOne, score, navigateTo } = vi.hoisted(() => ({
+const { fetchOne, score, reopen, navigateTo } = vi.hoisted(() => ({
   fetchOne: vi.fn(),
   score: vi.fn(),
+  reopen: vi.fn(),
   navigateTo: vi.fn(),
 }))
 
-mockNuxtImport('useMatches', () => () => ({ fetchOne, score, loading }))
+mockNuxtImport('useMatches', () => () => ({ fetchOne, score, reopen, loading }))
 mockNuxtImport('navigateTo', () => navigateTo)
 mockNuxtImport('useRoute', () => () => ({ params: { id: '7' } }))
 
@@ -85,6 +86,30 @@ describe('record score page', () => {
     expect(wrapper.findComponent(ScoreForm).exists()).toBe(false)
     expect(wrapper.text()).toContain('2 – 0')
     expect(wrapper.text()).toContain('Reopen it to change the score.')
+  })
+
+  it('reopens a finished match and starts from the recorded score', async () => {
+    fetchOne.mockResolvedValue(makeMatch(MatchStatus.Finished, ['2', '0']))
+    reopen.mockResolvedValue(makeMatch(MatchStatus.Planned, ['2', '0']))
+    const wrapper = await mountSuspended(ScorePage)
+
+    await wrapper.get('button').trigger('click')
+    await flushPromises()
+
+    expect(reopen).toHaveBeenCalledWith(7)
+    const results = wrapper.findComponent(ScoreForm).findAll<HTMLInputElement>('input')
+    expect(results.map((input) => input.element.value)).toEqual(['2', '0'])
+  })
+
+  it('surfaces an error when reopening fails', async () => {
+    fetchOne.mockResolvedValue(makeMatch(MatchStatus.Finished, ['2', '0']))
+    reopen.mockRejectedValue({ message: 'Only a finished match can be reopened.' })
+    const wrapper = await mountSuspended(ScorePage)
+
+    await wrapper.get('button').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Only a finished match can be reopened.')
   })
 
   it('surfaces a load error', async () => {

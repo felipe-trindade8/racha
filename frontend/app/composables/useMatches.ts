@@ -94,6 +94,15 @@ export function useMatches() {
     })
   }
 
+  /** Reopen a finished match and replace it in the current list when present. */
+  function reopen(id: number) {
+    return run(async () => {
+      const { data } = await service.reopen(id)
+      replaceInList(data)
+      return data
+    })
+  }
+
   function replaceInList(match: MatchType) {
     matches.value = matches.value.map((current) => (current.id === match.id ? match : current))
   }
@@ -111,5 +120,6 @@ export function useMatches() {
     create,
     update,
     score,
+    reopen,
   }
 }

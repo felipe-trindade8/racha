@@ -81,4 +81,14 @@ test('an administrator creates a match, records the score, and sees it in histor
   await page.waitForLoadState('networkidle')
   await page.getByRole('tab', { name: 'History' }).click()
   await expect(page.locator('li', { hasText: teamA })).toContainText('3 – 1')
+
+  // Reopening starts from the recorded score, which can then be corrected.
+  await page.getByRole('link', { name: teamA }).click()
+  await page.getByRole('link', { name: 'Correct score' }).click()
+  await expect(page).toHaveURL(/\/score$/)
+  await page.getByRole('button', { name: 'Reopen match' }).click()
+  await expect(page.getByLabel('Result').nth(0)).toHaveValue('3')
+  await page.getByLabel('Result').nth(0).fill('4')
+  await page.getByRole('button', { name: 'Finish match' }).click()
+  await expect(page.getByText('4 – 1')).toBeVisible()
 })

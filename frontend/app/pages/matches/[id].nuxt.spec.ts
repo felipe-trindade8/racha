@@ -23,11 +23,12 @@ const error = ref<ApiError | null>(null)
 // mock satisfies both the page and the middleware.
 const user = ref<{ id: number; player_id: number | null }>({ id: 1, player_id: 1 })
 const isAuthenticated = ref(true)
+const isAdmin = ref(false)
 
 mockNuxtImport('useMatches', () => () => ({ fetchOne: fetchMatch }))
 mockNuxtImport('usePlayers', () => () => ({ fetchOne: fetchPlayer }))
 mockNuxtImport('useAttendance', () => () => ({ attendances, saving, error, fetchList, confirm }))
-mockNuxtImport('useAuth', () => () => ({ user, isAuthenticated, fetchUser: vi.fn() }))
+mockNuxtImport('useAuth', () => () => ({ user, isAuthenticated, isAdmin, fetchUser: vi.fn() }))
 mockNuxtImport('useRoute', () => () => ({ params: { id: '7' } }))
 
 function makePlayer(id: number, name: string): Player {
@@ -82,6 +83,7 @@ describe('match detail page', () => {
     attendances.value = []
     saving.value = false
     error.value = null
+    isAdmin.value = false
     user.value = { id: 1, player_id: ana.id }
     fetchMatch.mockResolvedValue(makeMatch(MatchStatus.Planned))
     fetchPlayer.mockResolvedValue(ana)
@@ -160,6 +162,16 @@ describe('match detail page', () => {
 
     expect(wrapper.findComponent(AttendanceConfirm).exists()).toBe(false)
     expect(wrapper.text()).toContain('3 – 1')
+  })
+
+  it('links only administrators to the score page', async () => {
+    fetchMatch.mockResolvedValue(makeMatch(MatchStatus.Finished))
+    const asPlayer = await mountSuspended(MatchPage)
+    expect(asPlayer.find('a[href="/admin/matches/7/score"]').exists()).toBe(false)
+
+    isAdmin.value = true
+    const asAdmin = await mountSuspended(MatchPage)
+    expect(asAdmin.get('a[href="/admin/matches/7/score"]').text()).toBe('Correct score')
   })
 
   it('surfaces a load error', async () => {

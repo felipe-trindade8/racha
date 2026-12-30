@@ -53,6 +53,11 @@ export class MatchService extends BaseService<MatchType> {
     })
   }
 
+  /** Move a finished match back to planned, keeping its results and ratings. */
+  reopen(id: number) {
+    return this.client<Resource<MatchType>>(`${this.resource}/${id}/reopen`, { method: 'PATCH' })
+  }
+
   /** Fetch the paginated history of finished matches with results. */
   history(query?: MatchHistoryQuery) {
     return this.client<Paginated<MatchHistoryType>>(`${this.resource}/history`, { query })
