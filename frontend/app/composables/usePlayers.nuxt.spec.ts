@@ -22,6 +22,7 @@ const show = vi.fn()
 const create = vi.fn()
 const update = vi.fn()
 const updateStatus = vi.fn()
+const absenceWarnings = vi.fn()
 
 vi.mock('~/services/PlayerService', () => ({
   PlayerService: class {
@@ -30,6 +31,7 @@ vi.mock('~/services/PlayerService', () => ({
     create = create
     update = update
     updateStatus = updateStatus
+    absenceWarnings = absenceWarnings
   },
 }))
 
@@ -105,6 +107,15 @@ describe('usePlayers', () => {
 
     expect(update).toHaveBeenCalledWith(player.id, { name: 'Marcos Cafu' })
     expect(players.value).toEqual([updated])
+  })
+
+  it('returns the absence warnings without touching the list', async () => {
+    absenceWarnings.mockResolvedValue({ data: [player] })
+
+    const { players, fetchAbsenceWarnings } = usePlayers()
+
+    expect(await fetchAbsenceWarnings()).toEqual([player])
+    expect(players.value).toEqual([])
   })
 
   it('replaces a player whose status changed in the list', async () => {

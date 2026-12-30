@@ -11,6 +11,7 @@ use App\Models\GameMatch;
 use App\Models\Player;
 use App\Models\TeamPlayer;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -31,6 +32,9 @@ class AttendanceService
 
     /** The attendance list closes at this hour on match day. */
     private const DEADLINE_HOUR = 12;
+
+    /** Consecutive absences without notice that administrators are warned about. */
+    private const ABSENCES_TO_WARN = 4;
 
     /**
      * The attendance columns selected by default when listing.
@@ -150,23 +154,73 @@ class AttendanceService
             return [];
         }
 
-        $attendances = $previous->attendances()->get(['player_id', 'status', 'confirmed', 'arrival']);
-        $noShows = $attendances->where('arrival', AttendanceArrivalEnum::Absent)->pluck('player_id');
-        $present = TeamPlayer::query()
-            ->join('game_match_teams', 'game_match_teams.id', '=', 'team_players.game_match_team_id')
-            ->where('game_match_teams.game_match_id', $previous->id)
-            ->pluck('team_players.player_id')
-            ->merge($attendances
-                ->where('confirmed', true)
-                ->where('status', AttendanceStatusEnum::Available)
-                ->pluck('player_id'))
-            ->diff($noShows);
-
         return Player::query()
             ->whereIn('id', $playerIds)
-            ->whereNotIn('id', $present)
+            ->whereNotIn('id', $this->accountedPlayerIds($previous, [AttendanceStatusEnum::Available]))
             ->where('created_at', '<', $previous->date->endOfDay())
             ->pluck('id')
+            ->all();
+    }
+
+    /**
+     * The active players who missed each of the last matches without notice, so
+     * that administrators can decide whether they stay in the group.
+     *
+     * Not answering the list and not showing up are absences without notice; any
+     * other answer interrupts the sequence. Only finished matches with some
+     * attendance or roster count, and only players who had joined by the first.
+     *
+     * @return Collection<int, Player>
+     */
+    public function absenceWarnings(): Collection
+    {
+        $matches = GameMatch::query()
+            ->where('status', GameMatchStatusEnum::Finished)
+            ->where(fn ($query) => $query
+                ->whereIn('id', Attendance::query()->select('game_match_id'))
+                ->orWhereIn('id', TeamPlayer::query()
+                    ->join('game_match_teams', 'game_match_teams.id', '=', 'team_players.game_match_team_id')
+                    ->select('game_match_teams.game_match_id')))
+            ->orderByDesc('date')
+            ->orderByDesc('id')
+            ->limit(self::ABSENCES_TO_WARN)
+            ->get(['id', 'date']);
+
+        if ($matches->count() < self::ABSENCES_TO_WARN) {
+            return new Collection;
+        }
+
+        $accounted = $matches->flatMap(
+            fn (GameMatch $match): array => $this->accountedPlayerIds($match, AttendanceStatusEnum::cases()),
+        );
+
+        return Player::query()
+            ->with('positions')
+            ->where('status', PlayerStatusEnum::Active)
+            ->whereNotIn('id', $accounted->unique())
+            ->where('created_at', '<', $matches->last()->date->endOfDay())
+            ->orderBy('name')
+            ->get(['id', 'name', 'nickname', 'rating', 'status', 'phone', 'created_at', 'updated_at']);
+    }
+
+    /**
+     * The players rostered on the match or who answered its list with one of the
+     * given statuses, except those marked as no-shows.
+     *
+     * @param  list<AttendanceStatusEnum>  $statuses
+     * @return list<int>
+     */
+    private function accountedPlayerIds(GameMatch $match, array $statuses): array
+    {
+        $attendances = $match->attendances()->get(['player_id', 'status', 'confirmed', 'arrival']);
+
+        return TeamPlayer::query()
+            ->join('game_match_teams', 'game_match_teams.id', '=', 'team_players.game_match_team_id')
+            ->where('game_match_teams.game_match_id', $match->id)
+            ->pluck('team_players.player_id')
+            ->merge($attendances->where('confirmed', true)->whereIn('status', $statuses)->pluck('player_id'))
+            ->diff($attendances->where('arrival', AttendanceArrivalEnum::Absent)->pluck('player_id'))
+            ->values()
             ->all();
     }
 

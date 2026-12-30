@@ -33,6 +33,11 @@ export class PlayerService extends BaseService<Player> {
     return super.get(id)
   }
 
+  /** Fetch the active players who missed the last 4 matches without notice. */
+  absenceWarnings() {
+    return this.client<Resource<Player[]>>(`${this.resource}/absence-warnings`)
+  }
+
   /** Create a player. */
   override create(payload: PlayerPayload) {
     return super.create(payload)

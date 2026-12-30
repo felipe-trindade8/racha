@@ -25,6 +25,7 @@ use App\Http\Controllers\Api\V1\Matches\ShowGameMatchController;
 use App\Http\Controllers\Api\V1\Matches\StoreGameMatchController;
 use App\Http\Controllers\Api\V1\Matches\SuggestSubstitutionsController;
 use App\Http\Controllers\Api\V1\Matches\UpdateGameMatchController;
+use App\Http\Controllers\Api\V1\Players\AbsenceWarningsController;
 use App\Http\Controllers\Api\V1\Players\IndexPlayerController;
 use App\Http\Controllers\Api\V1\Players\SavePlayerLoginController;
 use App\Http\Controllers\Api\V1\Players\ShowPlayerController;
@@ -53,6 +54,7 @@ Route::prefix('v1')->group(function (): void {
 
         Route::get('players', IndexPlayerController::class);
         Route::post('players', StorePlayerController::class);
+        Route::get('players/absence-warnings', AbsenceWarningsController::class);
         Route::get('players/{player}', ShowPlayerController::class);
         Route::put('players/{player}', UpdatePlayerController::class);
         Route::patch('players/{player}/status', UpdatePlayerStatusController::class);

@@ -25,7 +25,16 @@ const error = ref<{ message: string } | null>(null)
 const fetchList = vi.fn()
 const isAdmin = ref(true)
 
-mockNuxtImport('usePlayers', () => () => ({ players, meta, loading, error, fetchList }))
+const fetchAbsenceWarnings = vi.fn()
+
+mockNuxtImport('usePlayers', () => () => ({
+  players,
+  meta,
+  loading,
+  error,
+  fetchList,
+  fetchAbsenceWarnings,
+}))
 mockNuxtImport('useAuth', () => () => ({ isAdmin }))
 
 describe('players list page', () => {
@@ -37,6 +46,7 @@ describe('players list page', () => {
     error.value = null
     isAdmin.value = true
     fetchList.mockResolvedValue(undefined)
+    fetchAbsenceWarnings.mockResolvedValue([])
   })
 
   afterEach(() => {
@@ -61,6 +71,13 @@ describe('players list page', () => {
     expect(wrapper.text()).toContain('Cafu')
     expect(wrapper.text()).toContain('active')
     expect(wrapper.text()).toContain('RB')
+  })
+
+  it('warns about repeated absences', async () => {
+    fetchAbsenceWarnings.mockResolvedValue([cafu])
+    const wrapper = await mountSuspended(PlayersPage)
+
+    expect(wrapper.text()).toContain('Missed the last 4 matches without notice')
   })
 
   it('links the create button to the new player page for an administrator', async () => {
