@@ -14,6 +14,9 @@ class GameMatchHistoryController extends Controller
 {
     public function __construct(private readonly GameMatchService $gameMatchService) {}
 
+    /**
+     * @response array{data: list<GameMatchHistoryResource>, meta: array{current_page: int, per_page: int, total: int, last_page: int}}
+     */
     public function __invoke(GameMatchHistoryRequest $request): JsonResponse
     {
         $matches = $this->gameMatchService->history($request->integer('per_page', 15));

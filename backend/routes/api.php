@@ -24,7 +24,11 @@ use App\Http\Controllers\Api\V1\Players\StorePlayerController;
 use App\Http\Controllers\Api\V1\Players\UpdatePlayerController;
 use App\Http\Controllers\Api\V1\Players\UpdatePlayerStatusController;
 use App\Http\Controllers\Api\V1\Positions\IndexPositionController;
+use Dedoc\Scramble\Scramble;
 use Illuminate\Support\Facades\Route;
+
+Scramble::registerUiRoute('documentation');
+Scramble::registerJsonSpecificationRoute('documentation.json');
 
 Route::prefix('v1')->group(function (): void {
     Route::get('health', HealthController::class);

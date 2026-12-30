@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\PlayerResource;
 use App\Models\Player;
 use App\Services\PlayerService;
+use Dedoc\Scramble\Attributes\QueryParameter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -16,6 +17,10 @@ class IndexPlayerController extends Controller
 {
     public function __construct(private readonly PlayerService $playerService) {}
 
+    /**
+     * @response array{data: list<PlayerResource>, meta: array{current_page: int, per_page: int, total: int, last_page: int}}
+     */
+    #[QueryParameter('search', description: 'Matches the name or nickname.', type: 'string')]
     public function __invoke(Request $request): JsonResponse
     {
         Gate::authorize('viewAny', Player::class);

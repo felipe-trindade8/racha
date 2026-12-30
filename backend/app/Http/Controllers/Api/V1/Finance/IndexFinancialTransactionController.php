@@ -16,6 +16,9 @@ class IndexFinancialTransactionController extends Controller
 {
     public function __construct(private readonly FinancialTransactionService $financialTransactionService) {}
 
+    /**
+     * @response array{data: list<FinancialTransactionResource>, meta: array{current_page: int, per_page: int, total: int, last_page: int}}
+     */
     public function __invoke(IndexFinancialTransactionRequest $request): JsonResponse
     {
         $type = FinancialTransactionTypeEnum::tryFrom((string) $request->validated('type'));

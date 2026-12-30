@@ -15,6 +15,9 @@ class IndexGameMatchController extends Controller
 {
     public function __construct(private readonly GameMatchService $gameMatchService) {}
 
+    /**
+     * @response array{data: list<GameMatchResource>, meta: array{current_page: int, per_page: int, total: int, last_page: int}}
+     */
     public function __invoke(IndexGameMatchRequest $request): JsonResponse
     {
         $status = GameMatchStatusEnum::tryFrom((string) $request->validated('status'));
