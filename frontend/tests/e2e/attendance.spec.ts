@@ -53,3 +53,34 @@ test('a player confirms attendance, appears in the list and can change status', 
   await expect(page.getByRole('region', { name: 'Injured' })).toContainText(PLAYER_NAME)
   await expect(page.getByRole('region', { name: 'Available' })).toBeHidden()
 })
+
+test('an administrator records and corrects the answer of a player', async ({ page }) => {
+  await login(page, ADMIN_EMAIL)
+  const teamA = `Oranges ${Date.now()}`
+  await page.goto('/admin/matches/new')
+  await page.waitForLoadState('networkidle')
+  await page.getByLabel('Date').fill('2099-01-03')
+  await page.getByLabel('Team 1 name').fill(teamA)
+  await page.getByRole('button', { name: 'Create match' }).click()
+  await expect(page).toHaveURL(/\/matches$/)
+  await page.getByRole('link', { name: `${teamA} vs Red`, exact: true }).click()
+  await expect(page).toHaveURL(/\/matches\/\d+$/)
+  await page.waitForLoadState('networkidle')
+
+  const answer = page.getByRole('combobox', { name: `Answer of ${PLAYER_NAME}` })
+  await expect(page.getByRole('region', { name: 'No answer' })).toContainText(PLAYER_NAME)
+  await answer.click()
+  await page.getByRole('option', { name: 'Available' }).click()
+  await expect(page.getByRole('region', { name: 'Available' })).toContainText(PLAYER_NAME)
+  await expect(page.getByRole('region', { name: 'No answer' })).not.toContainText(PLAYER_NAME)
+
+  await expect(answer).toBeEnabled()
+  await answer.click()
+  await page.getByRole('option', { name: "Can't make it" }).click()
+  await expect(answer).toBeEnabled()
+
+  // Persisted, not just optimistic.
+  await page.reload()
+  await page.waitForLoadState('networkidle')
+  await expect(page.getByRole('region', { name: "Can't make it" })).toContainText(PLAYER_NAME)
+})

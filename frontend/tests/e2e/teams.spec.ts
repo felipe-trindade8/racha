@@ -22,8 +22,8 @@ test('an administrator generates balanced teams and makes the half-time substitu
   page,
   request,
 }) => {
-  // A planned match with seventeen seeded players confirmed. There is no screen for
-  // confirming on behalf of other players, so this goes through the API.
+  // A planned match with seventeen seeded players confirmed, through
+  // the API for speed; attendance.spec covers the screen.
   const session = await request.post(`${API_BASE}/auth/login`, {
     data: { email: ADMIN_EMAIL, password: ADMIN_PASSWORD },
   })
