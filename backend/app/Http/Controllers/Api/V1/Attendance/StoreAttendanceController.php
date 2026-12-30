@@ -11,6 +11,7 @@ use App\Models\Attendance;
 use App\Models\GameMatch;
 use App\Models\Player;
 use App\Services\AttendanceService;
+use Dedoc\Scramble\Attributes\Response;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Gate;
 
@@ -18,6 +19,8 @@ class StoreAttendanceController extends Controller
 {
     public function __construct(private readonly AttendanceService $attendanceService) {}
 
+    #[Response(200, 'Existing attendance updated.', type: 'array{data: AttendanceResource}')]
+    #[Response(201, 'Attendance confirmed.', type: 'array{data: AttendanceResource}')]
     public function __invoke(StoreAttendanceRequest $request, GameMatch $gameMatch): JsonResponse
     {
         $data = $request->validated();

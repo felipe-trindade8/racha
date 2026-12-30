@@ -15,6 +15,9 @@ class IndexAttendanceController extends Controller
 {
     public function __construct(private readonly AttendanceService $attendanceService) {}
 
+    /**
+     * @response array{data: list<AttendanceResource>, meta: array{current_page: int, per_page: int, total: int, last_page: int}}
+     */
     public function __invoke(IndexAttendanceRequest $request, GameMatch $gameMatch): JsonResponse
     {
         $perPage = $request->integer('per_page', 15);

@@ -37,6 +37,8 @@ curl http://localhost:8000/api/v1/health
 # {"status":"ok"}
 ```
 
+The API documentation (Swagger UI) is at http://localhost:8000/api/documentation.
+
 ### Everyday commands
 
 ```bash

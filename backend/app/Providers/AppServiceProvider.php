@@ -4,8 +4,11 @@ namespace App\Providers;
 
 use App\Enums\RoleEnum;
 use App\Models\User;
+use Dedoc\Scramble\Scramble;
+use Dedoc\Scramble\Support\RouteInfo;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -14,7 +17,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // The documentation routes are declared in routes/api.php.
+        Scramble::ignoreDefaultRoutes();
     }
 
     /**
@@ -34,5 +38,15 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('administrator', function (User $user): bool {
             return $user->role === RoleEnum::Administrator;
         });
+
+        // Group the documented endpoints by feature, i.e. the controller's
+        // folder under Api\V1 (controllers at its root use their own name).
+        Scramble::resolveTagsUsing(fn (RouteInfo $route): array => [
+            Str::of($route->className())
+                ->after('Api\\V1\\')
+                ->before('\\')
+                ->before('Controller')
+                ->toString(),
+        ]);
     }
 }
