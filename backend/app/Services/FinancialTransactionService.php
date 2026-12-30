@@ -31,6 +31,9 @@ class FinancialTransactionService
      */
     private const DEFAULT_COLUMNS = ['id', 'player_id', 'description', 'amount', 'type', 'date', 'status', 'created_at', 'updated_at'];
 
+    /** Followed by the charged month (`Y-m`) in a monthly payment's description. */
+    private const MONTHLY_PAYMENT_PREFIX = 'Monthly payment ';
+
     /**
      * Return a paginated list of transactions, newest first.
      *
@@ -169,7 +172,8 @@ class FinancialTransactionService
     }
 
     /**
-     * Generate the monthly payment charge for every active player.
+     * Generate the monthly payment charge for every active or injured player;
+     * injured players pay half.
      *
      * Each charge is an open income transaction dated to the provided date. The
      * run is idempotent per player and month: the stable, month-derived
@@ -182,25 +186,23 @@ class FinancialTransactionService
     public function generateMonthlyPayments(string $date, string $amount): Collection
     {
         $date = CarbonImmutable::createFromFormat('Y-m-d', $date);
-        $description = "Monthly payment {$date->format('Y-m')}";
+        $description = self::MONTHLY_PAYMENT_PREFIX.$date->format('Y-m');
 
         return DB::transaction(function () use ($date, $description, $amount): Collection {
-            $activePlayerIds = Player::query()
-                ->where('status', PlayerStatusEnum::Active)
-                ->pluck('id');
+            $players = Player::query()
+                ->whereIn('status', [PlayerStatusEnum::Active, PlayerStatusEnum::Injured])
+                ->get(['id', 'status']);
 
             $chargedPlayerIds = FinancialTransaction::query()
                 ->where('description', $description)
                 ->whereNotNull('player_id')
                 ->pluck('player_id');
 
-            $missingPlayerIds = $activePlayerIds->diff($chargedPlayerIds);
-
-            foreach ($missingPlayerIds as $playerId) {
+            foreach ($players->whereNotIn('id', $chargedPlayerIds) as $player) {
                 FinancialTransaction::create([
-                    'player_id' => $playerId,
+                    'player_id' => $player->id,
                     'description' => $description,
-                    'amount' => $amount,
+                    'amount' => $player->status === PlayerStatusEnum::Injured ? bcdiv($amount, '2', 2) : $amount,
                     'type' => FinancialTransactionTypeEnum::Income,
                     'date' => $date,
                     'status' => FinancialTransactionStatusEnum::Open,
@@ -210,10 +212,37 @@ class FinancialTransactionService
             return FinancialTransaction::query()
                 ->select(['id', 'player_id', 'description', 'amount', 'type', 'date', 'status', 'created_at', 'updated_at'])
                 ->where('description', $description)
-                ->whereIn('player_id', $activePlayerIds)
+                ->whereIn('player_id', $players->modelKeys())
                 ->orderBy('player_id')
                 ->get();
         });
+    }
+
+    /**
+     * Which of the given players have an overdue monthly payment today.
+     *
+     * A monthly payment is due by the second Saturday of its month, inclusive.
+     * The month in the description sorts chronologically, so everything up to
+     * the latest month already due is overdue while open.
+     *
+     * @param  list<int>  $playerIds
+     * @return list<int>
+     */
+    public function overduePlayerIds(array $playerIds): array
+    {
+        $today = CarbonImmutable::today();
+        $dueDate = $today->firstOfMonth(CarbonImmutable::SATURDAY)->addWeek();
+        $latestDue = $today->greaterThan($dueDate) ? $today : $today->subMonthNoOverflow();
+
+        return FinancialTransaction::query()
+            ->whereIn('player_id', $playerIds)
+            ->where('type', FinancialTransactionTypeEnum::Income)
+            ->where('status', FinancialTransactionStatusEnum::Open)
+            ->where('description', 'like', self::MONTHLY_PAYMENT_PREFIX.'%')
+            ->where('description', '<=', self::MONTHLY_PAYMENT_PREFIX.$latestDue->format('Y-m'))
+            ->distinct()
+            ->pluck('player_id')
+            ->all();
     }
 
     /**

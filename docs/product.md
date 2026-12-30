@@ -72,7 +72,8 @@ Generate balanced teams based on:
 Business rules:
 
 - An administrator generates both rosters of a `planned` match from the active
-  players confirmed as `available` (at least two). Generating again replaces the
+  players confirmed as `available` whose monthly payment is not overdue (at
+  least two). Generating again replaces the
   current rosters.
 - Team sizes differ by at most one. Close average ratings take precedence;
   spreading the preferred positions decides between equally close splits.
@@ -200,6 +201,10 @@ Represents any money movement in the group.
 
 Business rules:
 
+- The monthly payment is charged to every active player; injured players pay half.
+  It is due by the second Saturday of its month.
+- Players with an overdue monthly payment do not play: they are left out when the
+  teams are generated. Only administrators and the player themself see the debt.
 - A transaction's details (player, description, amount, type, date) can only
   be edited while it is `open`. A `paid` transaction is locked and must be
   reopened (status back to `open`) before any further edit.

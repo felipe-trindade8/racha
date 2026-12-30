@@ -14,7 +14,7 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Generates a match's two rosters from the players who confirmed they are
- * available.
+ * available. Players with an overdue monthly payment do not play.
  *
  * The players with less play time start, up to seven per team; the others wait on
  * the bench. Starters and bench are split separately, so the teams are balanced
@@ -26,7 +26,10 @@ class TeamBalanceService
 {
     private const MINIMUM_PLAYERS = 2;
 
-    public function __construct(private readonly PlayTimeService $playTimeService) {}
+    public function __construct(
+        private readonly PlayTimeService $playTimeService,
+        private readonly FinancialTransactionService $financialTransactionService,
+    ) {}
 
     /**
      * Replace both rosters of a planned match with a balanced split,
@@ -190,14 +193,14 @@ class TeamBalanceService
     }
 
     /**
-     * The active players confirmed as available for the match, in the order they
-     * confirmed.
+     * The active players confirmed as available for the match and without an
+     * overdue monthly payment, in the order they confirmed.
      *
      * @return Collection<int, Player>
      */
     private function availablePlayers(GameMatch $match): Collection
     {
-        return Player::query()
+        $players = Player::query()
             ->join('attendances', 'attendances.player_id', '=', 'players.id')
             ->where('attendances.game_match_id', $match->id)
             ->where('attendances.confirmed', true)
@@ -206,6 +209,8 @@ class TeamBalanceService
             ->with('positions')
             ->orderBy('attendances.id')
             ->get(['players.id', 'players.rating']);
+
+        return $players->except($this->financialTransactionService->overduePlayerIds($players->modelKeys()));
     }
 
     /**

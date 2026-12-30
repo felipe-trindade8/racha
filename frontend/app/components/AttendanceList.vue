@@ -4,6 +4,7 @@
  *
  * Presentational: every status with at least one player gets a labeled section
  * with its count, in a fixed order; the players keep the order they are given.
+ * Players with an overdue monthly payment are flagged when the API reveals it.
  */
 import { AttendanceStatus, type AttendanceType } from '~/types/attendance'
 
@@ -45,12 +46,17 @@ const groups = computed(() =>
         <li
           v-for="attendance in group.attendances"
           :key="attendance.playerId"
-          class="truncate px-3 py-2 text-default"
+          class="flex items-center justify-between gap-2 px-3 py-2 text-default"
         >
-          {{ attendance.player.name }}
-          <span v-if="attendance.player.nickname" class="text-sm text-muted">
-            ({{ attendance.player.nickname }})
+          <span class="truncate">
+            {{ attendance.player.name }}
+            <span v-if="attendance.player.nickname" class="text-sm text-muted">
+              ({{ attendance.player.nickname }})
+            </span>
           </span>
+          <UBadge v-if="attendance.isOverdue" color="error" variant="subtle" class="shrink-0">
+            Overdue fee
+          </UBadge>
         </li>
       </ul>
     </section>
