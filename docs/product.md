@@ -126,7 +126,8 @@ Represents a member of the group or a guest.
 
 Business rules:
 
-- Only administrators mark a player as a guest.
+- Players edit their own name, nickname, phone and positions. Only administrators
+  change the rating and status or mark a player as a guest.
 - Guests are not charged the monthly payment, are not warned about for absences
   and are left out of the players report.
 - A guest confirmed for a match only starts to complete the teams and, at half

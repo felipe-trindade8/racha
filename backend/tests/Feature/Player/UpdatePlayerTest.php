@@ -69,3 +69,31 @@ it('lets only administrators change who is a guest', function (): void {
         ->assertOk()
         ->assertJsonPath('data.isGuest', false);
 });
+
+it('forbids a player from changing their own rating or status', function (string $field, int|string $value): void {
+    $player = Player::factory()->create(['name' => 'Ana', 'rating' => 3]);
+    $user = User::factory()->create(['player_id' => $player->id]);
+
+    $this->actingAs($user)
+        ->putJson("/api/v1/players/{$player->id}", ['name' => 'Bia', $field => $value])
+        ->assertStatus(422)
+        ->assertJsonValidationErrors([$field]);
+
+    expect($player->fresh())
+        ->name->toBe('Ana')
+        ->rating->toBe(3)
+        ->status->value->toBe('active');
+})->with([
+    'rating' => ['rating', 5],
+    'status' => ['status', 'inactive'],
+]);
+
+it('lets an administrator change the rating and status', function (): void {
+    $player = Player::factory()->create(['rating' => 3]);
+
+    $this->actingAs(User::factory()->administrator()->create())
+        ->putJson("/api/v1/players/{$player->id}", ['rating' => 5, 'status' => 'injured'])
+        ->assertOk()
+        ->assertJsonPath('data.rating', 5)
+        ->assertJsonPath('data.status', 'injured');
+});
