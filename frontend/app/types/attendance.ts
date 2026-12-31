@@ -54,6 +54,8 @@ export interface AttendanceType {
 export type AttendancePayload = {
   status: AttendanceStatus
   player_id?: number
+  /** Administrators only, with the `available` status. */
+  arrival?: AttendanceArrival
 }
 
 /** Query params accepted by the attendance listing endpoint. */

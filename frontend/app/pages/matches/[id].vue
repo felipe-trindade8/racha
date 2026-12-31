@@ -82,9 +82,9 @@ async function onGenerateTeams() {
   }
 }
 
-async function onAnswer(answering: Player, status: AttendanceStatus) {
+async function onAnswer(answering: Player, status: AttendanceStatus, arrival?: AttendanceArrival) {
   try {
-    await confirm(answering, status)
+    await confirm(answering, status, arrival)
   } catch {
     // Captured in `error` by useAttendance and rendered below.
   }
@@ -220,9 +220,10 @@ async function onArrival(attendance: AttendanceType, arrival: AttendanceArrival)
       <section class="flex flex-col gap-3">
         <h2 class="text-2xl font-bold text-highlighted">Lista de presença</h2>
         <p v-if="isAdmin && isPlanned" class="text-sm text-muted">
-          Registre as respostas que os jogadores deram por fora. Depois das 12h do dia da partida
-          elas entram como atraso; volte para “No horário” quem respondeu a tempo. Atrasados começam
-          no banco e quem faltou fica fora. Gere os times de novo depois de qualquer mudança.
+          Marque como cada um chegou: isso já confirma quem não respondeu. Registre também as
+          respostas dadas por fora; depois das 12h do dia da partida, elas entram como atraso.
+          Atrasados começam no banco e quem faltou fica fora. Gere os times de novo depois de
+          qualquer mudança.
         </p>
         <AttendanceList
           :attendances="attendances"

@@ -129,6 +129,27 @@ describe('useAttendance', () => {
     expect(loading.value).toBe(false)
   })
 
+  it('sends the arrival with the answer and shows both immediately', async () => {
+    const { attendances, confirm: doConfirm } = await withLoadedList()
+    const request = deferred<{ data: AttendanceType }>()
+    confirm.mockReturnValue(request.promise)
+
+    const pending = doConfirm(bia, AttendanceStatus.Available, AttendanceArrival.Late)
+
+    expect(confirm).toHaveBeenCalledWith({
+      player_id: bia.id,
+      status: AttendanceStatus.Available,
+      arrival: AttendanceArrival.Late,
+    })
+    expect(attendances.value[1]).toMatchObject({
+      playerId: bia.id,
+      arrival: AttendanceArrival.Late,
+    })
+
+    request.resolve({ data: makeAttendance(12, bia, AttendanceStatus.Available) })
+    await pending
+  })
+
   it('updates an existing status before the server answers', async () => {
     const { attendances, meta: pageMeta, saving, confirm: doConfirm } = await withLoadedList()
     const request = deferred<{ data: AttendanceType }>()

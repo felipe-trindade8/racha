@@ -86,21 +86,28 @@ class AttendanceService
      *
      * Always marks the record confirmed; the status reflects the player's
      * availability (available / injured / missing) for this match. An answer
-     * given or changed after the list closed counts as a late arrival.
+     * given or changed after the list closed counts as a late arrival, unless the
+     * arrival is given too.
      *
      * @throws ValidationException when the match is not planned or the player
      *                             is not active.
      */
-    public function confirm(Player $player, GameMatch $match, AttendanceStatusEnum $status): Attendance
-    {
+    public function confirm(
+        Player $player,
+        GameMatch $match,
+        AttendanceStatusEnum $status,
+        ?AttendanceArrivalEnum $arrival = null,
+    ): Attendance {
         $this->ensureMatchIsOpen($match);
         $this->ensurePlayerIsActive($player);
 
-        $attendance = DB::transaction(function () use ($player, $match, $status): Attendance {
+        $attendance = DB::transaction(function () use ($player, $match, $status, $arrival): Attendance {
             $attendance = Attendance::firstOrNew(['player_id' => $player->id, 'game_match_id' => $match->id]);
             $answered = $attendance->confirmed && $attendance->status === $status;
 
-            if (! $answered && $attendance->arrival !== AttendanceArrivalEnum::Absent) {
+            if ($arrival !== null) {
+                $attendance->arrival = $arrival;
+            } elseif (! $answered && $attendance->arrival !== AttendanceArrivalEnum::Absent) {
                 $attendance->arrival = now()->greaterThan($match->date->setTime(self::DEADLINE_HOUR, 0))
                     ? AttendanceArrivalEnum::Late
                     : AttendanceArrivalEnum::OnTime;

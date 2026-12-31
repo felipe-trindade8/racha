@@ -67,9 +67,11 @@ test('an administrator records and corrects the answer of a player', async ({ pa
 
   const answer = page.getByRole('combobox', { name: `Resposta de ${PLAYER_NAME}` })
   await expect(page.getByRole('region', { name: 'Sem resposta' })).toContainText(PLAYER_NAME)
-  await answer.click()
-  await page.getByRole('option', { name: 'Confirmado' }).click()
+  await page.getByRole('button', { name: `Atrasado: ${PLAYER_NAME}` }).click()
   await expect(page.getByRole('region', { name: 'Confirmado' })).toContainText(PLAYER_NAME)
+  await expect(page.getByRole('combobox', { name: `Chegada de ${PLAYER_NAME}` })).toContainText(
+    'Atrasado',
+  )
   await expect(page.getByRole('region', { name: 'Sem resposta' })).not.toContainText(PLAYER_NAME)
 
   await expect(answer).toBeEnabled()

@@ -83,3 +83,40 @@ it('forbids players and guests from marking arrivals', function (): void {
         ->patchJson($this->uri, ['arrival' => 'late'])
         ->assertForbidden();
 });
+
+it('confirms a player and marks the arrival in one step, even after the deadline', function (string $arrival): void {
+    $this->travelTo('2027-01-02 15:45');
+    $player = Player::factory()->create();
+
+    $this->actingAs($this->admin)
+        ->postJson("/api/v1/matches/{$this->match->id}/attendance", [
+            'player_id' => $player->id,
+            'status' => 'available',
+            'arrival' => $arrival,
+        ])
+        ->assertCreated()
+        ->assertJsonPath('data.status', 'available')
+        ->assertJsonPath('data.confirmed', true)
+        ->assertJsonPath('data.arrival', $arrival);
+})->with(['on_time', 'late', 'absent']);
+
+it('only takes an arrival together with the available status', function (): void {
+    $this->actingAs($this->admin)
+        ->postJson("/api/v1/matches/{$this->match->id}/attendance", [
+            'player_id' => $this->attendance->player_id,
+            'status' => 'injured',
+            'arrival' => 'on_time',
+        ])
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['arrival']);
+});
+
+it('forbids players from marking their own arrival when confirming', function (): void {
+    $player = Player::factory()->create();
+
+    $this->actingAs(User::factory()->create(['player_id' => $player->id]))
+        ->postJson("/api/v1/matches/{$this->match->id}/attendance", ['status' => 'available', 'arrival' => 'on_time'])
+        ->assertForbidden();
+
+    expect($this->match->attendances()->whereBelongsTo($player)->exists())->toBeFalse();
+});

@@ -226,8 +226,7 @@ Represents attendance list with status for better plan.
 - Status (available/injured/missing, where `missing` means the player cannot
   attend the match)
 - Confirmed
-- Arrival (on_time/late/absent, where `absent` means the player confirmed but did
-  not show up)
+- Arrival (on_time/late/absent, where `absent` means the player did not show up)
 
 A player has at most one attendance record per match (unique on player +
 match).
@@ -242,6 +241,8 @@ Business rules:
   not count. Nobody is deactivated automatically.
 - While the match is `planned`, an administrator can record or correct the answer
   of any active player, for example one given on WhatsApp, and their arrival.
+  Marking the arrival of a player who has not answered also confirms them, and
+  the chosen arrival is kept even after the list closed.
 
 ### FinancialTransaction
 
