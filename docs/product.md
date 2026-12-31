@@ -297,6 +297,7 @@ Represents any money movement in the group.
 - Description
 - Amount
 - Type (income/expense)
+- Category (optional, expenses only)
 - Date
 - Status (open/paid)
 
@@ -306,7 +307,8 @@ Business rules:
   It is due by the second Saturday of its month.
 - Players with an overdue monthly payment do not play: they are left out when the
   teams are generated. Only administrators and the player themself see the debt.
-- A transaction's details (player, description, amount, type, date) can only
+- A transaction's details (player, description, amount, type,
+  category, date) can only
   be edited while it is `open`. A `paid` transaction is locked and must be
   reopened (status back to `open`) before any further edit.
 - Cash flow reports `income`, `expense` and `balance = income − expense`. By
@@ -314,3 +316,6 @@ Business rules:
   default balance is `paid income − paid expense`. The cash-flow endpoint
   accepts a `status` filter (`paid` default, `open`, or `all`) to also report
   pending or combined movements, and an optional `from`/`to` month range.
+- An expense may have a category: field rental, meat, drinks, charcoal, bread,
+  sauces, disposables or other. The cash flow totals the expenses of the period
+  by category; with those without one, they add up to the total expense.

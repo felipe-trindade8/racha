@@ -162,6 +162,7 @@ return [
     'attributes' => [
         'amount' => 'valor',
         'arrival' => 'chegada',
+        'category' => 'categoria',
         'current_password' => 'senha atual',
         'date' => 'data',
         'description' => 'descrição',

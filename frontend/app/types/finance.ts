@@ -25,6 +25,20 @@ export const TransactionStatus = {
 
 export type TransactionStatus = (typeof TransactionStatus)[keyof typeof TransactionStatus]
 
+/** What an expense was for, mirroring the backend `ExpenseCategoryEnum`. */
+export const ExpenseCategory = {
+  FieldRental: 'field_rental',
+  Meat: 'meat',
+  Drinks: 'drinks',
+  Charcoal: 'charcoal',
+  Bread: 'bread',
+  Sauces: 'sauces',
+  Disposables: 'disposables',
+  Other: 'other',
+} as const
+
+export type ExpenseCategory = (typeof ExpenseCategory)[keyof typeof ExpenseCategory]
+
 /** A financial transaction as returned by `FinancialTransactionResource`. */
 export interface FinancialTransaction {
   id: number
@@ -32,6 +46,8 @@ export interface FinancialTransaction {
   description: string
   amount: string
   type: TransactionType
+  /** Expenses only. */
+  category?: ExpenseCategory | null
   date: string
   status: TransactionStatus
   createdAt: string
@@ -44,6 +60,7 @@ export type FinancialTransactionPayload = {
   description: string
   amount: number
   type: TransactionType
+  category?: ExpenseCategory | null
   date: string
 }
 
@@ -51,6 +68,8 @@ export type FinancialTransactionPayload = {
 export type FinancialTransactionQuery = {
   type?: TransactionType
   status?: TransactionStatus
+  /** `none` lists the expenses without a category. */
+  category?: ExpenseCategory | 'none'
   month?: string
   player_id?: number
   per_page?: number
@@ -100,4 +119,6 @@ export interface CashFlowType {
     balance: string
   }
   monthly: CashFlowMonth[]
+  /** Adds up to the total expense; null is what has no category, at the end. */
+  expensesByCategory: { category: ExpenseCategory | null; total: string }[]
 }

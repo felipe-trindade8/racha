@@ -30,6 +30,7 @@ class IndexFinancialTransactionController extends Controller
             $status,
             $request->validated('month'),
             $request->validated('player_id'),
+            category: $request->validated('category'),
         );
 
         $transactions->through(

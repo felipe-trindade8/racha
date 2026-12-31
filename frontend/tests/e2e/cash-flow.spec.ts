@@ -56,3 +56,35 @@ test('an administrator sees a paid transaction reflected in the cash flow', asyn
     page.getByRole('button', { name: new RegExp(`^${month}/${year}: receitas`) }),
   ).toBeVisible()
 })
+
+test('an administrator categorises an expense and sees it in the cash flow', async ({ page }) => {
+  await loginAsAdmin(page)
+  const description = `Smoke expense ${Date.now()}`
+  await page.goto('/admin/finances')
+  await page.waitForLoadState('networkidle')
+  await page.getByRole('button', { name: 'Novo lançamento' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('Descrição').fill(description)
+  await dialog.getByLabel('Valor', { exact: true }).fill('45.67')
+  // A month of its own, so that the totals are only this expense's.
+  await dialog.getByLabel('Data').fill('2031-03-10')
+  await dialog.getByLabel('Tipo').click()
+  await page.getByRole('option', { name: 'Despesa' }).click()
+  await dialog.getByLabel('Categoria').click()
+  await page.getByRole('option', { name: 'Carvão' }).click()
+  await dialog.getByRole('button', { name: 'Criar lançamento' }).click()
+  await expect(dialog).toBeHidden()
+
+  await page.getByLabel('Categoria').click()
+  await page.getByRole('option', { name: 'Carvão' }).click()
+  const card = page.locator('li', { hasText: description })
+  await expect(card).toContainText('Carvão')
+  await card.getByRole('button', { name: 'Marcar como pago' }).click()
+  await expect(card.getByRole('button', { name: 'Reabrir' })).toBeVisible()
+
+  await page.goto('/admin/finances/cash-flow')
+  await page.waitForLoadState('networkidle')
+  await page.getByLabel('De', { exact: true }).fill('2031-03')
+  await page.getByLabel('Até', { exact: true }).fill('2031-03')
+  await expect(page.locator('li', { hasText: 'Carvão' })).toContainText(/45,67\s*100%/)
+})

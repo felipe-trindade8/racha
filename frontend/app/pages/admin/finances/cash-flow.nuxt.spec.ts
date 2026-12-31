@@ -8,6 +8,10 @@ const cashFlow: CashFlowType = {
   range: { from: null, to: null },
   status: CashFlowStatus.Paid,
   totals: { income: '150.00', expense: '40.00', balance: '110.00' },
+  expensesByCategory: [
+    { category: 'meat', total: '30.00' },
+    { category: null, total: '10.00' },
+  ],
   monthly: [
     { month: '2026-05', income: '50.00', expense: '0.00', balance: '50.00' },
     { month: '2026-06', income: '100.00', expense: '40.00', balance: '60.00' },
@@ -57,11 +61,34 @@ describe('cash flow dashboard page', () => {
     expect(wrapper.text()).toContain('06/2026')
   })
 
+  it('lists the expenses by category, with those without one', async () => {
+    const wrapper = await mountSuspended(CashFlowPage)
+    const rows = wrapper.findAll('li').map((row) => row.text().replace(/\s+/g, ' '))
+
+    expect(rows).toHaveLength(2)
+    expect(rows[0]).toMatch(/^Carne.*30,00.*75%$/)
+    expect(rows[1]).toMatch(/^Sem categoria.*10,00.*25%$/)
+  })
+
+  it('refetches for the chosen months', async () => {
+    const wrapper = await mountSuspended(CashFlowPage)
+    const [from, to] = wrapper.findAll('input[type="month"]')
+    await from!.setValue('2026-05')
+    await to!.setValue('2026-06')
+
+    expect(fetchSummary).toHaveBeenLastCalledWith({
+      status: CashFlowStatus.Paid,
+      from: '2026-05',
+      to: '2026-06',
+    })
+  })
+
   it('shows an empty breakdown message when there are no months', async () => {
-    summary.value = { ...cashFlow, monthly: [] }
+    summary.value = { ...cashFlow, monthly: [], expensesByCategory: [] }
     const wrapper = await mountSuspended(CashFlowPage)
 
     expect(wrapper.text()).toContain('Nenhum lançamento no período.')
+    expect(wrapper.text()).not.toContain('Despesas por categoria')
   })
 
   it('surfaces the error message from the composable', async () => {

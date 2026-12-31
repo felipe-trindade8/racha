@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { flushPromises } from '@vue/test-utils'
+import type { Component } from 'vue'
+import { USelect } from '#components'
 import TransactionForm from './TransactionForm.vue'
 import { PlayerStatus, type Player } from '~/types/player'
 import { TransactionStatus, TransactionType, type FinancialTransaction } from '~/types/finance'
@@ -51,6 +53,7 @@ describe('TransactionForm', () => {
       description: 'Monthly fee',
       amount: 50,
       type: TransactionType.Income,
+      category: null,
       date: '2026-06-14',
       player_id: 7,
     })
@@ -69,6 +72,30 @@ describe('TransactionForm', () => {
 
     const payload = wrapper.emitted('submit')![0]![0] as { player_id: number | null }
     expect(payload.player_id).toBeNull()
+  })
+
+  it('offers a category for expenses only', async () => {
+    const wrapper = await mountSuspended(TransactionForm, {
+      props: {
+        initialValues: { ...transaction, type: TransactionType.Expense, category: 'meat' },
+        players: roster,
+      },
+    })
+    expect(wrapper.text()).toContain('Categoria')
+
+    await wrapper.find('form').trigger('submit.prevent')
+    await flushPromises()
+    expect(wrapper.emitted('submit')![0]![0]).toMatchObject({ category: 'meat' })
+
+    wrapper
+      .findAllComponents(USelect as Component)[0]!
+      .vm.$emit('update:modelValue', TransactionType.Income)
+    await flushPromises()
+    expect(wrapper.text()).not.toContain('Categoria')
+
+    await wrapper.find('form').trigger('submit.prevent')
+    await flushPromises()
+    expect(wrapper.emitted('submit')![1]![0]).toMatchObject({ category: null })
   })
 
   it('does not emit when the description is empty (client validation)', async () => {

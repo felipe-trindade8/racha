@@ -30,7 +30,7 @@ class FinancialTransactionService
      *
      * @var list<string>
      */
-    private const DEFAULT_COLUMNS = ['id', 'player_id', 'description', 'amount', 'type', 'date', 'status', 'created_at', 'updated_at'];
+    private const DEFAULT_COLUMNS = ['id', 'player_id', 'description', 'amount', 'type', 'category', 'date', 'status', 'created_at', 'updated_at'];
 
     /** Followed by the charged month (`Y-m`) in a monthly payment's description. */
     private const MONTHLY_PAYMENT_PREFIX = 'Mensalidade ';
@@ -41,6 +41,8 @@ class FinancialTransactionService
      * Each filter is optional and only narrows the result when provided: `type`
      * and `status` match exactly, `playerId` matches the owning player, and
      * `month` (a `Y-m` string) restricts the list to that calendar month.
+     * `category` matches an expense category, or the expenses without one when it
+     * is `none`.
      *
      * @param  list<string>  $columns
      * @return LengthAwarePaginator<int, FinancialTransaction>
@@ -52,11 +54,16 @@ class FinancialTransactionService
         ?string $month = null,
         ?int $playerId = null,
         array $columns = self::DEFAULT_COLUMNS,
+        ?string $category = null,
     ): LengthAwarePaginator {
         return FinancialTransaction::query()
             ->when($type !== null, fn ($query) => $query->where('type', $type))
             ->when($status !== null, fn ($query) => $query->where('status', $status))
             ->when($playerId !== null, fn ($query) => $query->where('player_id', $playerId))
+            ->when($category === 'none', fn ($query) => $query
+                ->where('type', FinancialTransactionTypeEnum::Expense)
+                ->whereNull('category'))
+            ->when($category !== null && $category !== 'none', fn ($query) => $query->where('category', $category))
             ->when($month !== null && $month !== '', function ($query) use ($month): void {
                 $start = CarbonImmutable::createFromFormat('!Y-m', $month)->startOfMonth();
 
@@ -78,17 +85,21 @@ class FinancialTransactionService
      * range. Amounts are summed with bcmath to avoid float drift, and months
      * are grouped in PHP so the calculation stays database-driver agnostic.
      *
+     * `expensesByCategory` adds up to the total expense: largest first, with the
+     * expenses without a category (null) at the end.
+     *
      * @return array{
      *     range: array{from: string|null, to: string|null},
      *     status: string,
      *     totals: array{income: string, expense: string, balance: string},
-     *     monthly: list<array{month: string, income: string, expense: string, balance: string}>
+     *     monthly: list<array{month: string, income: string, expense: string, balance: string}>,
+     *     expensesByCategory: list<array{category: string|null, total: string}>
      * }
      */
     public function cashFlow(?string $from = null, ?string $to = null, ?FinancialTransactionStatusEnum $status = FinancialTransactionStatusEnum::Paid): array
     {
         $transactions = FinancialTransaction::query()
-            ->select(['type', 'amount', 'date'])
+            ->select(['type', 'category', 'amount', 'date'])
             ->when($status !== null, fn ($query) => $query->where('status', $status))
             ->when($from !== null, fn ($query) => $query->whereDate('date', '>=', CarbonImmutable::createFromFormat('!Y-m', $from)->startOfMonth()))
             ->when($to !== null, fn ($query) => $query->whereDate('date', '<=', CarbonImmutable::createFromFormat('!Y-m', $to)->endOfMonth()))
@@ -100,6 +111,9 @@ class FinancialTransactionService
 
         /** @var array<string, array{income: string, expense: string}> $months */
         $months = [];
+
+        /** @var array<string, string> $categories */
+        $categories = [];
 
         foreach ($transactions as $transaction) {
             $month = $transaction->date->format('Y-m');
@@ -113,6 +127,8 @@ class FinancialTransactionService
                 $income = bcadd($income, (string) $transaction->amount, 2);
             } else {
                 $expense = bcadd($expense, (string) $transaction->amount, 2);
+                $category = $transaction->category->value ?? '';
+                $categories[$category] = bcadd($categories[$category] ?? '0.00', (string) $transaction->amount, 2);
             }
         }
 
@@ -138,6 +154,12 @@ class FinancialTransactionService
                 'balance' => bcsub($income, $expense, 2),
             ],
             'monthly' => $monthly,
+            'expensesByCategory' => collect($categories)
+                ->map(fn (string $total, string $category): array => ['category' => $category ?: null, 'total' => $total])
+                ->sort(fn (array $a, array $b): int => ($a['category'] === null) <=> ($b['category'] === null)
+                    ?: bccomp($b['total'], $a['total'], 2))
+                ->values()
+                ->all(),
         ];
     }
 
@@ -153,20 +175,28 @@ class FinancialTransactionService
             'description' => $data['description'],
             'amount' => $data['amount'],
             'type' => $data['type'],
+            'category' => Arr::get($data, 'category'),
             'date' => $data['date'],
             'status' => FinancialTransactionStatusEnum::Open,
         ]));
     }
 
     /**
-     * Update a transaction's attributes.
+     * Update a transaction's attributes. An expense that becomes an income loses
+     * its category.
      *
      * @param  array<string, mixed>  $data
      */
     public function update(FinancialTransaction $transaction, array $data): FinancialTransaction
     {
         return DB::transaction(function () use ($transaction, $data): FinancialTransaction {
-            $transaction->update($data);
+            $transaction->fill($data);
+
+            if ($transaction->type === FinancialTransactionTypeEnum::Income) {
+                $transaction->category = null;
+            }
+
+            $transaction->save();
 
             return $transaction;
         });
@@ -212,7 +242,7 @@ class FinancialTransactionService
             }
 
             return FinancialTransaction::query()
-                ->select(['id', 'player_id', 'description', 'amount', 'type', 'date', 'status', 'created_at', 'updated_at'])
+                ->select(['id', 'player_id', 'description', 'amount', 'type', 'category', 'date', 'status', 'created_at', 'updated_at'])
                 ->where('description', $description)
                 ->whereIn('player_id', $players->modelKeys())
                 ->orderBy('player_id')

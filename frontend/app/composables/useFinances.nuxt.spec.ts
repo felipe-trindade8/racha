@@ -26,6 +26,7 @@ const cashFlow: CashFlowType = {
   range: { from: '2026-06', to: '2026-06' },
   status: 'paid',
   totals: { income: '100.00', expense: '40.00', balance: '60.00' },
+  expensesByCategory: [{ category: null, total: '40.00' }],
   monthly: [{ month: '2026-06', income: '100.00', expense: '40.00', balance: '60.00' }],
 }
 
