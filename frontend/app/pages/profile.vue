@@ -77,6 +77,8 @@ async function onSubmit(payload: PlayerPayload) {
         title="Profile updated."
       />
 
+      <PlayerCard :player="player" />
+
       <PlayerForm
         :initial-values="player"
         restricted

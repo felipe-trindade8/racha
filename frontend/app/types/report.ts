@@ -43,6 +43,10 @@ export interface MatchesReportRow extends ReportPlayer {
   pointsRate: number
 }
 
+/** A player's numbers in finished matches, combining both reports. */
+export type PlayerStats = Pick<MatchesReportRow, 'matches' | 'wins' | 'draws' | 'losses'> &
+  Pick<PlayersReportRow, 'averageRating'>
+
 /** Inclusive range of months (`YYYY-MM`) accepted by the player and match reports. */
 export type ReportQuery = {
   from?: string

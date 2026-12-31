@@ -10,6 +10,7 @@ import type { ApiError } from '~/types/api'
 import type {
   MatchesReportRow,
   MonthlyPaymentsReport,
+  PlayerStats,
   PlayersReportRow,
   ReportQuery,
 } from '~/types/report'
@@ -59,5 +60,30 @@ export function useReports() {
     })
   }
 
-  return { monthlyPayments, players, matches, loading, error, fetchMonthlyPayments, fetchStats }
+  /** A player's numbers from the loaded reports; null when there are none loaded. */
+  function statsOf(playerId: number): PlayerStats | null {
+    if (players.value.length === 0 && matches.value.length === 0) return null
+
+    const {
+      matches: played = 0,
+      wins = 0,
+      draws = 0,
+      losses = 0,
+    } = matches.value.find((row) => row.playerId === playerId) ?? {}
+    const averageRating =
+      players.value.find((row) => row.playerId === playerId)?.averageRating ?? null
+
+    return { matches: played, wins, draws, losses, averageRating }
+  }
+
+  return {
+    monthlyPayments,
+    players,
+    matches,
+    loading,
+    error,
+    fetchMonthlyPayments,
+    fetchStats,
+    statsOf,
+  }
 }

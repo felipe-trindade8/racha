@@ -27,6 +27,8 @@ const fetchList = vi.fn()
 const isAdmin = ref(true)
 
 const fetchAbsenceWarnings = vi.fn()
+const fetchStats = vi.fn()
+const statsOf = vi.fn()
 
 mockNuxtImport('usePlayers', () => () => ({
   players,
@@ -36,6 +38,7 @@ mockNuxtImport('usePlayers', () => () => ({
   fetchList,
   fetchAbsenceWarnings,
 }))
+mockNuxtImport('useReports', () => () => ({ fetchStats, statsOf }))
 mockNuxtImport('useAuth', () => () => ({ isAdmin }))
 
 describe('players list page', () => {
@@ -48,6 +51,8 @@ describe('players list page', () => {
     isAdmin.value = true
     fetchList.mockResolvedValue(undefined)
     fetchAbsenceWarnings.mockResolvedValue([])
+    fetchStats.mockResolvedValue(undefined)
+    statsOf.mockReturnValue(null)
   })
 
   afterEach(() => {
@@ -72,6 +77,23 @@ describe('players list page', () => {
     expect(wrapper.text()).toContain('Cafu')
     expect(wrapper.text()).toContain('active')
     expect(wrapper.text()).toContain('RB')
+  })
+
+  it('shows the numbers of each player', async () => {
+    statsOf.mockReturnValue({ matches: 12, wins: 7, draws: 2, losses: 3, averageRating: 3.5 })
+    const wrapper = await mountSuspended(PlayersPage)
+
+    expect(statsOf).toHaveBeenCalledWith(cafu.id)
+    expect(wrapper.get('dl').text()).toContain('12')
+    expect(wrapper.get('dl').text()).toContain('3.5')
+  })
+
+  it('lists the players even when the numbers cannot be loaded', async () => {
+    fetchStats.mockRejectedValue({ message: 'Server error.' })
+    const wrapper = await mountSuspended(PlayersPage)
+
+    expect(wrapper.text()).toContain('Marcos Cafu')
+    expect(wrapper.find('dl').exists()).toBe(false)
   })
 
   it('warns about repeated absences', async () => {

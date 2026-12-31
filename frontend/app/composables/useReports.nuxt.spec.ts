@@ -48,6 +48,22 @@ describe('useReports', () => {
     expect(reports.matches.value).toEqual([matchRow])
   })
 
+  it('combines the numbers of a player from both reports', async () => {
+    players.mockResolvedValue({
+      data: [{ ...ana, attended: 2, missed: 1, halves: 3, averageRating: 3.5 }],
+    })
+    matches.mockResolvedValue({
+      data: [{ ...ana, playerId: 2, matches: 2, wins: 1, draws: 0, losses: 1, pointsRate: 50 }],
+    })
+
+    const { fetchStats, statsOf } = useReports()
+    expect(statsOf(1)).toBeNull()
+    await fetchStats()
+
+    expect(statsOf(1)).toEqual({ matches: 0, wins: 0, draws: 0, losses: 0, averageRating: 3.5 })
+    expect(statsOf(2)).toEqual({ matches: 2, wins: 1, draws: 0, losses: 1, averageRating: null })
+  })
+
   it('captures and re-throws an error', async () => {
     const failure: ApiError = { message: 'Invalid range.' }
     players.mockRejectedValue(failure)

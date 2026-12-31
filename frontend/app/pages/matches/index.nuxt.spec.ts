@@ -86,8 +86,9 @@ describe('matches list page', () => {
   it('renders a planned match with team names and date', async () => {
     const wrapper = await mountSuspended(MatchesPage)
 
-    expect(wrapper.text()).toContain('Reds vs Blues')
-    expect(wrapper.text()).toContain('2026-07-04')
+    expect(wrapper.text()).toContain('Reds')
+    expect(wrapper.text()).toContain('Blues')
+    expect(wrapper.text()).toContain('Sat, 4 Jul 2026')
     expect(wrapper.text()).toContain('planned')
   })
 
@@ -130,7 +131,7 @@ describe('matches list page', () => {
   it('links each match to its detail page', async () => {
     const wrapper = await mountSuspended(MatchesPage)
 
-    expect(wrapper.get('a[href="/matches/1"]').text()).toContain('Reds vs Blues')
+    expect(wrapper.get('a[href="/matches/1"]').attributes('aria-label')).toBe('Reds vs Blues')
   })
 
   it('hides the New match button from non-administrators', async () => {

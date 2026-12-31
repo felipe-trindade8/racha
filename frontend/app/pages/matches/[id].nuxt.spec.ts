@@ -4,6 +4,7 @@ import { flushPromises, type VueWrapper } from '@vue/test-utils'
 import { ref } from 'vue'
 import MatchPage from './[id].vue'
 import AttendanceConfirm from '~/components/AttendanceConfirm.vue'
+import MatchScoreboard from '~/components/MatchScoreboard.vue'
 import AttendanceList from '~/components/AttendanceList.vue'
 import type { ApiError } from '~/types/api'
 import { AttendanceArrival, AttendanceStatus, type AttendanceType } from '~/types/attendance'
@@ -124,7 +125,8 @@ describe('match detail page', () => {
     expect(fetchMatch).toHaveBeenCalledWith(7)
     expect(fetchPlayer).toHaveBeenCalledWith(ana.id)
     expect(fetchList).toHaveBeenCalledWith({ per_page: 100 })
-    expect(wrapper.text()).toContain('Reds vs Blues')
+    expect(wrapper.findComponent(MatchScoreboard).text()).toContain('Reds')
+    expect(wrapper.findComponent(MatchScoreboard).text()).toContain('Blues')
     expect(wrapper.text()).toContain('No confirmations yet.')
   })
 
