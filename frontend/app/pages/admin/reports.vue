@@ -60,6 +60,28 @@ const matchColumns = [
   { label: 'Aproveitamento', value: (row: MatchesReportRow) => `${row.pointsRate}%` },
 ]
 
+const attendanceBars = computed(() =>
+  players.value.map((row) => ({
+    playerId: row.playerId,
+    label: row.nickname ?? row.name,
+    value: row.attended,
+    total: row.attended + row.missed,
+    text: String(row.attended),
+    detail: `${row.attended} de ${row.attended + row.missed} partidas`,
+  })),
+)
+
+const pointsBars = computed(() =>
+  matches.value.map((row) => ({
+    playerId: row.playerId,
+    label: row.nickname ?? row.name,
+    value: row.pointsRate,
+    total: 100,
+    text: `${row.pointsRate}%`,
+    detail: `${row.pointsRate}% dos pontos em ${row.matches} ${row.matches === 1 ? 'jogo' : 'jogos'}`,
+  })),
+)
+
 /** Reload the player and match reports; errors surface through `error`. */
 async function loadStats() {
   try {
@@ -132,6 +154,7 @@ watch(query, loadStats)
     </template>
 
     <template v-else-if="tab === 'players'">
+      <PlayerBars title="Quem mais joga" :bars="attendanceBars" :legend="['Presenças', 'Faltas']" />
       <ReportTable :rows="players" :columns="playerColumns" empty="Nenhum jogador encontrado." />
       <p class="text-sm text-muted">
         Só partidas encerradas. Uma partida inteira tem 2 tempos; a nota é a média das notas nas
@@ -140,6 +163,11 @@ watch(query, loadStats)
     </template>
 
     <template v-else-if="tab === 'matches'">
+      <PlayerBars
+        title="Melhores aproveitamentos"
+        :bars="pointsBars"
+        :legend="['Pontos ganhos', 'Pontos perdidos']"
+      />
       <ReportTable
         :rows="matches"
         :columns="matchColumns"

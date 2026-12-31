@@ -52,4 +52,7 @@ test('an administrator sees a paid transaction reflected in the cash flow', asyn
   await expect(page.getByText('Despesas').first()).toBeVisible()
   await expect(page.getByText('Mês a mês')).toBeVisible()
   await expect(page.getByText(`${month}/${year}`).first()).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: new RegExp(`^${month}/${year}: receitas`) }),
+  ).toBeVisible()
 })

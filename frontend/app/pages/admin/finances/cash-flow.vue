@@ -93,12 +93,14 @@ const hasMonthly = computed(() => (summary.value?.monthly.length ?? 0) > 0)
       </div>
 
       <UCard>
-        <p class="mb-3 font-medium text-default">Mês a mês</p>
+        <h2 class="mb-3 text-2xl font-bold text-highlighted">Mês a mês</h2>
 
         <p v-if="!hasMonthly" class="py-6 text-center text-muted">Nenhum lançamento no período.</p>
 
-        <div v-else class="overflow-x-auto">
-          <table class="w-full text-sm">
+        <CashFlowChart v-if="hasMonthly" :months="summary.monthly" class="mb-6" />
+
+        <div v-if="hasMonthly" class="overflow-x-auto">
+          <table class="w-full text-xs whitespace-nowrap sm:text-sm">
             <thead>
               <tr class="border-b border-default text-left text-muted">
                 <th class="py-2 pe-3 font-medium">Mês</th>

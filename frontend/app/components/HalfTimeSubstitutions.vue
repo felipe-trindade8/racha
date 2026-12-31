@@ -93,7 +93,7 @@ async function onSave() {
 
 <template>
   <section v-if="editable || groups.length > 0" class="flex flex-col gap-3">
-    <h2 class="text-lg font-semibold text-default">Substituições do intervalo</h2>
+    <h2 class="text-2xl font-bold text-highlighted">Substituições do intervalo</h2>
 
     <UAlert
       v-if="error"

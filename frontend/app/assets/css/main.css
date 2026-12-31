@@ -33,6 +33,9 @@
   --color-turf-800: oklch(27% 0.017 159);
   --color-turf-900: oklch(20.5% 0.015 160);
   --color-turf-950: oklch(14.5% 0.012 160);
+  /* Charts: this pair was checked for colour blindness on each background. */
+  --color-chart-income: oklch(47% 0.13 151);
+  --color-chart-expense: oklch(66% 0.18 45);
   --color-pitch-light: oklch(52% 0.13 150);
   --color-pitch-dark: oklch(48% 0.13 150);
   --color-pitch-line: oklch(80% 0.15 150);
@@ -56,6 +59,8 @@
 }
 
 .dark {
+  --color-chart-income: oklch(69% 0.18 150);
+  --color-chart-expense: oklch(56% 0.16 40);
   --ui-primary: var(--ui-color-primary-400);
   --ui-success: var(--ui-color-success-400);
 }
