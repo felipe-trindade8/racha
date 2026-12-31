@@ -5,9 +5,10 @@
 - Universal (SSR) Nuxt frontend consuming a REST API
   - Nuxt runs in its default universal mode: server-side rendering on first
     request, then client-side hydration and navigation.
-  - The frontend calls the backend over two base URLs: the browser uses the
-    public host (`localhost:8000`), while SSR uses the internal service
-    hostname (`http://backend:8000`).
+  - The browser calls the API at `/api/v1` on the frontend's own address, and
+    the Nuxt server passes the calls on to the internal service hostname
+    (`http://backend:8000`), which SSR also uses. Any address that opens the
+    page therefore reaches the API.
 - Frontend and backend deployed independently
 - Backend is stateless
 
@@ -92,7 +93,7 @@ codes: `422` validation, `401` unauthenticated, `403` forbidden, `404` not found
   - `db` — MySQL 8, on `:3306` with a persistent volume
 - Services communicate over the Compose network by service name (backend reaches the database at host `mysql`).
 - Source is bind-mounted for hot reload (`artisan serve` / Nuxt HMR); `vendor` and `node_modules` use container-managed volumes to avoid host masking.
-- The browser uses host ports (`localhost:8000` / `localhost:3000`); Nuxt server-side rendering uses the internal service hostname (`http://backend:8000`).
+- The browser only needs the frontend (`:3000`); the Nuxt server reaches the backend by the internal service hostname (`http://backend:8000`).
 
 ## Infrastructure
 
@@ -197,14 +198,12 @@ codes: `422` validation, `401` unauthenticated, `403` forbidden, `404` not found
 - Runs in a dedicated `e2e` Compose service (official Playwright image; the
   alpine frontend container cannot run the browsers) against the running
   frontend over the Compose network.
-- Specs that exercise the API from the browser need the `docker-compose.e2e.yml`
-  override: the in-network browser's origin is `http://frontend:3000`, so the
-  frontend's public API base points at `http://backend:8000` and the backend
-  allows that origin for CORS (`FRONTEND_URL_INTERNAL`). Run with:
+- The in-network browser opens `http://frontend:3000` and calls the API on that
+  same address. Run with:
 
   ```sh
-  docker compose -f docker-compose.yml -f docker-compose.e2e.yml up -d frontend
-  docker compose -f docker-compose.yml -f docker-compose.e2e.yml run --rm e2e
+  docker compose up -d frontend
+  docker compose run --rm e2e
   ```
 
   The backend must be migrated and seeded first

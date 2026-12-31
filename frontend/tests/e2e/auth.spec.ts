@@ -34,3 +34,19 @@ test('logs in, lands on home and logs out', async ({ page }) => {
 
   await expect(page).toHaveURL(/\/login$/)
 })
+
+test('calls the API on the address the page was opened with', async ({ page, baseURL }) => {
+  const request = page.waitForRequest((sent) => sent.url().endsWith('/auth/login'))
+  await login(page)
+
+  expect((await request).url()).toBe(`${baseURL}/api/v1/auth/login`)
+  await expect(page).toHaveURL(/\/$/)
+})
+
+test('the API answers in JSON when there is no session', async ({ request }) => {
+  const response = await request.get('/api/v1/players', {
+    headers: { Accept: 'application/json' },
+  })
+
+  expect(response.status()).toBe(401)
+})
