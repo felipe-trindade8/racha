@@ -22,6 +22,7 @@ Before each match, players confirm attendance.
 Based on attended players, balanced teams are generated.
 Substitutions ocurr in the half time, keeping the teams balanced.
 A scale of players are used to substitute players.
+Players who do not start are candidates to enter for either team.
 Substitute players are ordered in a substitution queue based on play time, less first.
 At half time, players leave and enter the match following the queue order.
 The system must keep track of who has already played and prioritize players with less play time.
@@ -204,18 +205,22 @@ Represents substitutions that might happen in game.
 
 Business rules:
 
-- Each team starts with up to 7 players; the others wait on the bench.
+- Each team starts with up to 7 players. Generating the teams leaves the others
+  out of both; an administrator can still put players on a bench by hand.
 - Substitutions happen only at half time, so no match time is recorded. Each one
-  brings a bench player on for a starter of the same team.
+  brings an available player who is not starting, from either bench or none, on
+  for a starter. A player enters one team only.
+- Whoever enters is part of that team and can be rated. Whoever does not enter
+  has not played the match.
 - Play time is counted in halves over finished matches: a starter plays 2, or 1
-  when replaced; a substitute who enters plays 1; the bench plays 0.
+  when replaced; a substitute who enters plays 1; everyone else plays 0.
 - When teams are generated, the players with less play time start, after the
   lineup rules in Team Balancing. Ties follow the order of confirmation.
-- The suggested substitutions bring the bench on by less play time, guests last,
-  each for the
-  starter with the most play time; ties go to the closest rating, then to a
-  shared position. The goalkeeper only leaves for another one, or when nobody
-  else is left to leave. Administrators may adjust them before saving.
+- The suggestion considers every available player who is not starting, in the same
+  order used to generate the teams. Each one replaces the starter of either team
+  with the most play time; ties go to the closest rating, then to the closest
+  teams, then to a shared position. The goalkeeper only leaves for another one, or
+  when nobody else is left to leave. Administrators may adjust it before saving.
 - The substitutions of a `finished` or `cancelled` match are locked until it is
   reopened.
 

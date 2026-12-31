@@ -157,6 +157,7 @@ describe('LineupBoard', () => {
     await discard!.trigger('click')
     expect(wrapper.find('button[aria-label="Caio, ATA"]').exists()).toBe(true)
     expect(save(wrapper)).toBeUndefined()
+    expect(wrapper.emitted('dirty')).toEqual([[true], [false]])
   })
 
   it('changes the position of the slots with the formation', async () => {

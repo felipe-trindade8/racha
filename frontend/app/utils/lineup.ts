@@ -5,6 +5,7 @@
  * Pure functions, so {@link LineupBoard} only deals with the interaction. The
  * formations mirror the backend `FormationEnum`.
  */
+import { AttendanceArrival, AttendanceStatus, type AttendanceType } from '~/types/attendance'
 import {
   FORMATIONS,
   type Formation,
@@ -12,6 +13,7 @@ import {
   type MatchTeamType,
   type TeamPlayerType,
 } from '~/types/match'
+import { PlayerStatus } from '~/types/player'
 
 export const DEFAULT_FORMATION: Formation = FORMATIONS[0]
 
@@ -37,6 +39,16 @@ export interface FormationSlot {
   x: number
   /** Percentage from the team's own goal line to the halfway line. */
   y: number
+}
+
+/** Whether the backend accepts the player in the match's teams and substitutions. */
+export function canPlay({ status, arrival, isOverdue, player }: AttendanceType): boolean {
+  return (
+    status === AttendanceStatus.Available &&
+    arrival !== AttendanceArrival.Absent &&
+    !isOverdue &&
+    player.status === PlayerStatus.Active
+  )
 }
 
 /** The seven slots of a formation, from the goalkeeper to the attack. */

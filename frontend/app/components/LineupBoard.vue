@@ -10,9 +10,9 @@
  *
  * The rules live in `utils/lineup`; the backend re-checks them.
  */
-import { AttendanceArrival, AttendanceStatus, type AttendanceType } from '~/types/attendance'
+import type { AttendanceType } from '~/types/attendance'
 import { FORMATIONS, type Formation, type MatchTeamType, type MatchType } from '~/types/match'
-import { PlayerStatus, type Player } from '~/types/player'
+import type { Player } from '~/types/player'
 
 const props = withDefaults(
   defineProps<{
@@ -26,7 +26,7 @@ const props = withDefaults(
   { attendances: () => [], editable: false, showRatings: false },
 )
 
-const emit = defineEmits<{ saved: [match: MatchType] }>()
+const emit = defineEmits<{ saved: [match: MatchType]; dirty: [isDirty: boolean] }>()
 
 const { saveLineup, loading, error } = useMatches()
 
@@ -39,6 +39,8 @@ const lineup = ref<Lineup>(saved.value)
 const isDirty = computed(
   () => JSON.stringify(lineupPayload(lineup.value, props.teams)) !== savedKey.value,
 )
+
+watch(isDirty, (value) => emit('dirty', value))
 
 /** The player selected to be moved with a second tap. */
 const selected = ref<number | null>(null)
@@ -65,15 +67,7 @@ const players = computed(() => {
 
 /** Confirmed players the backend accepts, plus those just taken out of a team. */
 const notPicked = computed(() => {
-  const eligible = props.attendances
-    .filter(
-      ({ status, arrival, isOverdue, player }) =>
-        status === AttendanceStatus.Available &&
-        arrival !== AttendanceArrival.Absent &&
-        !isOverdue &&
-        player.status === PlayerStatus.Active,
-    )
-    .map(({ playerId }) => playerId)
+  const eligible = props.attendances.filter(canPlay).map(({ playerId }) => playerId)
 
   return [...new Set([...entries.value.keys(), ...eligible])].filter(
     (id) => !lineup.value.placements.has(id),

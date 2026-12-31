@@ -19,8 +19,8 @@ class SaveSubstitutionsRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * An empty list clears the substitutions. That each pair belongs to the
-     * same team's bench and starters is checked by SubstitutionService.
+     * An empty list clears the substitutions. That each pair is an
+     * available player replacing a starter is checked by SubstitutionService.
      *
      * @return array<string, array<int, string>>
      */

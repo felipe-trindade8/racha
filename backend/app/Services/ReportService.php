@@ -78,9 +78,9 @@ class ReportService
     }
 
     /**
-     * Results of every player rostered on a match, best points first.
+     * Results of every player who played a match, best points first.
      *
-     * No-shows get no result, and matches whose score is not numeric are left
+     * No-shows and whoever stayed on the bench get no result, and matches whose score is not numeric are left
      * out. The points rate is the percentage of the possible points won, with 3
      * for a win and 1 for a draw.
      *
@@ -109,7 +109,12 @@ class ReportService
                     -1 => 'losses',
                 };
 
-                foreach ($team->teamPlayers->pluck('player_id')->diff($noShows) as $playerId) {
+                $played = $team->teamPlayers->where('is_starter', true)->pluck('player_id')
+                    ->merge($team->substitutions->pluck('player_in_id'))
+                    ->unique()
+                    ->diff($noShows);
+
+                foreach ($played as $playerId) {
                     $results[$playerId] ??= ['wins' => 0, 'draws' => 0, 'losses' => 0];
                     $results[$playerId][$outcome]++;
                 }
@@ -174,7 +179,8 @@ class ReportService
             ->with([
                 'attendances:id,player_id,game_match_id,status,confirmed,arrival',
                 'teams:id,game_match_id,result',
-                'teams.teamPlayers:id,game_match_team_id,player_id,game_rating',
+                'teams.teamPlayers:id,game_match_team_id,player_id,game_rating,is_starter',
+                'teams.substitutions:id,game_match_team_id,player_in_id',
             ])
             ->where('status', GameMatchStatusEnum::Finished)
             ->when($start !== null, fn ($query) => $query->whereDate('date', '>=', $start))

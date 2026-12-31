@@ -146,3 +146,15 @@ it('misses no match from before the player joined', function (?string $joinedAt,
     'joined on match day' => ['2026-11-07', 1],
     'joined the day after' => ['2026-11-08', 0],
 ]);
+
+it('counts results only for who played', function (): void {
+    $match = finishedMatch('2026-11-07', '1', '0');
+    lineUp($match->teamA, $this->ana);
+    TeamPlayer::factory()->forTeam($match->teamA)->create(['player_id' => $this->bia->id]);
+    $report = fn (): array => $this->actingAs($this->admin)->getJson('/api/v1/reports/matches')->assertOk()->json('data.*.playerId');
+
+    expect($report())->toBe([$this->ana->id]);
+
+    $match->teamA->substitutions()->create(['player_in_id' => $this->bia->id, 'player_out_id' => $this->ana->id]);
+    expect($report())->toBe([$this->ana->id, $this->bia->id]);
+});
