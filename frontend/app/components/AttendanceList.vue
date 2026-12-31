@@ -40,7 +40,7 @@ function arrivalLabel(arrival: AttendanceArrival) {
 }
 
 const sections = [
-  { status: AttendanceStatus.Available, label: 'Disponível', color: 'success' },
+  { status: AttendanceStatus.Available, label: 'Confirmado', color: 'success' },
   { status: AttendanceStatus.Injured, label: 'Lesionado', color: 'warning' },
   { status: AttendanceStatus.Missing, label: 'Não vai', color: 'neutral' },
 ] as const

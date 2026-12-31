@@ -40,18 +40,18 @@ test('a player confirms attendance, appears in the list and can change status', 
   await expect(page.getByText('Ninguém confirmou ainda.')).toBeVisible()
 
   await page.getByRole('button', { name: 'Vou jogar' }).click()
-  await expect(page.getByRole('region', { name: 'Disponível' })).toContainText(PLAYER_NAME)
+  await expect(page.getByRole('region', { name: 'Confirmado' })).toContainText(PLAYER_NAME)
 
   // The confirmation is persisted, not just optimistic.
   await expect(page.getByRole('button', { name: 'Vou jogar' })).toBeEnabled()
   await page.reload()
   await page.waitForLoadState('networkidle')
-  await expect(page.getByRole('region', { name: 'Disponível' })).toContainText(PLAYER_NAME)
+  await expect(page.getByRole('region', { name: 'Confirmado' })).toContainText(PLAYER_NAME)
 
   // Changing the status moves the player to the other group.
   await page.getByRole('button', { name: 'Lesionado' }).click()
   await expect(page.getByRole('region', { name: 'Lesionado' })).toContainText(PLAYER_NAME)
-  await expect(page.getByRole('region', { name: 'Disponível' })).toBeHidden()
+  await expect(page.getByRole('region', { name: 'Confirmado' })).toBeHidden()
 })
 
 test('an administrator records and corrects the answer of a player', async ({ page }) => {
@@ -70,8 +70,8 @@ test('an administrator records and corrects the answer of a player', async ({ pa
   const answer = page.getByRole('combobox', { name: `Resposta de ${PLAYER_NAME}` })
   await expect(page.getByRole('region', { name: 'Sem resposta' })).toContainText(PLAYER_NAME)
   await answer.click()
-  await page.getByRole('option', { name: 'Disponível' }).click()
-  await expect(page.getByRole('region', { name: 'Disponível' })).toContainText(PLAYER_NAME)
+  await page.getByRole('option', { name: 'Confirmado' }).click()
+  await expect(page.getByRole('region', { name: 'Confirmado' })).toContainText(PLAYER_NAME)
   await expect(page.getByRole('region', { name: 'Sem resposta' })).not.toContainText(PLAYER_NAME)
 
   await expect(answer).toBeEnabled()
