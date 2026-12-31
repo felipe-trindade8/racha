@@ -71,15 +71,25 @@ const attendanceBars = computed(() =>
   })),
 )
 
+/**
+ * Matches needed to enter the points rate chart: half of what the most frequent
+ * player has, so that a single win does not lead it.
+ */
+const minimumMatches = computed(() =>
+  Math.ceil(Math.max(0, ...matches.value.map((row) => row.matches)) / 2),
+)
+
 const pointsBars = computed(() =>
-  matches.value.map((row) => ({
-    playerId: row.playerId,
-    label: row.nickname ?? row.name,
-    value: row.pointsRate,
-    total: 100,
-    text: `${row.pointsRate}%`,
-    detail: `${row.pointsRate}% dos pontos em ${row.matches} ${row.matches === 1 ? 'jogo' : 'jogos'}`,
-  })),
+  matches.value
+    .filter((row) => row.matches >= minimumMatches.value)
+    .map((row) => ({
+      playerId: row.playerId,
+      label: row.nickname ?? row.name,
+      value: row.pointsRate,
+      total: 100,
+      text: `${row.pointsRate}%`,
+      detail: `${row.pointsRate}% dos pontos em ${row.matches} ${row.matches === 1 ? 'jogo' : 'jogos'}`,
+    })),
 )
 
 /** Reload the player and match reports; errors surface through `error`. */
@@ -176,6 +186,10 @@ watch(query, loadStats)
       <p class="text-sm text-muted">
         V, E e D: vitórias, empates e derrotas. Aproveitamento: parte dos pontos possíveis que foi
         conquistada, com 3 por vitória e 1 por empate.
+        <template v-if="minimumMatches > 1">
+          No gráfico só entra quem jogou pelo menos {{ minimumMatches }} partidas, metade do jogador
+          mais presente no período.
+        </template>
       </p>
     </template>
   </div>
