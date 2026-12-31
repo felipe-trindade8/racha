@@ -11,7 +11,9 @@ return [
     'alpha_num' => 'O campo :attribute deve conter apenas letras e números.',
     'any_of' => 'O campo :attribute é inválido.',
     'array' => 'O campo :attribute deve ser uma lista.',
+    'array_keys' => 'O campo :attribute deve conter apenas estas chaves: :values.',
     'ascii' => 'O campo :attribute deve conter apenas letras, números e símbolos sem acento.',
+    'base64' => 'O campo :attribute deve ser um texto em Base64 válido.',
     'before' => 'O campo :attribute deve ser uma data anterior a :date.',
     'before_or_equal' => 'O campo :attribute deve ser uma data igual ou anterior a :date.',
     'between' => [
