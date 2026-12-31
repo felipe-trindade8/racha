@@ -22,5 +22,13 @@ definePageMeta({ middleware: 'admin' })
       label="Finances"
       class="w-fit"
     />
+    <UButton
+      to="/admin/reports"
+      color="primary"
+      variant="subtle"
+      icon="i-lucide-clipboard-list"
+      label="Reports"
+      class="w-fit"
+    />
   </div>
 </template>

@@ -1,0 +1,104 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { mountSuspended, mockNuxtImport } from '@nuxt/test-utils/runtime'
+import { flushPromises, type VueWrapper } from '@vue/test-utils'
+import { ref } from 'vue'
+import ReportsPage from './reports.vue'
+import { UTabs } from '#components'
+import type { ApiError } from '~/types/api'
+import type { MatchesReportRow, MonthlyPaymentsReport, PlayersReportRow } from '~/types/report'
+
+const ana = { playerId: 1, name: 'Ana', nickname: null }
+const bia = { playerId: 2, name: 'Beatriz', nickname: 'Bia' }
+
+const monthlyPayments = ref<MonthlyPaymentsReport | null>(null)
+const players = ref<PlayersReportRow[]>([])
+const matches = ref<MatchesReportRow[]>([])
+const error = ref<ApiError | null>(null)
+const fetchMonthlyPayments = vi.fn()
+const fetchStats = vi.fn()
+
+mockNuxtImport('useReports', () => () => ({
+  monthlyPayments,
+  players,
+  matches,
+  loading: ref(false),
+  error,
+  fetchMonthlyPayments,
+  fetchStats,
+}))
+
+function rows(wrapper: VueWrapper) {
+  return wrapper
+    .findAll('tbody tr')
+    .map((row) => row.findAll('th, td').map((cell) => cell.text().replace(/\s+/g, ' ')))
+}
+
+async function openTab(wrapper: VueWrapper, value: string) {
+  ;(wrapper.findComponent(UTabs) as unknown as VueWrapper).vm.$emit('update:modelValue', value)
+  await flushPromises()
+}
+
+describe('reports page', () => {
+  beforeEach(() => {
+    vi.resetAllMocks()
+    error.value = null
+    monthlyPayments.value = {
+      total: '125.00',
+      overdueTotal: '75.00',
+      players: [
+        { ...bia, months: ['2026-05', '2026-06'], total: '75.00', isOverdue: true },
+        { ...ana, months: ['2026-07'], total: '50.00', isOverdue: false },
+      ],
+    }
+    players.value = [
+      { ...ana, attended: 3, missed: 1, halves: 5, averageRating: 4 },
+      { ...bia, attended: 0, missed: 4, halves: 0, averageRating: null },
+    ]
+    matches.value = [{ ...ana, matches: 3, wins: 2, draws: 0, losses: 1, pointsRate: 67 }]
+  })
+
+  it('shows the open monthly payments and totals first', async () => {
+    const wrapper = await mountSuspended(ReportsPage)
+
+    expect(fetchMonthlyPayments).toHaveBeenCalled()
+    expect(fetchStats).toHaveBeenCalledWith({ from: undefined, to: undefined })
+    expect(wrapper.text()).toContain('125.00')
+    expect(rows(wrapper)).toEqual([
+      ['Bia Overdue', '2026-05, 2026-06', '75.00'],
+      ['Ana', '2026-07', '50.00'],
+    ])
+    expect(wrapper.find('input[type="month"]').exists()).toBe(false)
+  })
+
+  it('shows the player and match reports in their tabs', async () => {
+    const wrapper = await mountSuspended(ReportsPage)
+
+    await openTab(wrapper, 'players')
+    expect(rows(wrapper)).toEqual([
+      ['Ana', '3', '1', '5', '4.0'],
+      ['Bia', '0', '4', '0', '–'],
+    ])
+
+    await openTab(wrapper, 'matches')
+    expect(rows(wrapper)).toEqual([['Ana', '3', '2', '0', '1', '67%']])
+  })
+
+  it('reloads the player and match reports when the range changes', async () => {
+    const wrapper = await mountSuspended(ReportsPage)
+    await openTab(wrapper, 'players')
+    fetchStats.mockClear()
+
+    await wrapper.findAll('input[type="month"]')[0]!.setValue('2026-01')
+    await flushPromises()
+
+    expect(fetchStats).toHaveBeenCalledWith({ from: '2026-01', to: undefined })
+  })
+
+  it('surfaces an error', async () => {
+    error.value = { message: 'The to month is invalid.' }
+    const wrapper = await mountSuspended(ReportsPage)
+
+    expect(wrapper.text()).toContain('The to month is invalid.')
+    expect(wrapper.find('table').exists()).toBe(false)
+  })
+})

@@ -84,11 +84,18 @@ Business rules:
 - Late players and those who missed the previous match, for any reason, only
   start when there are not enough others. No-shows are left out.
 
-### Reports
+### Reports (implemented)
 
-- Financial
-- Matches
-- Players
+Administrator-only. Match data comes from `finished` matches, optionally within a
+range of months.
+
+- Financial: open monthly payments by player, with the months, the total and
+  whether any is overdue. Former members are included while they owe something.
+- Players: matches attended and missed, halves played and average match rating of
+  the current roster. Matches from before the player joined are not missed.
+- Matches: matches, wins, draws, losses and points rate of every rostered player.
+  The points rate is the share of the possible points won, with 3 for a win and 1
+  for a draw. No-shows get no result.
 
 ## Entities
 
