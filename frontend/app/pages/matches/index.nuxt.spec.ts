@@ -10,8 +10,8 @@ const plannedMatch: MatchType = {
   date: '2026-07-04',
   status: MatchStatus.Planned,
   teams: [
-    { id: 10, teamName: 'Reds', result: null },
-    { id: 11, teamName: 'Blues', result: null },
+    { id: 10, teamName: 'Reds', formation: null, result: null },
+    { id: 11, teamName: 'Blues', formation: null, result: null },
   ],
   createdAt: '2026-07-01T00:00:00Z',
   updatedAt: '2026-07-01T00:00:00Z',
@@ -97,8 +97,8 @@ describe('matches list page', () => {
         ...plannedMatch,
         status: MatchStatus.Finished,
         teams: [
-          { id: 10, teamName: 'Reds', result: '2' },
-          { id: 11, teamName: 'Blues', result: '0' },
+          { id: 10, teamName: 'Reds', formation: null, result: '2' },
+          { id: 11, teamName: 'Blues', formation: null, result: '0' },
         ],
       },
     ]

@@ -12,7 +12,7 @@
  * The frontend uses the `Match` name (the backend uses `GameMatch` only to avoid
  * the PHP reserved word, a constraint that does not apply here).
  */
-import type { Player } from '~/types/player'
+import type { Player, Position } from '~/types/player'
 
 /** Match lifecycle state, mirroring the backend `GameMatchStatusEnum`. */
 export const MatchStatus = {
@@ -23,11 +23,20 @@ export const MatchStatus = {
 
 export type MatchStatus = (typeof MatchStatus)[keyof typeof MatchStatus]
 
+/** How the six outfield starters line up, mirroring the backend `FormationEnum`. */
+export const FORMATIONS = ['2-3-1', '3-2-1', '2-2-2', '3-1-2', '1-3-2', '2-1-3', '4-1-1'] as const
+
+export type Formation = (typeof FORMATIONS)[number]
+
 /** A rostered player as returned by `TeamPlayerResource`. */
 export interface TeamPlayerType {
   id: number
   playerId: number
   positionId: number | null
+  /** Present, with the player's own positions, in the detail view. */
+  position?: Position | null
+  /** Place in the formation, 0 being the goalkeeper; null until arranged. */
+  slot: number | null
   gameRating: number | null
   isStarter: boolean
   /** Present when the roster is loaded with its player (detail view). */
@@ -42,6 +51,7 @@ export interface TeamPlayerType {
 export interface MatchTeamType {
   id: number
   teamName: string
+  formation: Formation | null
   result: string | null
   players?: TeamPlayerType[]
   substitutions?: SubstitutionType[]
@@ -120,6 +130,15 @@ export type MatchScorePayload = {
 /** Body accepted by `PUT /matches/{id}/substitutions`; replaces all of them. */
 export type SubstitutionsPayload = {
   substitutions: { player_in_id: number; player_out_id: number }[]
+}
+
+/** Body accepted by `PUT /matches/{id}/lineup`; a null `slot` is the bench. */
+export type LineupPayload = {
+  teams: {
+    id: number
+    formation: Formation
+    players: { player_id: number; slot: number | null }[]
+  }[]
 }
 
 /** Query params accepted by the match listing endpoint. */

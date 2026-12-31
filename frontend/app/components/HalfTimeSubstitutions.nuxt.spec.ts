@@ -26,6 +26,7 @@ function entry(id: number, name: string, isStarter: boolean) {
     id,
     playerId: id,
     positionId: null,
+    slot: null,
     gameRating: null,
     isStarter,
     player: {
@@ -48,6 +49,7 @@ function makeTeams(substitutions: SubstitutionType[] = []): MatchTeamType[] {
     {
       id: 10,
       teamName: 'Reds',
+      formation: null,
       result: null,
       players: [
         entry(1, 'Ana', true),
@@ -57,7 +59,7 @@ function makeTeams(substitutions: SubstitutionType[] = []): MatchTeamType[] {
       ],
       substitutions,
     },
-    { id: 11, teamName: 'Blues', result: null, players: [], substitutions: [] },
+    { id: 11, teamName: 'Blues', formation: null, result: null, players: [], substitutions: [] },
   ]
 }
 

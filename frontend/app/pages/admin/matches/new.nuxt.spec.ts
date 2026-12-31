@@ -35,8 +35,8 @@ const created: MatchType = {
   date: '2026-07-11',
   status: MatchStatus.Planned,
   teams: [
-    { id: 10, teamName: 'Reds', result: null },
-    { id: 11, teamName: 'Blues', result: null },
+    { id: 10, teamName: 'Reds', formation: null, result: null },
+    { id: 11, teamName: 'Blues', formation: null, result: null },
   ],
   createdAt: '2026-07-01T00:00:00Z',
   updatedAt: '2026-07-01T00:00:00Z',

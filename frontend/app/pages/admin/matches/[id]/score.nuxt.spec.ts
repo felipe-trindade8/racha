@@ -24,8 +24,8 @@ function makeMatch(status: MatchStatus, results: [string | null, string | null])
     date: '2026-07-11',
     status,
     teams: [
-      { id: 10, teamName: 'Reds', result: results[0], players: [] },
-      { id: 11, teamName: 'Blues', result: results[1], players: [] },
+      { id: 10, teamName: 'Reds', formation: null, result: results[0], players: [] },
+      { id: 11, teamName: 'Blues', formation: null, result: results[1], players: [] },
     ],
     createdAt: '2026-07-01T00:00:00Z',
     updatedAt: '2026-07-01T00:00:00Z',

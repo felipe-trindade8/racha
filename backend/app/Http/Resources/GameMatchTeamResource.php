@@ -24,6 +24,7 @@ class GameMatchTeamResource extends JsonResource
         return [
             'id' => $this->id,
             'teamName' => $this->team_name,
+            'formation' => $this->formation,
             'result' => $this->result,
             'players' => TeamPlayerResource::collection($this->whenLoaded('teamPlayers')),
             'substitutions' => SubstitutionResource::collection($this->whenLoaded('substitutions')),

@@ -17,6 +17,17 @@ class GameMatch extends Model
     use HasFactory;
 
     /**
+     * What the match detail shows: both rosters and the substitutions.
+     *
+     * @var list<string>
+     */
+    public const DETAIL_RELATIONS = [
+        'teams.teamPlayers.player.positions',
+        'teams.teamPlayers.position',
+        'teams.substitutions',
+    ];
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

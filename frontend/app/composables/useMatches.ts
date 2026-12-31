@@ -9,6 +9,7 @@
 import { MatchService } from '~/services/MatchService'
 import type { ApiError, PaginationMeta } from '~/types/api'
 import type {
+  LineupPayload,
   MatchHistoryQuery,
   MatchHistoryType,
   MatchPayload,
@@ -122,6 +123,15 @@ export function useMatches() {
     })
   }
 
+  /** Save both teams' lineups and replace the match in the current list when present. */
+  function saveLineup(id: number, payload: LineupPayload) {
+    return run(async () => {
+      const { data } = await service.saveLineup(id, payload)
+      replaceInList(data)
+      return data
+    })
+  }
+
   /** Fetch suggested half-time substitutions without storing them. */
   function suggestSubstitutions(id: number) {
     return run(async () => (await service.suggestSubstitutions(id)).data)
@@ -156,6 +166,7 @@ export function useMatches() {
     cancel,
     reopen,
     generateTeams,
+    saveLineup,
     suggestSubstitutions,
     saveSubstitutions,
   }

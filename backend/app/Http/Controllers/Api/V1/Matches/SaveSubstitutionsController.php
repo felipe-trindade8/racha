@@ -19,7 +19,7 @@ class SaveSubstitutionsController extends Controller
         $match = $this->substitutionService->save($gameMatch, $request->validated('substitutions'));
 
         return ApiResponse::success(
-            new GameMatchResource($match->load(['teams.teamPlayers.player', 'teams.substitutions'])),
+            new GameMatchResource($match->load(GameMatch::DETAIL_RELATIONS)),
         );
     }
 }

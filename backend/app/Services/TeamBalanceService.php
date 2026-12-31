@@ -265,7 +265,7 @@ class TeamBalanceService
      *
      * @return Collection<int, Player>
      */
-    private function availablePlayers(GameMatch $match): Collection
+    public function availablePlayers(GameMatch $match): Collection
     {
         $players = Player::query()
             ->join('attendances', 'attendances.player_id', '=', 'players.id')
