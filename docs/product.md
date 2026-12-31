@@ -121,13 +121,16 @@ Represents a member of the group or a guest.
 - Rating
 - Status
 - IsGuest
+- JoinedAt (optional)
 - Positions
 - Phone
 
 Business rules:
 
 - Players edit their own name, nickname, phone and positions. Only administrators
-  change the rating and status or mark a player as a guest.
+  change the rating, status and joining date or mark a player as a guest.
+- Matches from before a player joined are never missed. Without a joining date,
+  the day the player was registered counts.
 - Guests are not charged the monthly payment, are not warned about for absences
   and are left out of the players report.
 - A guest confirmed for a match only starts to complete the teams and, at half

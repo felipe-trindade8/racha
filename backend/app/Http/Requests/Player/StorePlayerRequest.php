@@ -30,6 +30,7 @@ class StorePlayerRequest extends FormRequest
             'rating' => ['required', 'integer', 'between:1,5'],
             'status' => ['required', Rule::enum(PlayerStatusEnum::class)],
             'is_guest' => ['sometimes', 'boolean'],
+            'joined_at' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
             'phone' => ['nullable', 'string', 'max:255'],
             'position_ids' => ['array'],
             'position_ids.*' => ['integer', 'distinct', 'exists:positions,id'],

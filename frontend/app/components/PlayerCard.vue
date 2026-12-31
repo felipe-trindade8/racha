@@ -62,6 +62,9 @@ const numbers = computed(() =>
           <p v-if="player.nickname" class="truncate text-sm text-white/75">
             {{ player.nickname }}
           </p>
+          <p v-if="player.joinedAt" class="text-xs text-white/75">
+            Desde {{ formatDate(player.joinedAt) }}
+          </p>
         </div>
         <div class="flex flex-wrap gap-1.5">
           <span

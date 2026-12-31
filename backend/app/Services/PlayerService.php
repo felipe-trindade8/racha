@@ -24,7 +24,7 @@ class PlayerService
      *
      * @var list<string>
      */
-    private const DEFAULT_COLUMNS = ['id', 'name', 'nickname', 'rating', 'status', 'is_guest', 'phone', 'created_at', 'updated_at'];
+    public const DEFAULT_COLUMNS = ['id', 'name', 'nickname', 'rating', 'status', 'is_guest', 'joined_at', 'phone', 'created_at', 'updated_at'];
 
     /**
      * Return a paginated list of players with their positions eager-loaded.

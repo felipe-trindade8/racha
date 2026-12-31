@@ -41,7 +41,7 @@ class ReportService
             ->where('status', '!=', PlayerStatusEnum::Inactive)
             ->where('is_guest', false)
             ->orderBy('name')
-            ->get(['id', 'name', 'nickname', 'created_at']);
+            ->get(['id', 'name', 'nickname', 'joined_at', 'created_at']);
         [$start, $end] = $this->range($from, $to);
 
         $matches = $this->finishedMatches($start, $end)->filter(
@@ -69,7 +69,7 @@ class ReportService
                 ...$this->identify($player),
                 'attended' => $attended->count(),
                 'missed' => $absent
-                    ->filter(fn (GameMatch $match): bool => $player->created_at < $match->date->endOfDay())
+                    ->filter(fn (GameMatch $match): bool => $player->hadJoinedBy($match->date))
                     ->count(),
                 'halves' => $halves[$player->id],
                 'averageRating' => $average === null ? null : round($average, 1),

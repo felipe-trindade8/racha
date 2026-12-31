@@ -155,6 +155,10 @@ return [
     'ulid' => 'O campo :attribute deve ser um ULID válido.',
     'uuid' => 'O campo :attribute deve ser um UUID válido.',
 
+    'values' => [
+        'joined_at' => ['today' => 'hoje'],
+    ],
+
     'attributes' => [
         'amount' => 'valor',
         'arrival' => 'chegada',
@@ -164,6 +168,7 @@ return [
         'email' => 'e-mail',
         'from' => 'mês inicial',
         'is_guest' => 'convidado',
+        'joined_at' => 'data de entrada',
         'month' => 'mês',
         'name' => 'nome',
         'nickname' => 'apelido',

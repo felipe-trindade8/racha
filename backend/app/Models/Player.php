@@ -3,8 +3,11 @@
 namespace App\Models;
 
 use App\Enums\PlayerStatusEnum;
+use Carbon\CarbonInterface;
 use Database\Factories\PlayerFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use InvalidArgumentException;
 
-#[Fillable(['name', 'nickname', 'rating', 'status', 'is_guest', 'phone'])]
+#[Fillable(['name', 'nickname', 'rating', 'status', 'is_guest', 'joined_at', 'phone'])]
 class Player extends Model
 {
     /** @use HasFactory<PlayerFactory> */
@@ -31,6 +34,7 @@ class Player extends Model
         return [
             'status' => PlayerStatusEnum::class,
             'is_guest' => 'boolean',
+            'joined_at' => 'date',
         ];
     }
 
@@ -50,6 +54,30 @@ class Player extends Model
                 return $value;
             },
         );
+    }
+
+    /**
+     * Whether the player was already in the group on the given day. Without a
+     * joining date, the day they were registered counts.
+     */
+    public function hadJoinedBy(CarbonInterface $day): bool
+    {
+        return ($this->joined_at ?? $this->created_at) < $day->endOfDay();
+    }
+
+    /**
+     * Only the players already in the group on the given day; see hadJoinedBy().
+     *
+     * @param  Builder<Player>  $query
+     */
+    #[Scope]
+    protected function joinedBy(Builder $query, CarbonInterface $day): void
+    {
+        $query->where(fn (Builder $query) => $query
+            ->whereDate('joined_at', '<=', $day)
+            ->orWhere(fn (Builder $query) => $query
+                ->whereNull('joined_at')
+                ->where('created_at', '<', $day->endOfDay())));
     }
 
     /**

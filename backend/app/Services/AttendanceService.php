@@ -165,7 +165,7 @@ class AttendanceService
         return Player::query()
             ->whereIn('id', $playerIds)
             ->whereNotIn('id', $this->accountedPlayerIds($previous, [AttendanceStatusEnum::Available]))
-            ->where('created_at', '<', $previous->date->endOfDay())
+            ->joinedBy($previous->date)
             ->pluck('id')
             ->all();
     }
@@ -207,9 +207,9 @@ class AttendanceService
             ->where('status', PlayerStatusEnum::Active)
             ->where('is_guest', false)
             ->whereNotIn('id', $accounted->unique())
-            ->where('created_at', '<', $matches->last()->date->endOfDay())
+            ->joinedBy($matches->last()->date)
             ->orderBy('name')
-            ->get(['id', 'name', 'nickname', 'rating', 'status', 'is_guest', 'phone', 'created_at', 'updated_at']);
+            ->get(PlayerService::DEFAULT_COLUMNS);
     }
 
     /**

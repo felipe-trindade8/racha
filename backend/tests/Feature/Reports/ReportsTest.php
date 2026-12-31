@@ -133,3 +133,16 @@ it('restricts the reports to administrators', function (string $report): void {
         ->getJson("/api/v1/reports/{$report}")
         ->assertForbidden();
 })->with(['monthly-payments', 'players', 'matches']);
+
+it('misses no match from before the player joined', function (?string $joinedAt, int $missed): void {
+    lineUp(finishedMatch('2026-11-07', '1', '0')->teamA, $this->ana);
+    $this->bia->update(['joined_at' => $joinedAt]);
+
+    $players = $this->actingAs($this->admin)->getJson('/api/v1/reports/players')->assertOk()->json('data');
+
+    expect(collect($players)->firstWhere('playerId', $this->bia->id)['missed'])->toBe($missed);
+})->with([
+    'no date, registered before' => [null, 1],
+    'joined on match day' => ['2026-11-07', 1],
+    'joined the day after' => ['2026-11-08', 0],
+]);
