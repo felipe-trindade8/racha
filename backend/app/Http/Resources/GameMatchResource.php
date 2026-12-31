@@ -25,6 +25,8 @@ class GameMatchResource extends JsonResource
             'id' => $this->id,
             'date' => $this->date?->toDateString(),
             'status' => $this->status,
+            // Only in the detail, like the rosters.
+            'notes' => $this->whenHas('notes'),
             // Who the draw left out of the first half when the teams were generated.
             'drawnOut' => $this->whenHas('drawn_out', fn (?array $playerIds): array => $playerIds ?? []),
             'teams' => GameMatchTeamResource::collection($this->whenLoaded('teams')),

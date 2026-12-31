@@ -48,6 +48,14 @@ export class MatchService extends BaseService<MatchType> {
     return super.update(id, payload)
   }
 
+  /** Replace a match's notes; null clears them. */
+  saveNotes(id: number, notes: string | null) {
+    return this.client<Resource<MatchType>>(`${this.resource}/${id}/notes`, {
+      method: 'PUT',
+      body: { notes },
+    })
+  }
+
   /** Record a match's score and move it to finished. */
   score(id: number, payload: MatchScorePayload) {
     return this.client<Resource<MatchType>>(`${this.resource}/${id}/score`, {

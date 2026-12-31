@@ -119,6 +119,11 @@ test('an administrator cancels a match and reopens it', async ({ page }) => {
   await page.getByRole('button', { name: 'Cancelar partida' }).click()
   await expect(page.getByText('Cancelada', { exact: true })).toBeVisible()
 
+  await page.getByRole('button', { name: 'Adicionar observações' }).click()
+  await page.getByLabel('Texto das observações').fill('Chuva forte\nCampo fechado')
+  await page.getByRole('button', { name: 'Salvar observações' }).click()
+  await expect(page.getByRole('region', { name: 'Observações' })).toContainText('Campo fechado')
+
   // It leaves the planned list and shows under its own filter.
   await page.goto('/matches')
   await page.waitForLoadState('networkidle')
@@ -126,6 +131,7 @@ test('an administrator cancels a match and reopens it', async ({ page }) => {
   await page.getByRole('combobox').click()
   await page.getByRole('option', { name: 'Canceladas' }).click()
   await page.getByRole('link', { name: teamA }).click()
+  await expect(page.getByRole('region', { name: 'Observações' })).toContainText('Chuva forte')
 
   await page.getByRole('button', { name: 'Reabrir partida' }).click()
   await expect(page.getByText('Agendada', { exact: true })).toBeVisible()
