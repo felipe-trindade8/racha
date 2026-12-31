@@ -46,9 +46,9 @@ describe('MatchForm', () => {
   it('renders a date field and two team-name inputs', async () => {
     const wrapper = await mountSuspended(MatchForm)
 
-    expect(wrapper.text()).toContain('Date')
-    expect(wrapper.text()).toContain('Team 1 name')
-    expect(wrapper.text()).toContain('Team 2 name')
+    expect(wrapper.text()).toContain('Data')
+    expect(wrapper.text()).toContain('Nome do time 1')
+    expect(wrapper.text()).toContain('Nome do time 2')
   })
 
   it('starts from the next Saturday, blue against red', async () => {
@@ -62,7 +62,7 @@ describe('MatchForm', () => {
     expect(date.getDay()).toBe(6)
     expect(daysAhead).toBeGreaterThan(-1)
     expect(daysAhead).toBeLessThan(7)
-    expect(state.teams.map(({ teamName }) => teamName)).toEqual(['Blue', 'Red'])
+    expect(state.teams.map(({ teamName }) => teamName)).toEqual(['Azul', 'Vermelho'])
   })
 
   it('does not emit when the date or a team name is empty (client validation)', async () => {
@@ -77,8 +77,8 @@ describe('MatchForm', () => {
     await flushPromises()
 
     expect(wrapper.emitted('submit')).toBeFalsy()
-    expect(wrapper.text()).toContain('Team name is required.')
-    expect(wrapper.text()).toContain('Date is required.')
+    expect(wrapper.text()).toContain('Informe o nome do time.')
+    expect(wrapper.text()).toContain('Informe a data.')
   })
 
   it('builds a valid payload with two teams and rosters on submit', async () => {

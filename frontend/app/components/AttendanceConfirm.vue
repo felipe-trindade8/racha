@@ -20,14 +20,14 @@ const props = withDefaults(
 const emit = defineEmits<{ confirm: [status: AttendanceStatus] }>()
 
 const options = [
-  { status: AttendanceStatus.Available, label: "I'm in", icon: 'i-lucide-check' },
-  { status: AttendanceStatus.Injured, label: 'Injured', icon: 'i-lucide-bandage' },
-  { status: AttendanceStatus.Missing, label: "Can't make it", icon: 'i-lucide-x' },
+  { status: AttendanceStatus.Available, label: 'Vou jogar', icon: 'i-lucide-check' },
+  { status: AttendanceStatus.Injured, label: 'Lesionado', icon: 'i-lucide-bandage' },
+  { status: AttendanceStatus.Missing, label: 'Não vou', icon: 'i-lucide-x' },
 ]
 </script>
 
 <template>
-  <div role="group" aria-label="Your attendance" class="grid grid-cols-1 gap-2 sm:grid-cols-3">
+  <div role="group" aria-label="Sua presença" class="grid grid-cols-1 gap-2 sm:grid-cols-3">
     <UButton
       v-for="option in options"
       :key="option.status"

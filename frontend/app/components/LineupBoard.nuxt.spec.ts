@@ -80,7 +80,7 @@ function mount(props: Record<string, unknown> = {}) {
 const click = (wrapper: VueWrapper, label: string) =>
   wrapper.get(`button[aria-label="${label}"]`).trigger('click')
 const save = (wrapper: VueWrapper) =>
-  wrapper.findAll('button').find((button) => button.text() === 'Save lineup')
+  wrapper.findAll('button').find((button) => button.text() === 'Salvar escalação')
 
 describe('LineupBoard', () => {
   beforeEach(() => {
@@ -91,19 +91,21 @@ describe('LineupBoard', () => {
   it('shows both teams without controls to players', async () => {
     const wrapper = await mount({ editable: false })
 
-    expect(wrapper.get('[aria-label="Reds starters"]').text()).toContain('Ana')
-    expect(wrapper.get('[aria-label="Reds bench"]').text()).toContain('Bia')
-    expect(wrapper.get('[aria-label="Blues starters"]').text()).toContain('Caio')
+    expect(wrapper.get('[aria-label="Titulares do Reds"]').text()).toContain('Ana')
+    expect(wrapper.get('[aria-label="Banco do Reds"]').text()).toContain('Bia')
+    expect(wrapper.get('[aria-label="Titulares do Blues"]').text()).toContain('Caio')
     expect(wrapper.text()).toContain('2-2-2')
     expect(wrapper.text()).not.toContain('Davi')
-    expect(wrapper.text()).not.toContain('avg')
+    expect(wrapper.text()).not.toContain('média')
     expect(wrapper.find('button').exists()).toBe(false)
   })
 
   it('says when there are no teams to show', async () => {
     const empty = teams.map((team) => ({ ...team, players: [] }))
 
-    expect((await mount({ editable: false, teams: empty })).text()).toContain('No teams yet.')
+    expect((await mount({ editable: false, teams: empty })).text()).toContain(
+      'Os times ainda não foram definidos.',
+    )
   })
 
   it('moves the selected player to an empty slot and saves', async () => {
@@ -113,7 +115,7 @@ describe('LineupBoard', () => {
     expect(save(wrapper)).toBeUndefined()
 
     await click(wrapper, 'Davi')
-    await click(wrapper, 'Empty FWD slot of Reds')
+    await click(wrapper, 'Vaga ATA do Reds')
     await save(wrapper)!.trigger('click')
     await flushPromises()
 
@@ -137,23 +139,23 @@ describe('LineupBoard', () => {
   it('swaps a starter with a bench player', async () => {
     const wrapper = await mount()
 
-    await click(wrapper, 'Ana, GK')
+    await click(wrapper, 'Ana, GOL')
     await click(wrapper, 'Bia')
 
-    expect(wrapper.find('button[aria-label="Bia, GK"]').exists()).toBe(true)
-    expect(wrapper.get('[aria-label="Reds bench"]').text()).toContain('Ana')
+    expect(wrapper.find('button[aria-label="Bia, GOL"]').exists()).toBe(true)
+    expect(wrapper.get('[aria-label="Banco do Reds"]').text()).toContain('Ana')
   })
 
   it('takes a player out and discards the changes', async () => {
     const wrapper = await mount()
 
-    await click(wrapper, 'Caio, FWD')
-    await click(wrapper, 'Move to Not picked')
-    expect(wrapper.get('[aria-label="Not picked"]').text()).toContain('Caio')
+    await click(wrapper, 'Caio, ATA')
+    await click(wrapper, 'Mover para Fora dos times')
+    expect(wrapper.get('[aria-label="Fora dos times"]').text()).toContain('Caio')
 
-    const discard = wrapper.findAll('button').find((button) => button.text() === 'Discard')
+    const discard = wrapper.findAll('button').find((button) => button.text() === 'Descartar')
     await discard!.trigger('click')
-    expect(wrapper.find('button[aria-label="Caio, FWD"]').exists()).toBe(true)
+    expect(wrapper.find('button[aria-label="Caio, ATA"]').exists()).toBe(true)
     expect(save(wrapper)).toBeUndefined()
   })
 
@@ -163,7 +165,7 @@ describe('LineupBoard', () => {
     wrapper.findAllComponents(USelect as Component)[1]!.vm.$emit('update:modelValue', '4-1-1')
     await flushPromises()
 
-    expect(wrapper.findAll('[aria-label="Empty DEF slot of Blues"]')).toHaveLength(4)
+    expect(wrapper.findAll('[aria-label="Vaga DEF do Blues"]')).toHaveLength(4)
     expect(save(wrapper)).toBeDefined()
   })
 
@@ -177,7 +179,7 @@ describe('LineupBoard', () => {
       ],
     })
 
-    expect(wrapper.get('[aria-label="Not picked"]').findAll('li')).toHaveLength(1)
+    expect(wrapper.get('[aria-label="Fora dos times"]').findAll('li')).toHaveLength(1)
   })
 
   it('surfaces an error and keeps the draft', async () => {
@@ -188,12 +190,12 @@ describe('LineupBoard', () => {
     const wrapper = await mount()
 
     await click(wrapper, 'Davi')
-    await click(wrapper, 'Empty FWD slot of Reds')
+    await click(wrapper, 'Vaga ATA do Reds')
     await save(wrapper)!.trigger('click')
     await flushPromises()
 
     expect(wrapper.text()).toContain('The lineup cannot be changed.')
-    expect(wrapper.find('button[aria-label="Davi, FWD"]').exists()).toBe(true)
+    expect(wrapper.find('button[aria-label="Davi, ATA"]').exists()).toBe(true)
     expect(wrapper.emitted('saved')).toBeUndefined()
   })
 })

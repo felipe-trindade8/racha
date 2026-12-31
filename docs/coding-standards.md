@@ -8,6 +8,13 @@
 - Avoid premature optimization.
 - Write self-documenting code whenever possible.
 
+## Language
+
+- The application speaks Brazilian Portuguese: screens, API messages, dates and amounts.
+- Code, comments, API fields and technical docs stay in English.
+- Backend messages are written in English inside `__()` and translated in `backend/lang/pt_BR.json`; add new validated fields to the `attributes` of `lang/pt_BR/validation.php`.
+- Frontend texts are written in Portuguese in the components. Use the helpers in `app/utils/format.ts` for dates and amounts, and `positionLabel` for position codes.
+
 ## Naming Conventions
 
 ### Backend

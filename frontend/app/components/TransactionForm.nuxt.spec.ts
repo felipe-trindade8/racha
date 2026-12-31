@@ -80,7 +80,7 @@ describe('TransactionForm', () => {
     await flushPromises()
 
     expect(wrapper.emitted('submit')).toBeFalsy()
-    expect(wrapper.text()).toContain('Description is required.')
+    expect(wrapper.text()).toContain('Informe a descrição.')
   })
 
   it('does not emit when the amount is not greater than zero', async () => {
@@ -92,7 +92,7 @@ describe('TransactionForm', () => {
     await flushPromises()
 
     expect(wrapper.emitted('submit')).toBeFalsy()
-    expect(wrapper.text()).toContain('Amount must be greater than zero.')
+    expect(wrapper.text()).toContain('O valor deve ser maior que zero.')
   })
 
   it('surfaces the server error message', async () => {

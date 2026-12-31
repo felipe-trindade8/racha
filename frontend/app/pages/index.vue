@@ -4,15 +4,15 @@ const { user, isAdmin } = useAuth()
 
 <template>
   <div class="mx-auto flex max-w-md flex-col gap-4">
-    <h1 class="text-2xl font-semibold text-default">Welcome, {{ user?.name }}</h1>
-    <p class="text-muted">Weekly soccer, organized.</p>
+    <h1 class="text-2xl font-semibold text-default">Olá, {{ user?.name }}</h1>
+    <p class="text-muted">O racha da semana, organizado.</p>
     <div class="flex flex-wrap gap-3">
       <UButton
         to="/matches"
         color="neutral"
         variant="subtle"
         icon="i-lucide-calendar-days"
-        label="Matches"
+        label="Partidas"
         class="w-fit"
       />
       <UButton
@@ -20,7 +20,7 @@ const { user, isAdmin } = useAuth()
         to="/admin"
         color="primary"
         icon="i-lucide-shield"
-        label="Admin area"
+        label="Administração"
         class="w-fit"
       />
       <UButton
@@ -28,7 +28,7 @@ const { user, isAdmin } = useAuth()
         color="neutral"
         variant="subtle"
         icon="i-lucide-user"
-        label="My profile"
+        label="Meu perfil"
         class="w-fit"
       />
     </div>

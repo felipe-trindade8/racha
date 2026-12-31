@@ -28,7 +28,7 @@ const props = withDefaults(
     initialValues: null,
     restricted: false,
     submitting: false,
-    submitLabel: 'Save',
+    submitLabel: 'Salvar',
     serverError: null,
     validationErrors: null,
   },
@@ -64,23 +64,23 @@ const form = useTemplateRef('form')
 const ratingItems = [1, 2, 3, 4, 5].map((value) => ({ label: String(value), value }))
 
 const statusItems = [
-  { label: 'Active', value: PlayerStatus.Active },
-  { label: 'Injured', value: PlayerStatus.Injured },
-  { label: 'Inactive', value: PlayerStatus.Inactive },
+  { label: playerStatusLabel.active, value: PlayerStatus.Active },
+  { label: playerStatusLabel.injured, value: PlayerStatus.Injured },
+  { label: playerStatusLabel.inactive, value: PlayerStatus.Inactive },
 ]
 
 const positionItems = computed(() =>
   positions.value.map((position) => ({
-    label: `${position.code} — ${position.name}`,
+    label: `${positionLabel(position.code)} — ${position.name}`,
     value: position.id,
   })),
 )
 
 function validate(state: FormState): FormError[] {
   const errors: FormError[] = []
-  if (!state.name.trim()) errors.push({ name: 'name', message: 'Name is required.' })
+  if (!state.name.trim()) errors.push({ name: 'name', message: 'Informe o nome.' })
   if (!props.restricted && (state.rating === undefined || state.rating < 1 || state.rating > 5)) {
-    errors.push({ name: 'rating', message: 'Rating is required.' })
+    errors.push({ name: 'rating', message: 'Informe a nota.' })
   }
   return errors
 }
@@ -140,15 +140,15 @@ function onSubmit(event: FormSubmitEvent<FormState>) {
       :title="serverError"
     />
 
-    <UFormField name="name" label="Name">
-      <UInput v-model="state.name" placeholder="Full name" class="w-full" />
+    <UFormField name="name" label="Nome">
+      <UInput v-model="state.name" placeholder="Nome completo" class="w-full" />
     </UFormField>
 
-    <UFormField name="nickname" label="Nickname">
-      <UInput v-model="state.nickname" placeholder="Optional" class="w-full" />
+    <UFormField name="nickname" label="Apelido">
+      <UInput v-model="state.nickname" placeholder="Opcional" class="w-full" />
     </UFormField>
 
-    <UFormField v-if="!restricted" name="rating" label="Rating">
+    <UFormField v-if="!restricted" name="rating" label="Nota">
       <USelect
         v-model="state.rating"
         :items="ratingItems"
@@ -164,24 +164,24 @@ function onSubmit(event: FormSubmitEvent<FormState>) {
     <UFormField v-if="!restricted" name="is_guest">
       <USwitch
         v-model="state.isGuest"
-        label="Guest"
-        description="Pays no monthly fee and only starts when there are not enough members."
+        label="Convidado"
+        description="Não paga mensalidade e só começa jogando quando faltam jogadores do grupo."
       />
     </UFormField>
 
-    <UFormField name="position_ids" label="Positions">
+    <UFormField name="position_ids" label="Posições">
       <USelectMenu
         v-model="state.positionIds"
         :items="positionItems"
         value-key="value"
         multiple
-        placeholder="Select positions"
+        placeholder="Escolha as posições"
         class="w-full"
       />
     </UFormField>
 
-    <UFormField name="phone" label="Phone">
-      <UInput v-model="state.phone" placeholder="Optional" class="w-full" />
+    <UFormField name="phone" label="Telefone">
+      <UInput v-model="state.phone" placeholder="Opcional" class="w-full" />
     </UFormField>
 
     <UButton type="submit" :label="submitLabel" :loading="submitting" class="w-fit" />

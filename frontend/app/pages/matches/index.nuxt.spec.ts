@@ -88,8 +88,8 @@ describe('matches list page', () => {
 
     expect(wrapper.text()).toContain('Reds')
     expect(wrapper.text()).toContain('Blues')
-    expect(wrapper.text()).toContain('Sat, 4 Jul 2026')
-    expect(wrapper.text()).toContain('planned')
+    expect(wrapper.text()).toContain('sáb., 04/07/2026')
+    expect(wrapper.text()).toContain('Agendada')
   })
 
   it('shows the score for a finished match in the list', async () => {
@@ -112,7 +112,7 @@ describe('matches list page', () => {
     matches.value = []
     const wrapper = await mountSuspended(MatchesPage)
 
-    expect(wrapper.text()).toContain('No matches found.')
+    expect(wrapper.text()).toContain('Nenhuma partida encontrada.')
   })
 
   it('loads the finished-match history on mount', async () => {
@@ -131,20 +131,20 @@ describe('matches list page', () => {
   it('links each match to its detail page', async () => {
     const wrapper = await mountSuspended(MatchesPage)
 
-    expect(wrapper.get('a[href="/matches/1"]').attributes('aria-label')).toBe('Reds vs Blues')
+    expect(wrapper.get('a[href="/matches/1"]').attributes('aria-label')).toBe('Reds x Blues')
   })
 
   it('hides the New match button from non-administrators', async () => {
     const wrapper = await mountSuspended(MatchesPage)
 
-    expect(wrapper.text()).not.toContain('New match')
+    expect(wrapper.text()).not.toContain('Nova partida')
   })
 
   it('shows the New match button to administrators', async () => {
     isAdmin.value = true
     const wrapper = await mountSuspended(MatchesPage)
 
-    expect(wrapper.text()).toContain('New match')
+    expect(wrapper.text()).toContain('Nova partida')
   })
 
   it('shows a Record score action on planned matches for administrators', async () => {
@@ -152,13 +152,13 @@ describe('matches list page', () => {
     const wrapper = await mountSuspended(MatchesPage)
 
     const link = wrapper.get('a[href="/admin/matches/1/score"]')
-    expect(link.text()).toContain('Record score')
+    expect(link.text()).toContain('Registrar placar')
   })
 
   it('hides the Record score action from non-administrators', async () => {
     const wrapper = await mountSuspended(MatchesPage)
 
-    expect(wrapper.text()).not.toContain('Record score')
+    expect(wrapper.text()).not.toContain('Registrar placar')
   })
 
   it('does not offer Record score on finished matches', async () => {
@@ -166,6 +166,6 @@ describe('matches list page', () => {
     matches.value = [{ ...plannedMatch, status: MatchStatus.Finished }]
     const wrapper = await mountSuspended(MatchesPage)
 
-    expect(wrapper.text()).not.toContain('Record score')
+    expect(wrapper.text()).not.toContain('Registrar placar')
   })
 })

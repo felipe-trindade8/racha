@@ -23,7 +23,7 @@ defineSlots<{ player?: (props: { row: Row }) => unknown }>()
     <table class="w-full text-sm">
       <thead>
         <tr class="border-b border-default text-left text-muted">
-          <th scope="col" class="px-3 py-2 font-medium">Player</th>
+          <th scope="col" class="px-3 py-2 font-medium">Jogador</th>
           <th
             v-for="column in columns"
             :key="column.label"

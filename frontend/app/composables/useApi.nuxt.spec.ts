@@ -30,10 +30,10 @@ describe('normalizeApiError', () => {
 
   it('falls back to a generic message for unknown errors', () => {
     expect(normalizeApiError(undefined)).toEqual({
-      message: 'Unexpected error. Please try again.',
+      message: 'Erro inesperado. Tente de novo.',
     })
     expect(normalizeApiError({})).toEqual({
-      message: 'Unexpected error. Please try again.',
+      message: 'Erro inesperado. Tente de novo.',
     })
   })
 

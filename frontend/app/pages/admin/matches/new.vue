@@ -39,9 +39,9 @@ async function onSubmit(payload: MatchPayload) {
         icon="i-lucide-arrow-left"
         color="neutral"
         variant="ghost"
-        aria-label="Back to matches"
+        aria-label="Voltar para as partidas"
       />
-      <h1 class="text-2xl font-semibold text-default">New match</h1>
+      <h1 class="text-2xl font-semibold text-default">Nova partida</h1>
     </div>
 
     <MatchForm

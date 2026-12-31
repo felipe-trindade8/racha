@@ -32,7 +32,7 @@ const props = withDefaults(
   }>(),
   {
     submitting: false,
-    submitLabel: 'Finish match',
+    submitLabel: 'Encerrar partida',
     serverError: null,
     validationErrors: null,
   },
@@ -75,7 +75,7 @@ function rosterName(rosterEntry: TeamPlayerType) {
 function validate(state: FormState): FormError[] {
   const errors: FormError[] = []
   state.results.forEach((result, index) => {
-    if (!result.trim()) errors.push({ name: resultField(index), message: 'Result is required.' })
+    if (!result.trim()) errors.push({ name: resultField(index), message: 'Informe o placar.' })
   })
   return errors
 }
@@ -137,19 +137,19 @@ function onSubmit(event: FormSubmitEvent<FormState>) {
         </template>
 
         <div class="flex flex-col gap-4">
-          <UFormField :name="resultField(teamIndex)" label="Result">
+          <UFormField :name="resultField(teamIndex)" label="Gols">
             <UInput
               v-model="state.results[teamIndex]"
-              placeholder="e.g. 3"
+              placeholder="Ex.: 3"
               class="w-full sm:w-32"
             />
           </UFormField>
 
           <div class="flex flex-col gap-2">
-            <p class="text-sm font-medium text-default">Player ratings</p>
+            <p class="text-sm font-medium text-default">Notas dos jogadores</p>
 
             <p v-if="(team.players?.length ?? 0) === 0" class="text-sm text-muted">
-              No players rostered.
+              Nenhum jogador escalado.
             </p>
 
             <ul v-else class="flex flex-col gap-2">
@@ -167,7 +167,7 @@ function onSubmit(event: FormSubmitEvent<FormState>) {
                   value-key="value"
                   placeholder="–"
                   class="w-24 shrink-0"
-                  :aria-label="`Rating for ${rosterName(rosterEntry)}`"
+                  :aria-label="`Nota de ${rosterName(rosterEntry)}`"
                 />
               </li>
             </ul>

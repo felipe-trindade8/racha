@@ -45,7 +45,7 @@ class LineupService
     {
         if ($match->status !== GameMatchStatusEnum::Planned) {
             throw ValidationException::withMessages([
-                'status' => 'The lineup of a finished or cancelled match cannot be changed. Reopen it first.',
+                'status' => __('The lineup of a finished or cancelled match cannot be changed. Reopen it first.'),
             ]);
         }
 
@@ -94,14 +94,14 @@ class LineupService
     private function validate(GameMatch $match, array $teams, Collection $roster): void
     {
         if (array_diff($match->teams->modelKeys(), array_column($teams, 'id')) !== []) {
-            throw ValidationException::withMessages(['teams' => 'The teams must be the two of this match.']);
+            throw ValidationException::withMessages(['teams' => __('The teams must be the two of this match.')]);
         }
 
         foreach ($teams as $team) {
             $slots = array_filter(array_column($team['players'], 'slot'), fn (?int $slot): bool => $slot !== null);
 
             if (count($slots) !== count(array_unique($slots))) {
-                throw ValidationException::withMessages(['teams' => 'Two players of a team cannot share a slot.']);
+                throw ValidationException::withMessages(['teams' => __('Two players of a team cannot share a slot.')]);
             }
         }
 
@@ -111,7 +111,7 @@ class LineupService
 
         if ($added->diff($this->teamBalanceService->availablePlayers($match)->modelKeys())->isNotEmpty()) {
             throw ValidationException::withMessages([
-                'teams' => 'Only active players confirmed as available, without an overdue monthly payment, can be added.',
+                'teams' => __('Only active players confirmed as available, without an overdue monthly payment, can be added.'),
             ]);
         }
     }

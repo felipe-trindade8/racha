@@ -42,10 +42,10 @@ describe('cash flow dashboard page', () => {
   it('renders the balance and income/expense totals', async () => {
     const wrapper = await mountSuspended(CashFlowPage)
 
-    expect(wrapper.text()).toContain('Balance')
-    expect(wrapper.text()).toContain('110.00')
-    expect(wrapper.text()).toContain('150.00')
-    expect(wrapper.text()).toContain('40.00')
+    expect(wrapper.text()).toContain('Saldo')
+    expect(wrapper.text()).toContain('110,00')
+    expect(wrapper.text()).toContain('150,00')
+    expect(wrapper.text()).toContain('40,00')
   })
 
   it('renders a row per month in the breakdown', async () => {
@@ -53,15 +53,15 @@ describe('cash flow dashboard page', () => {
 
     const rows = wrapper.findAll('tbody tr')
     expect(rows).toHaveLength(2)
-    expect(wrapper.text()).toContain('2026-05')
-    expect(wrapper.text()).toContain('2026-06')
+    expect(wrapper.text()).toContain('05/2026')
+    expect(wrapper.text()).toContain('06/2026')
   })
 
   it('shows an empty breakdown message when there are no months', async () => {
     summary.value = { ...cashFlow, monthly: [] }
     const wrapper = await mountSuspended(CashFlowPage)
 
-    expect(wrapper.text()).toContain('No transactions for this period.')
+    expect(wrapper.text()).toContain('Nenhum lançamento no período.')
   })
 
   it('surfaces the error message from the composable', async () => {

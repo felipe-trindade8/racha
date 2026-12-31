@@ -9,7 +9,7 @@ it('revokes the current access token on logout', function (): void {
     $this->withToken($token)
         ->postJson('/api/v1/auth/logout')
         ->assertOk()
-        ->assertJsonPath('data.message', 'Logged out.');
+        ->assertJsonPath('data.message', 'Sessão encerrada.');
 
     expect($user->tokens()->count())->toBe(0);
 });

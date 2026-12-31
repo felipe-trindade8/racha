@@ -107,9 +107,9 @@ async function onArrival(attendance: AttendanceType, arrival: AttendanceArrival)
         icon="i-lucide-arrow-left"
         color="neutral"
         variant="ghost"
-        aria-label="Back to matches"
+        aria-label="Voltar para as partidas"
       />
-      <h1 class="text-2xl font-semibold text-default">Match</h1>
+      <h1 class="text-2xl font-semibold text-default">Partida</h1>
     </div>
 
     <UAlert
@@ -143,21 +143,21 @@ async function onArrival(attendance: AttendanceType, arrival: AttendanceArrival)
           icon="i-lucide-clipboard-pen"
           color="neutral"
           variant="subtle"
-          :label="isFinished ? 'Correct score' : 'Record score'"
+          :label="isFinished ? 'Corrigir placar' : 'Registrar placar'"
         />
         <UButton
           v-if="!isFinished"
           :icon="isPlanned ? 'i-lucide-calendar-x' : 'i-lucide-lock-open'"
           :color="isPlanned ? 'error' : 'neutral'"
           variant="subtle"
-          :label="isPlanned ? 'Cancel match' : 'Reopen match'"
+          :label="isPlanned ? 'Cancelar partida' : 'Reabrir partida'"
           :loading="changingStatus"
           @click="onToggleCancelled"
         />
       </div>
 
       <section class="flex flex-col gap-3">
-        <h2 class="text-lg font-semibold text-default">Teams</h2>
+        <h2 class="text-lg font-semibold text-default">Times</h2>
         <LineupBoard
           :match-id="match.id"
           :teams="match.teams"
@@ -177,14 +177,14 @@ async function onArrival(attendance: AttendanceType, arrival: AttendanceArrival)
           <div class="flex flex-col gap-1">
             <UButton
               icon="i-lucide-shuffle"
-              label="Generate balanced teams"
+              label="Gerar times equilibrados"
               :loading="generating"
               class="w-fit"
               @click="onGenerateTeams"
             />
             <p class="text-sm text-muted">
-              Replaces both teams and their substitutions. Whoever has less play time starts, seven
-              on each team with one goalkeeper. Guests only complete the teams.
+              Substitui os dois times e as substituições. Quem jogou menos começa como titular, sete
+              em cada time, com um goleiro. Convidados só completam os times.
             </p>
           </div>
         </template>
@@ -206,23 +206,23 @@ async function onArrival(attendance: AttendanceType, arrival: AttendanceArrival)
       />
 
       <section v-if="player && isPlanned" class="flex flex-col gap-3">
-        <h2 class="text-lg font-semibold text-default">Your attendance</h2>
+        <h2 class="text-lg font-semibold text-default">Sua presença</h2>
         <AttendanceConfirm
           :current="ownStatus"
           :saving="saving"
           @confirm="onAnswer(player, $event)"
         />
         <p class="text-sm text-muted">
-          Answer by 12:00 on match day. Later answers lose the starting place.
+          Responda até as 12h do dia da partida. Quem responde depois perde a vaga de titular.
         </p>
       </section>
 
       <section class="flex flex-col gap-3">
-        <h2 class="text-lg font-semibold text-default">Confirmation list</h2>
+        <h2 class="text-lg font-semibold text-default">Lista de presença</h2>
         <p v-if="isAdmin && isPlanned" class="text-sm text-muted">
-          Record the answers players gave elsewhere. After 12:00 on match day they are marked late;
-          set who answered in time back to on time. Late players start on the bench and no-shows are
-          left out. Generate the teams again after any change.
+          Registre as respostas que os jogadores deram por fora. Depois das 12h do dia da partida
+          elas entram como atraso; volte para “No horário” quem respondeu a tempo. Atrasados começam
+          no banco e quem faltou fica fora. Gere os times de novo depois de qualquer mudança.
         </p>
         <AttendanceList
           :attendances="attendances"

@@ -20,7 +20,7 @@ class LoginController extends Controller
         );
 
         if ($result === null) {
-            return ApiResponse::error('Invalid credentials.', status: 401);
+            return ApiResponse::error(__('Invalid credentials.'), status: 401);
         }
 
         return ApiResponse::success([

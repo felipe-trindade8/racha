@@ -78,16 +78,16 @@ describe('finances list page', () => {
     const wrapper = await mountSuspended(FinancesPage)
 
     expect(wrapper.text()).toContain('Monthly fee')
-    expect(wrapper.text()).toContain('+50.00')
-    expect(wrapper.text()).toContain('2026-06-14')
-    expect(wrapper.text()).toContain('open')
+    expect(wrapper.text()).toContain('+R$\u00a050,00')
+    expect(wrapper.text()).toContain('14/06/2026')
+    expect(wrapper.text()).toContain('Em aberto')
   })
 
   it('shows an empty state when there are no transactions', async () => {
     transactions.value = []
     const wrapper = await mountSuspended(FinancesPage)
 
-    expect(wrapper.text()).toContain('No transactions found.')
+    expect(wrapper.text()).toContain('Nenhum lançamento encontrado.')
   })
 
   it('refetches with the month filter and resets to the first page when it changes', async () => {
@@ -104,7 +104,7 @@ describe('finances list page', () => {
     pay.mockResolvedValue(undefined)
     const wrapper = await mountSuspended(FinancesPage)
 
-    const payButton = wrapper.findAll('button').find((b) => b.text().includes('Mark paid'))
+    const payButton = wrapper.findAll('button').find((b) => b.text().includes('Marcar como pago'))
     expect(payButton).toBeDefined()
     await payButton!.trigger('click')
     await flushPromises()
@@ -116,8 +116,8 @@ describe('finances list page', () => {
     transactions.value = [{ ...monthlyFee, status: TransactionStatus.Paid }]
     const wrapper = await mountSuspended(FinancesPage)
 
-    expect(wrapper.text()).toContain('Reopen')
-    expect(wrapper.text()).not.toContain('Mark paid')
+    expect(wrapper.text()).toContain('Reabrir')
+    expect(wrapper.text()).not.toContain('Marcar como pago')
   })
 
   it('surfaces the error message from the composable', async () => {
@@ -130,7 +130,7 @@ describe('finances list page', () => {
   it('offers a generate monthly payments action to an administrator', async () => {
     const wrapper = await mountSuspended(FinancesPage)
 
-    const button = wrapper.findAll('button').find((b) => b.text().includes('Generate monthly'))
+    const button = wrapper.findAll('button').find((b) => b.text().includes('Gerar mensalidades'))
     expect(button).toBeDefined()
   })
 
@@ -139,7 +139,7 @@ describe('finances list page', () => {
     const wrapper = await mountSuspended(FinancesPage)
 
     // Open the modal so the form mounts, then drive it via its submit emit.
-    const button = wrapper.findAll('button').find((b) => b.text().includes('Generate monthly'))
+    const button = wrapper.findAll('button').find((b) => b.text().includes('Gerar mensalidades'))
     await button!.trigger('click')
     await flushPromises()
 
@@ -152,6 +152,6 @@ describe('finances list page', () => {
     expect(generateMonthly).toHaveBeenCalledWith({ date: '2026-06-15', amount: 50 })
     // The list is refetched so the generated charges appear.
     expect(fetchList).toHaveBeenCalledTimes(1)
-    expect(wrapper.text()).toContain('2 monthly payment(s) for 2026-06.')
+    expect(wrapper.text()).toContain('Mensalidades de 06/2026: 2.')
   })
 })

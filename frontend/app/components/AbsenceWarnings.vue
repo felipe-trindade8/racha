@@ -33,10 +33,10 @@ try {
     color="warning"
     variant="subtle"
     icon="i-lucide-user-x"
-    title="Missed the last 4 matches without notice"
+    title="Faltaram às últimas 4 partidas sem avisar"
   >
     <template #description>
-      <p>The board decides whether they leave the group. Nobody is deactivated automatically.</p>
+      <p>A diretoria decide se eles saem do grupo. Ninguém é desativado automaticamente.</p>
       <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1">
         <li v-for="player in absentees" :key="player.id">
           <NuxtLink :to="`/admin/players/${player.id}/edit`" class="font-medium underline">

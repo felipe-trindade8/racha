@@ -18,8 +18,8 @@ const form = useTemplateRef('form')
 
 function validate(state: LoginState): FormError[] {
   const errors: FormError[] = []
-  if (!state.email) errors.push({ name: 'email', message: 'Email is required.' })
-  if (!state.password) errors.push({ name: 'password', message: 'Password is required.' })
+  if (!state.email) errors.push({ name: 'email', message: 'Informe o e-mail.' })
+  if (!state.password) errors.push({ name: 'password', message: 'Informe a senha.' })
   return errors
 }
 
@@ -52,7 +52,7 @@ async function onSubmit(event: FormSubmitEvent<LoginState>) {
     <template #header>
       <div class="text-center">
         <h1 class="text-xl font-semibold text-default">Racha</h1>
-        <p class="mt-1 text-sm text-muted">Sign in to your account</p>
+        <p class="mt-1 text-sm text-muted">Entre na sua conta</p>
       </div>
     </template>
 
@@ -65,17 +65,17 @@ async function onSubmit(event: FormSubmitEvent<LoginState>) {
         :title="serverError"
       />
 
-      <UFormField name="email" label="Email">
+      <UFormField name="email" label="E-mail">
         <UInput
           v-model="state.email"
           type="email"
-          placeholder="you@example.com"
+          placeholder="voce@exemplo.com"
           autocomplete="email"
           class="w-full"
         />
       </UFormField>
 
-      <UFormField name="password" label="Password">
+      <UFormField name="password" label="Senha">
         <UInput
           v-model="state.password"
           type="password"
@@ -84,7 +84,7 @@ async function onSubmit(event: FormSubmitEvent<LoginState>) {
         />
       </UFormField>
 
-      <UButton type="submit" label="Sign in" block :loading="loading" />
+      <UButton type="submit" label="Entrar" block :loading="loading" />
     </UForm>
   </UCard>
 </template>

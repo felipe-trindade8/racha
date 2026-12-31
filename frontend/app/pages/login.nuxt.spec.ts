@@ -20,8 +20,8 @@ describe('login page', () => {
     await flushPromises()
 
     expect(login).not.toHaveBeenCalled()
-    expect(wrapper.text()).toContain('Email is required.')
-    expect(wrapper.text()).toContain('Password is required.')
+    expect(wrapper.text()).toContain('Informe o e-mail.')
+    expect(wrapper.text()).toContain('Informe a senha.')
   })
 
   it('submits credentials and navigates home on success', async () => {

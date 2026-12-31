@@ -11,9 +11,9 @@ async function login(page: Page, email: string) {
   await page.goto('/login')
   await page.waitForLoadState('networkidle')
 
-  await page.getByLabel('Email').fill(email)
-  await page.getByLabel('Password').fill(PASSWORD)
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByLabel('E-mail').fill(email)
+  await page.getByLabel('Senha').fill(PASSWORD)
+  await page.getByRole('button', { name: 'Entrar' }).click()
   await expect(page).toHaveURL(/\/$/)
 }
 
@@ -25,33 +25,33 @@ test('a player confirms attendance, appears in the list and can change status', 
   const teamA = `Greens ${Date.now()}`
   await page.goto('/admin/matches/new')
   await page.waitForLoadState('networkidle')
-  await page.getByLabel('Date').fill('2099-01-03')
-  await page.getByLabel('Team 1 name').fill(teamA)
-  await page.getByLabel('Team 2 name').fill('Whites')
-  await page.getByRole('button', { name: 'Create match' }).click()
+  await page.getByLabel('Data').fill('2099-01-03')
+  await page.getByLabel('Nome do time 1').fill(teamA)
+  await page.getByLabel('Nome do time 2').fill('Whites')
+  await page.getByRole('button', { name: 'Criar partida' }).click()
   await expect(page).toHaveURL(/\/matches$/)
-  await page.getByRole('button', { name: 'Logout' }).click()
+  await page.getByRole('button', { name: 'Sair' }).click()
   await expect(page).toHaveURL(/\/login$/)
 
   await login(page, PLAYER_EMAIL)
-  await page.getByRole('link', { name: 'Matches' }).click()
+  await page.getByRole('link', { name: 'Partidas' }).click()
   await page.getByRole('link', { name: teamA }).click()
   await expect(page).toHaveURL(/\/matches\/\d+$/)
-  await expect(page.getByText('No confirmations yet.')).toBeVisible()
+  await expect(page.getByText('Ninguém confirmou ainda.')).toBeVisible()
 
-  await page.getByRole('button', { name: "I'm in" }).click()
-  await expect(page.getByRole('region', { name: 'Available' })).toContainText(PLAYER_NAME)
+  await page.getByRole('button', { name: 'Vou jogar' }).click()
+  await expect(page.getByRole('region', { name: 'Disponível' })).toContainText(PLAYER_NAME)
 
   // The confirmation is persisted, not just optimistic.
-  await expect(page.getByRole('button', { name: "I'm in" })).toBeEnabled()
+  await expect(page.getByRole('button', { name: 'Vou jogar' })).toBeEnabled()
   await page.reload()
   await page.waitForLoadState('networkidle')
-  await expect(page.getByRole('region', { name: 'Available' })).toContainText(PLAYER_NAME)
+  await expect(page.getByRole('region', { name: 'Disponível' })).toContainText(PLAYER_NAME)
 
   // Changing the status moves the player to the other group.
-  await page.getByRole('button', { name: 'Injured' }).click()
-  await expect(page.getByRole('region', { name: 'Injured' })).toContainText(PLAYER_NAME)
-  await expect(page.getByRole('region', { name: 'Available' })).toBeHidden()
+  await page.getByRole('button', { name: 'Lesionado' }).click()
+  await expect(page.getByRole('region', { name: 'Lesionado' })).toContainText(PLAYER_NAME)
+  await expect(page.getByRole('region', { name: 'Disponível' })).toBeHidden()
 })
 
 test('an administrator records and corrects the answer of a player', async ({ page }) => {
@@ -59,28 +59,28 @@ test('an administrator records and corrects the answer of a player', async ({ pa
   const teamA = `Oranges ${Date.now()}`
   await page.goto('/admin/matches/new')
   await page.waitForLoadState('networkidle')
-  await page.getByLabel('Date').fill('2099-01-03')
-  await page.getByLabel('Team 1 name').fill(teamA)
-  await page.getByRole('button', { name: 'Create match' }).click()
+  await page.getByLabel('Data').fill('2099-01-03')
+  await page.getByLabel('Nome do time 1').fill(teamA)
+  await page.getByRole('button', { name: 'Criar partida' }).click()
   await expect(page).toHaveURL(/\/matches$/)
-  await page.getByRole('link', { name: `${teamA} vs Red`, exact: true }).click()
+  await page.getByRole('link', { name: `${teamA} x Vermelho`, exact: true }).click()
   await expect(page).toHaveURL(/\/matches\/\d+$/)
   await page.waitForLoadState('networkidle')
 
-  const answer = page.getByRole('combobox', { name: `Answer of ${PLAYER_NAME}` })
-  await expect(page.getByRole('region', { name: 'No answer' })).toContainText(PLAYER_NAME)
+  const answer = page.getByRole('combobox', { name: `Resposta de ${PLAYER_NAME}` })
+  await expect(page.getByRole('region', { name: 'Sem resposta' })).toContainText(PLAYER_NAME)
   await answer.click()
-  await page.getByRole('option', { name: 'Available' }).click()
-  await expect(page.getByRole('region', { name: 'Available' })).toContainText(PLAYER_NAME)
-  await expect(page.getByRole('region', { name: 'No answer' })).not.toContainText(PLAYER_NAME)
+  await page.getByRole('option', { name: 'Disponível' }).click()
+  await expect(page.getByRole('region', { name: 'Disponível' })).toContainText(PLAYER_NAME)
+  await expect(page.getByRole('region', { name: 'Sem resposta' })).not.toContainText(PLAYER_NAME)
 
   await expect(answer).toBeEnabled()
   await answer.click()
-  await page.getByRole('option', { name: "Can't make it" }).click()
+  await page.getByRole('option', { name: 'Não vai' }).click()
   await expect(answer).toBeEnabled()
 
   // Persisted, not just optimistic.
   await page.reload()
   await page.waitForLoadState('networkidle')
-  await expect(page.getByRole('region', { name: "Can't make it" })).toContainText(PLAYER_NAME)
+  await expect(page.getByRole('region', { name: 'Não vai' })).toContainText(PLAYER_NAME)
 })

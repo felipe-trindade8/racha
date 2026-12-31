@@ -16,6 +16,6 @@ class UpdatePasswordController extends Controller
     {
         $this->authService->changePassword($request->user(), $request->validated('password'));
 
-        return ApiResponse::success(['message' => 'Password changed.']);
+        return ApiResponse::success(['message' => __('Password changed.')]);
     }
 }

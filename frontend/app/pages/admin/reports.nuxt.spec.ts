@@ -62,10 +62,10 @@ describe('reports page', () => {
 
     expect(fetchMonthlyPayments).toHaveBeenCalled()
     expect(fetchStats).toHaveBeenCalledWith({ from: undefined, to: undefined })
-    expect(wrapper.text()).toContain('125.00')
+    expect(wrapper.text()).toContain('125,00')
     expect(rows(wrapper)).toEqual([
-      ['Bia Overdue', '2026-05, 2026-06', '75.00'],
-      ['Ana', '2026-07', '50.00'],
+      ['Bia Atrasado', '05/2026, 06/2026', 'R$ 75,00'],
+      ['Ana', '07/2026', 'R$ 50,00'],
     ])
     expect(wrapper.find('input[type="month"]').exists()).toBe(false)
   })
@@ -75,7 +75,7 @@ describe('reports page', () => {
 
     await openTab(wrapper, 'players')
     expect(rows(wrapper)).toEqual([
-      ['Ana', '3', '1', '5', '4.0'],
+      ['Ana', '3', '1', '5', '4,0'],
       ['Bia', '0', '4', '0', '–'],
     ])
 

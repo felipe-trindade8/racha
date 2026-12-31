@@ -206,7 +206,7 @@ it('leaves out no-shows', function (): void {
 it('leaves out players with an overdue monthly payment', function (): void {
     $expected = [confirmPlayer($this->match)->id, confirmPlayer($this->match)->id];
     FinancialTransaction::factory()->income()->forPlayer(confirmPlayer($this->match))
-        ->create(['description' => 'Monthly payment 2020-01']);
+        ->create(['description' => 'Mensalidade 2020-01']);
 
     $this->withToken($this->adminToken)->postJson($this->uri)->assertOk();
 

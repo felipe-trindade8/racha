@@ -12,9 +12,9 @@ async function login(page: Page) {
   await page.goto('/login')
   await page.waitForLoadState('networkidle')
 
-  await page.getByLabel('Email').fill(ADMIN_EMAIL)
-  await page.getByLabel('Password').fill(ADMIN_PASSWORD)
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByLabel('E-mail').fill(ADMIN_EMAIL)
+  await page.getByLabel('Senha').fill(ADMIN_PASSWORD)
+  await page.getByRole('button', { name: 'Entrar' }).click()
   await expect(page).toHaveURL(/\/$/)
 }
 
@@ -45,26 +45,26 @@ test('an administrator generates balanced teams and makes the half-time substitu
   await login(page)
   await page.goto(`/matches/${matchId}`)
   await page.waitForLoadState('networkidle')
-  await expect(page.getByRole('button', { name: /^Empty/ })).toHaveCount(14)
+  await expect(page.getByRole('button', { name: /^Vaga/ })).toHaveCount(14)
 
-  const arrival = page.getByRole('combobox', { name: /Arrival of/ }).first()
+  const arrival = page.getByRole('combobox', { name: /Chegada de/ }).first()
   await arrival.click()
-  await page.getByRole('option', { name: 'No-show' }).click()
-  await expect(arrival).toContainText('No-show')
+  await page.getByRole('option', { name: 'Faltou' }).click()
+  await expect(arrival).toContainText('Faltou')
 
-  await page.getByRole('button', { name: 'Generate balanced teams' }).click()
+  await page.getByRole('button', { name: 'Gerar times equilibrados' }).click()
 
-  await expect(page.getByRole('button', { name: /^Empty/ })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /^Vaga/ })).toHaveCount(0)
   for (const team of ['Reds', 'Blues']) {
     await expect(
-      page.getByRole('region', { name: `${team} bench` }).getByRole('listitem'),
+      page.getByRole('region', { name: `Banco do ${team}` }).getByRole('listitem'),
     ).toHaveCount(1)
   }
 
-  await page.getByRole('button', { name: 'Suggest substitutions' }).click()
-  await expect(page.getByRole('combobox', { name: /Who leaves for/ })).toHaveCount(2)
-  await page.getByRole('button', { name: 'Save substitutions' }).click()
-  await expect(page.getByRole('button', { name: 'Suggest substitutions' })).toBeVisible()
+  await page.getByRole('button', { name: 'Sugerir substituições' }).click()
+  await expect(page.getByRole('combobox', { name: /Quem sai para entrar/ })).toHaveCount(2)
+  await page.getByRole('button', { name: 'Salvar substituições' }).click()
+  await expect(page.getByRole('button', { name: 'Sugerir substituições' })).toBeVisible()
 
   // Persisted: each team now has its substitutions.
   await page.reload()

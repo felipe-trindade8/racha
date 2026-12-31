@@ -7,5 +7,5 @@ test('home redirects unauthenticated visitors to the login page', async ({ page 
   // unauthenticated visit lands on the login form — the smoke signal that the
   // app boots and SSR routing works.
   await expect(page).toHaveURL(/\/login$/)
-  await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Entrar' })).toBeVisible()
 })

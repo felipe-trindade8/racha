@@ -60,7 +60,7 @@ describe('record score page', () => {
     // The form is gone and the finished result is shown.
     expect(wrapper.findComponent(ScoreForm).exists()).toBe(false)
     expect(wrapper.text()).toContain('3 – 1')
-    expect(wrapper.text()).toContain('finished')
+    expect(wrapper.text()).toContain('Encerrada')
     expect(navigateTo).not.toHaveBeenCalled()
   })
 
@@ -85,7 +85,7 @@ describe('record score page', () => {
 
     expect(wrapper.findComponent(ScoreForm).exists()).toBe(false)
     expect(wrapper.text()).toContain('2 – 0')
-    expect(wrapper.text()).toContain('Reopen it to change the score.')
+    expect(wrapper.text()).toContain('Reabra para alterar o placar.')
   })
 
   it('locks a cancelled match until it is reopened', async () => {
@@ -93,8 +93,8 @@ describe('record score page', () => {
     const wrapper = await mountSuspended(ScorePage)
 
     expect(wrapper.findComponent(ScoreForm).exists()).toBe(false)
-    expect(wrapper.text()).toContain('This match was cancelled.')
-    expect(wrapper.text()).toContain('Reopen match')
+    expect(wrapper.text()).toContain('Esta partida foi cancelada.')
+    expect(wrapper.text()).toContain('Reabrir partida')
   })
 
   it('reopens a finished match and starts from the recorded score', async () => {

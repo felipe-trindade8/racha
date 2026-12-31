@@ -31,7 +31,7 @@ const props = withDefaults(
     initialValues: null,
     players: () => [],
     submitting: false,
-    submitLabel: 'Save',
+    submitLabel: 'Salvar',
     serverError: null,
     validationErrors: null,
   },
@@ -66,12 +66,12 @@ const state = reactive<FormState>({
 const form = useTemplateRef('form')
 
 const typeItems = [
-  { label: 'Income', value: TransactionType.Income },
-  { label: 'Expense', value: TransactionType.Expense },
+  { label: 'Receita', value: TransactionType.Income },
+  { label: 'Despesa', value: TransactionType.Expense },
 ]
 
 const playerItems = computed(() => [
-  { label: 'No player (group-wide)', value: NO_PLAYER },
+  { label: 'Sem jogador (do grupo todo)', value: NO_PLAYER },
   ...props.players.map((player) => ({
     label: player.nickname ? `${player.name} (${player.nickname})` : player.name,
     value: player.id,
@@ -81,12 +81,12 @@ const playerItems = computed(() => [
 function validate(state: FormState): FormError[] {
   const errors: FormError[] = []
   if (!state.description.trim()) {
-    errors.push({ name: 'description', message: 'Description is required.' })
+    errors.push({ name: 'description', message: 'Informe a descrição.' })
   }
   if (state.amount === undefined || state.amount <= 0) {
-    errors.push({ name: 'amount', message: 'Amount must be greater than zero.' })
+    errors.push({ name: 'amount', message: 'O valor deve ser maior que zero.' })
   }
-  if (!state.date) errors.push({ name: 'date', message: 'Date is required.' })
+  if (!state.date) errors.push({ name: 'date', message: 'Informe a data.' })
   return errors
 }
 
@@ -132,33 +132,33 @@ function onSubmit(event: FormSubmitEvent<FormState>) {
       :title="serverError"
     />
 
-    <UFormField name="description" label="Description">
-      <UInput v-model="state.description" placeholder="e.g. Field rental" class="w-full" />
+    <UFormField name="description" label="Descrição">
+      <UInput v-model="state.description" placeholder="Ex.: Aluguel do campo" class="w-full" />
     </UFormField>
 
     <div class="flex flex-col gap-4 sm:flex-row">
-      <UFormField name="amount" label="Amount" class="w-full">
+      <UFormField name="amount" label="Valor" class="w-full">
         <UInput
           v-model.number="state.amount"
           type="number"
           step="0.01"
           min="0"
-          placeholder="0.00"
+          placeholder="0,00"
           class="w-full"
         />
       </UFormField>
 
-      <UFormField name="type" label="Type" class="w-full">
+      <UFormField name="type" label="Tipo" class="w-full">
         <USelect v-model="state.type" :items="typeItems" class="w-full" />
       </UFormField>
     </div>
 
     <div class="flex flex-col gap-4 sm:flex-row">
-      <UFormField name="date" label="Date" class="w-full">
+      <UFormField name="date" label="Data" class="w-full">
         <UInput v-model="state.date" type="date" class="w-full" />
       </UFormField>
 
-      <UFormField name="player_id" label="Player" class="w-full">
+      <UFormField name="player_id" label="Jogador" class="w-full">
         <USelect v-model="state.playerId" :items="playerItems" class="w-full" />
       </UFormField>
     </div>

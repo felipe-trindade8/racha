@@ -80,7 +80,7 @@ async function mountWithSuggestion() {
   const wrapper = await mountSuspended(HalfTimeSubstitutions, {
     props: { matchId: 7, teams: makeTeams(), editable: true },
   })
-  await click(wrapper, 'Suggest substitutions')
+  await click(wrapper, 'Sugerir substituições')
   return wrapper
 }
 
@@ -117,7 +117,7 @@ describe('HalfTimeSubstitutions', () => {
     saveSubstitutions.mockResolvedValue(saved)
     const wrapper = await mountWithSuggestion()
 
-    await click(wrapper, 'Save substitutions')
+    await click(wrapper, 'Salvar substituições')
 
     expect(suggestSubstitutions).toHaveBeenCalledWith(7)
     expect(saveSubstitutions).toHaveBeenCalledWith(7, {
@@ -137,13 +137,13 @@ describe('HalfTimeSubstitutions', () => {
       (selects()[index]!.props() as { items: { label: string }[] }).items.map(({ label }) => label)
 
     // Ana is taken by the first row, so the second one does not offer her.
-    expect(labels(1)).toEqual(['Stays on the bench', 'Bia'])
+    expect(labels(1)).toEqual(['Fica no banco', 'Bia'])
 
     selects()[0]!.vm.$emit('update:modelValue', 0)
     await flushPromises()
-    expect(labels(1)).toEqual(['Stays on the bench', 'Ana', 'Bia'])
+    expect(labels(1)).toEqual(['Fica no banco', 'Ana', 'Bia'])
 
-    await click(wrapper, 'Save substitutions')
+    await click(wrapper, 'Salvar substituições')
     expect(saveSubstitutions).toHaveBeenCalledWith(7, {
       substitutions: [{ player_in_id: 4, player_out_id: 2 }],
     })
@@ -155,7 +155,7 @@ describe('HalfTimeSubstitutions', () => {
     await wrapper.setProps({ teams: makeTeams() })
 
     expect(wrapper.findAllComponents(USelect)).toHaveLength(0)
-    expect(wrapper.text()).toContain('No substitutions yet.')
+    expect(wrapper.text()).toContain('Nenhuma substituição ainda.')
   })
 
   it('surfaces an error and keeps the draft', async () => {
@@ -165,7 +165,7 @@ describe('HalfTimeSubstitutions', () => {
     })
     const wrapper = await mountWithSuggestion()
 
-    await click(wrapper, 'Save substitutions')
+    await click(wrapper, 'Salvar substituições')
 
     expect(wrapper.text()).toContain('Substitutions cannot be changed.')
     expect(wrapper.findAllComponents(USelect)).toHaveLength(2)

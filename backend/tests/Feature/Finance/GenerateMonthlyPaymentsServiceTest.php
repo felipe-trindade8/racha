@@ -24,7 +24,7 @@ it('generates one open income charge per active player dated to the given date',
             ->and($charge->status)->toBe(FinancialTransactionStatusEnum::Open)
             ->and($charge->amount)->toBe('50.00')
             ->and($charge->date->toDateString())->toBe('2026-06-14')
-            ->and($charge->description)->toBe('Monthly payment 2026-06');
+            ->and($charge->description)->toBe('Mensalidade 2026-06');
     }
 });
 
@@ -40,7 +40,7 @@ it('flags monthly payments as overdue after the second Saturday', function (stri
     [$june, $july, $paid, $extra] = Player::factory()->count(4)->create()->all();
     foreach ([[$june, '2026-06'], [$july, '2026-07'], [$paid, '2026-06']] as [$player, $month]) {
         FinancialTransaction::factory()->income()->forPlayer($player)
-            ->create(['description' => "Monthly payment {$month}"]);
+            ->create(['description' => "Mensalidade {$month}"]);
     }
     FinancialTransaction::where('player_id', $paid->id)->update(['status' => 'paid']);
     FinancialTransaction::factory()->income()->forPlayer($extra)->create(['description' => 'Barbecue']);

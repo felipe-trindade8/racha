@@ -48,11 +48,11 @@ it('returns a 403 envelope for forbidden requests', function (): void {
 it('returns a 404 envelope for unknown routes', function (): void {
     $this->getJson('/api/v1/does-not-exist')
         ->assertStatus(404)
-        ->assertExactJson(['message' => 'Resource not found.']);
+        ->assertExactJson(['message' => 'Registro não encontrado.']);
 });
 
 it('returns a 404 envelope for missing models', function (): void {
     $this->getJson('/api/test/missing-model')
         ->assertStatus(404)
-        ->assertExactJson(['message' => 'Resource not found.']);
+        ->assertExactJson(['message' => 'Registro não encontrado.']);
 });

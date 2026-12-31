@@ -68,9 +68,9 @@ async function onReopen() {
         icon="i-lucide-arrow-left"
         color="neutral"
         variant="ghost"
-        aria-label="Back to matches"
+        aria-label="Voltar para as partidas"
       />
-      <h1 class="text-2xl font-semibold text-default">Record score</h1>
+      <h1 class="text-2xl font-semibold text-default">Registrar placar</h1>
     </div>
 
     <UAlert
@@ -94,8 +94,8 @@ async function onReopen() {
         <p class="text-center text-sm text-muted">
           {{
             isFinished
-              ? 'This match is finished. Reopen it to change the score.'
-              : 'This match was cancelled. Reopen it to record a score.'
+              ? 'Esta partida está encerrada. Reabra para alterar o placar.'
+              : 'Esta partida foi cancelada. Reabra para registrar o placar.'
           }}
         </p>
         <UAlert
@@ -111,7 +111,7 @@ async function onReopen() {
             icon="i-lucide-lock-open"
             color="neutral"
             variant="subtle"
-            label="Reopen match"
+            label="Reabrir partida"
             :loading="loading"
             @click="onReopen"
           />

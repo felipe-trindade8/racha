@@ -33,7 +33,7 @@ class FinancialTransactionService
     private const DEFAULT_COLUMNS = ['id', 'player_id', 'description', 'amount', 'type', 'date', 'status', 'created_at', 'updated_at'];
 
     /** Followed by the charged month (`Y-m`) in a monthly payment's description. */
-    private const MONTHLY_PAYMENT_PREFIX = 'Monthly payment ';
+    private const MONTHLY_PAYMENT_PREFIX = 'Mensalidade ';
 
     /**
      * Return a paginated list of transactions, newest first.

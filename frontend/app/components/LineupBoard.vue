@@ -102,12 +102,13 @@ const sides = computed(() =>
       formation,
       size: placed.length,
       average: ratings.length
-        ? (ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length).toFixed(1)
+        ? formatDecimal(ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length)
         : null,
       bench: placed.filter(([, { slot }]) => slot === null).map(([id]) => id),
       // The first team defends the top goal, the second one the bottom goal.
       slots: formationSlots(formation).map((place) => ({
         ...place,
+        label: positionLabel(place.code),
         playerId: placed.find(([, { slot }]) => slot === place.slot)?.[0],
         style:
           side === 0
@@ -137,7 +138,8 @@ function shirt(id: number) {
 
 /** The first position a player prefers, shown on the shirts outside the pitch. */
 function preferred(id: number) {
-  return players.value.get(id)?.positions?.[0]?.code
+  const code = players.value.get(id)?.positions?.[0]?.code
+  return code && positionLabel(code)
 }
 
 function setFormation(side: Side, formation: Formation) {
@@ -202,9 +204,8 @@ async function onSave() {
         <div class="min-w-0">
           <h3 class="truncate font-semibold text-default">{{ team.name }}</h3>
           <p class="text-sm text-muted">
-            {{ team.size }} players<template v-if="showRatings && team.average">
-              · avg {{ team.average }}</template
-            >
+            {{ team.size }} {{ team.size === 1 ? 'jogador' : 'jogadores'
+            }}<template v-if="showRatings && team.average"> · média {{ team.average }}</template>
           </p>
         </div>
         <USelect
@@ -213,7 +214,7 @@ async function onSave() {
           :items="formationItems"
           icon="i-lucide-layout-grid"
           class="w-full sm:w-36"
-          :aria-label="`Formation of ${team.name}`"
+          :aria-label="`Formação do ${team.name}`"
           @update:model-value="setFormation(team.side, $event as Formation)"
         />
         <p v-else-if="!isEmpty" class="text-sm font-medium tabular-nums text-default">
@@ -223,10 +224,13 @@ async function onSave() {
     </div>
 
     <p v-if="editable" class="text-sm text-muted">
-      Drag the players, or tap one and then the destination. An occupied place swaps both.
+      Arraste os jogadores, ou toque em um e depois no destino. Se o lugar estiver ocupado, os dois
+      trocam.
     </p>
 
-    <p v-if="isEmpty && !editable" class="py-8 text-center text-muted">No teams yet.</p>
+    <p v-if="isEmpty && !editable" class="py-8 text-center text-muted">
+      Os times ainda não foram definidos.
+    </p>
 
     <div v-else class="grid gap-3 lg:grid-cols-[minmax(0,1fr)_18rem]">
       <div class="pitch relative h-[44rem] w-full overflow-hidden rounded-xl">
@@ -236,7 +240,7 @@ async function onSave() {
         <span class="pitch-line top-3 left-1/2 h-20 w-1/2 -translate-x-1/2" />
         <span class="pitch-line bottom-3 left-1/2 h-20 w-1/2 -translate-x-1/2" />
 
-        <ul v-for="team in sides" :key="team.id" :aria-label="`${team.name} starters`">
+        <ul v-for="team in sides" :key="team.id" :aria-label="`Titulares do ${team.name}`">
           <li
             v-for="place in team.slots"
             :key="place.slot"
@@ -257,7 +261,7 @@ async function onSave() {
                 'opacity-30': dragging?.id === place.playerId,
               }"
               :aria-pressed="editable ? selected === place.playerId : undefined"
-              :aria-label="`${playerName(place.playerId)}, ${place.code}`"
+              :aria-label="`${playerName(place.playerId)}, ${place.label}`"
               @pointerdown="
                 editable && onPointerDown($event, `slot:${team.side}:${place.slot}`, place.playerId)
               "
@@ -267,7 +271,7 @@ async function onSave() {
             >
               <PlayerShirt
                 v-bind="shirt(place.playerId)"
-                :label="place.code"
+                :label="place.label"
                 :color="place.slot === 0 ? 'goalkeeper' : shirtColors[team.side]"
               />
             </component>
@@ -275,11 +279,11 @@ async function onSave() {
               v-else-if="editable"
               type="button"
               class="flex size-12 items-center justify-center rounded-full border-2 border-dashed border-white/70 text-xs font-semibold text-white focus-visible:outline-2 focus-visible:outline-white"
-              :aria-label="`Empty ${place.code} slot of ${team.name}`"
+              :aria-label="`Vaga ${place.label} do ${team.name}`"
               @pointerdown="onPointerDown($event, `slot:${team.side}:${place.slot}`)"
               @click="onClick($event, `slot:${team.side}:${place.slot}`)"
             >
-              {{ place.code }}
+              {{ place.label }}
             </button>
           </li>
         </ul>
@@ -290,11 +294,11 @@ async function onSave() {
           v-for="group in [
             ...sides.map((team) => ({
               key: `bench:${team.side}`,
-              title: `${team.name} bench`,
+              title: `Banco do ${team.name}`,
               ids: team.bench,
               color: shirtColors[team.side],
             })),
-            { key: 'out', title: 'Not picked', ids: notPicked, color: 'neutral' as const },
+            { key: 'out', title: 'Fora dos times', ids: notPicked, color: 'neutral' as const },
           ]"
           :key="group.key"
         >
@@ -313,8 +317,8 @@ async function onSave() {
                 v-if="selected !== null"
                 size="xs"
                 variant="subtle"
-                label="Move here"
-                :aria-label="`Move to ${group.title}`"
+                label="Mover para cá"
+                :aria-label="`Mover para ${group.title}`"
                 @click="moveTo(selected, group.key)"
               />
             </div>
@@ -355,16 +359,16 @@ async function onSave() {
       v-if="editable && isDirty"
       class="sticky bottom-3 z-10 flex items-center justify-between gap-3 rounded-lg border border-default bg-default p-3 shadow-lg"
     >
-      <span class="text-sm font-medium text-default">Unsaved lineup</span>
+      <span class="text-sm font-medium text-default">Escalação não salva</span>
       <span class="flex gap-2">
         <UButton
-          label="Discard"
+          label="Descartar"
           color="neutral"
           variant="ghost"
           :disabled="loading"
           @click="reset"
         />
-        <UButton label="Save lineup" :loading="loading" @click="onSave" />
+        <UButton label="Salvar escalação" :loading="loading" @click="onSave" />
       </span>
     </div>
 

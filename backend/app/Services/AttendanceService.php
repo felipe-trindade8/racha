@@ -252,7 +252,7 @@ class AttendanceService
     {
         if ($match->status !== GameMatchStatusEnum::Planned) {
             throw ValidationException::withMessages([
-                'game_match_id' => 'Attendance cannot be changed on a finished or cancelled match.',
+                'game_match_id' => __('Attendance cannot be changed on a finished or cancelled match.'),
             ]);
         }
     }
@@ -266,7 +266,7 @@ class AttendanceService
     {
         if ($player->status !== PlayerStatusEnum::Active) {
             throw ValidationException::withMessages([
-                'player_id' => 'Only active players can confirm attendance.',
+                'player_id' => __('Only active players can confirm attendance.'),
             ]);
         }
     }

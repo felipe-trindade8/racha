@@ -39,13 +39,13 @@ async function onSubmit(payload: PlayerPayload) {
         icon="i-lucide-arrow-left"
         color="neutral"
         variant="ghost"
-        aria-label="Back to players"
+        aria-label="Voltar para os jogadores"
       />
-      <h1 class="text-2xl font-semibold text-default">New player</h1>
+      <h1 class="text-2xl font-semibold text-default">Novo jogador</h1>
     </div>
 
     <PlayerForm
-      submit-label="Create player"
+      submit-label="Criar jogador"
       :submitting="loading"
       :server-error="serverError"
       :validation-errors="validationErrors"

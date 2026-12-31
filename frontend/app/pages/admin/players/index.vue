@@ -29,10 +29,10 @@ const statusFilter = ref<string>(ALL_STATUSES)
 const page = ref(1)
 
 const statusItems = [
-  { label: 'All roster', value: ALL_STATUSES },
-  { label: 'Active', value: PlayerStatus.Active },
-  { label: 'Injured', value: PlayerStatus.Injured },
-  { label: 'Inactive', value: PlayerStatus.Inactive },
+  { label: 'Todos', value: ALL_STATUSES },
+  { label: 'Ativos', value: PlayerStatus.Active },
+  { label: 'Lesionados', value: PlayerStatus.Injured },
+  { label: 'Inativos', value: PlayerStatus.Inactive },
 ]
 
 const query = computed<PlayerQuery>(() => ({
@@ -77,12 +77,12 @@ function onStatusChange(value: string) {
 <template>
   <div class="mx-auto flex max-w-4xl flex-col gap-4">
     <div class="flex items-center justify-between gap-3">
-      <h1 class="text-2xl font-semibold text-default">Players</h1>
+      <h1 class="text-2xl font-semibold text-default">Jogadores</h1>
       <UButton
         v-if="isAdmin"
         to="/admin/players/new"
         icon="i-lucide-plus"
-        label="New player"
+        label="Novo jogador"
         color="primary"
       />
     </div>
@@ -93,7 +93,7 @@ function onStatusChange(value: string) {
       <UInput
         v-model="searchInput"
         icon="i-lucide-search"
-        placeholder="Search by name or nickname"
+        placeholder="Busque por nome ou apelido"
         class="w-full"
       />
       <USelect
@@ -116,7 +116,7 @@ function onStatusChange(value: string) {
       <USkeleton v-for="n in 4" :key="n" class="h-36 w-full rounded-xl" />
     </div>
 
-    <p v-else-if="!hasResults" class="py-8 text-center text-muted">No players found.</p>
+    <p v-else-if="!hasResults" class="py-8 text-center text-muted">Nenhum jogador encontrado.</p>
 
     <ul v-else class="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <li v-for="player in players" :key="player.id">
@@ -127,7 +127,7 @@ function onStatusChange(value: string) {
             color="neutral"
             variant="outline"
             size="sm"
-            :aria-label="`Edit ${player.name}`"
+            :aria-label="`Editar ${player.name}`"
           />
         </PlayerCard>
       </li>

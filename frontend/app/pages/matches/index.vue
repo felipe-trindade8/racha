@@ -22,8 +22,8 @@ const { matches, meta, history, historyMeta, loading, error, fetchList, fetchHis
 
 const tab = ref<string>('planned')
 const tabItems: TabsItem[] = [
-  { label: 'Planned', value: 'planned' },
-  { label: 'History', value: 'history' },
+  { label: 'Agendadas', value: 'planned' },
+  { label: 'Histórico', value: 'history' },
 ]
 
 const statusFilter = ref<string>(MatchStatus.Planned)
@@ -32,10 +32,10 @@ const page = ref(1)
 const historyPage = ref(1)
 
 const statusItems = [
-  { label: 'Planned', value: MatchStatus.Planned },
-  { label: 'Finished', value: MatchStatus.Finished },
-  { label: 'Cancelled', value: MatchStatus.Cancelled },
-  { label: 'All', value: ALL },
+  { label: 'Agendadas', value: MatchStatus.Planned },
+  { label: 'Encerradas', value: MatchStatus.Finished },
+  { label: 'Canceladas', value: MatchStatus.Cancelled },
+  { label: 'Todas', value: ALL },
 ]
 
 const listQuery = computed<MatchQuery>(() => ({
@@ -55,7 +55,7 @@ const hasHistory = computed(() => history.value.length > 0)
 
 /** A match's team at the given side; matches always have two teams. */
 function teamName(match: MatchType, side: number) {
-  return match.teams[side]?.teamName ?? 'TBD'
+  return match.teams[side]?.teamName ?? 'A definir'
 }
 
 /** Refetch the current list page; errors surface through the composable's `error`. */
@@ -91,12 +91,12 @@ watch([statusFilter, dateFilter], () => {
 <template>
   <div class="mx-auto flex max-w-2xl flex-col gap-4">
     <div class="flex items-center justify-between gap-3">
-      <h1 class="text-2xl font-semibold text-default">Matches</h1>
+      <h1 class="text-2xl font-semibold text-default">Partidas</h1>
       <UButton
         v-if="isAdmin"
         to="/admin/matches/new"
         icon="i-lucide-plus"
-        label="New match"
+        label="Nova partida"
         color="primary"
       />
     </div>
@@ -115,14 +115,14 @@ watch([statusFilter, dateFilter], () => {
     <template v-if="tab === 'planned'">
       <div class="flex flex-col gap-3 sm:flex-row">
         <USelect v-model="statusFilter" :items="statusItems" class="w-full sm:w-40" />
-        <UInput v-model="dateFilter" type="date" class="w-full sm:w-44" aria-label="Date" />
+        <UInput v-model="dateFilter" type="date" class="w-full sm:w-44" aria-label="Data" />
       </div>
 
       <div v-if="loading" class="flex flex-col gap-3">
         <USkeleton v-for="n in 4" :key="n" class="h-36 w-full rounded-xl" />
       </div>
 
-      <p v-else-if="!hasMatches" class="py-8 text-center text-muted">No matches found.</p>
+      <p v-else-if="!hasMatches" class="py-8 text-center text-muted">Nenhuma partida encontrada.</p>
 
       <ul v-else class="flex flex-col gap-3">
         <li v-for="match in matches" :key="match.id">
@@ -140,8 +140,8 @@ watch([statusFilter, dateFilter], () => {
               color="neutral"
               size="sm"
               variant="outline"
-              label="Record score"
-              :aria-label="`Record score for ${teamName(match, 0)} vs ${teamName(match, 1)}`"
+              label="Registrar placar"
+              :aria-label="`Registrar placar de ${teamName(match, 0)} x ${teamName(match, 1)}`"
             />
           </MatchScoreboard>
         </li>
@@ -158,7 +158,9 @@ watch([statusFilter, dateFilter], () => {
         <USkeleton v-for="n in 4" :key="n" class="h-36 w-full rounded-xl" />
       </div>
 
-      <p v-else-if="!hasHistory" class="py-8 text-center text-muted">No finished matches yet.</p>
+      <p v-else-if="!hasHistory" class="py-8 text-center text-muted">
+        Nenhuma partida encerrada ainda.
+      </p>
 
       <ul v-else class="flex flex-col gap-3">
         <li v-for="entry in history" :key="entry.id">

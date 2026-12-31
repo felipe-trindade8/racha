@@ -13,9 +13,9 @@ async function login(page: Page) {
   await page.goto('/login')
   await page.waitForLoadState('networkidle')
 
-  await page.getByLabel('Email').fill(ADMIN_EMAIL)
-  await page.getByLabel('Password').fill(ADMIN_PASSWORD)
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByLabel('E-mail').fill(ADMIN_EMAIL)
+  await page.getByLabel('Senha').fill(ADMIN_PASSWORD)
+  await page.getByRole('button', { name: 'Entrar' }).click()
 }
 
 test('redirects unauthenticated visitors to the login page', async ({ page }) => {
@@ -28,9 +28,9 @@ test('logs in, lands on home and logs out', async ({ page }) => {
   await login(page)
 
   await expect(page).toHaveURL(/\/$/)
-  await expect(page.getByRole('heading', { name: /Welcome/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Olá/ })).toBeVisible()
 
-  await page.getByRole('button', { name: 'Logout' }).click()
+  await page.getByRole('button', { name: 'Sair' }).click()
 
   await expect(page).toHaveURL(/\/login$/)
 })
@@ -38,8 +38,8 @@ test('logs in, lands on home and logs out', async ({ page }) => {
 test('lets an administrator open the admin area', async ({ page }) => {
   await login(page)
 
-  await page.getByRole('link', { name: 'Admin area' }).click()
+  await page.getByRole('link', { name: 'Administração' }).click()
 
   await expect(page).toHaveURL(/\/admin$/)
-  await expect(page.getByRole('heading', { name: 'Admin area' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Administração' })).toBeVisible()
 })

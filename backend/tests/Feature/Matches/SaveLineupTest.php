@@ -118,7 +118,7 @@ it('rejects players who cannot be added', function (Closure $player): void {
     'overdue' => function (): Player {
         $player = availablePlayer();
         FinancialTransaction::factory()->income()->forPlayer($player)
-            ->create(['description' => 'Monthly payment 2020-01']);
+            ->create(['description' => 'Mensalidade 2020-01']);
 
         return $player;
     },

@@ -54,7 +54,7 @@ class UpdateFinancialTransactionRequest extends FormRequest
             if ($transaction instanceof FinancialTransaction && $transaction->status === FinancialTransactionStatusEnum::Paid) {
                 $validator->errors()->add(
                     'status',
-                    'A paid transaction cannot be edited. Reopen it before editing.',
+                    __('A paid transaction cannot be edited. Reopen it before editing.'),
                 );
             }
         });
