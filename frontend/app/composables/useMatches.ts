@@ -87,6 +87,11 @@ export function useMatches() {
     })
   }
 
+  /** Fetch the match sheet, a PDF file, without touching the list. */
+  function fetchSheet(id: number) {
+    return run(() => service.sheet(id))
+  }
+
   /** Save a match's notes and replace it in the current list when present. */
   function saveNotes(id: number, notes: string | null) {
     return run(async () => {
@@ -171,6 +176,7 @@ export function useMatches() {
     fetchHistory,
     create,
     update,
+    fetchSheet,
     saveNotes,
     score,
     cancel,

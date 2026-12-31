@@ -36,6 +36,7 @@ const isAdmin = ref(false)
 mockNuxtImport('useMatches', () => () => ({
   fetchOne: fetchMatch,
   generateTeams,
+  fetchSheet,
   cancel,
   reopen,
   loading: ref(false),
@@ -52,7 +53,12 @@ mockNuxtImport('usePlayers', () => () => ({
 mockNuxtImport('useAttendance', () => () => ({ attendances, saving, error, fetchList, confirm }))
 mockNuxtImport('useAuth', () => () => ({ user, isAuthenticated, isAdmin, fetchUser: vi.fn() }))
 const query = ref<{ tab?: string }>({})
-const { navigateTo } = vi.hoisted(() => ({ navigateTo: vi.fn() }))
+const { navigateTo, saveFile, fetchSheet } = vi.hoisted(() => ({
+  navigateTo: vi.fn(),
+  saveFile: vi.fn(),
+  fetchSheet: vi.fn(),
+}))
+mockNuxtImport('saveFile', () => saveFile)
 mockNuxtImport('useRoute', () => () => ({
   params: { id: '7' },
   get query() {
@@ -317,6 +323,21 @@ describe('match detail page', () => {
 
     expect(reopen).toHaveBeenCalledWith(7)
     expect(button('Cancelar partida')).toBeDefined()
+  })
+
+  it('saves the sheet as a PDF for administrators', async () => {
+    const sheet = new Blob(['%PDF-'])
+    fetchSheet.mockResolvedValue(sheet)
+    const button = (wrapper: VueWrapper) =>
+      wrapper.findAll('button').find((b) => b.text() === 'Salvar súmula em PDF')
+    expect(button(await mountSuspended(MatchPage))).toBeUndefined()
+
+    isAdmin.value = true
+    await button(await mountSuspended(MatchPage))!.trigger('click')
+    await flushPromises()
+
+    expect(fetchSheet).toHaveBeenCalledWith(7)
+    expect(saveFile).toHaveBeenCalledWith(sheet, 'sumula-2026-07-11.pdf')
   })
 
   it('does not offer cancelling to players or on a finished match', async () => {

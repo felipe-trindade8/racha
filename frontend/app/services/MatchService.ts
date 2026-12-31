@@ -48,6 +48,11 @@ export class MatchService extends BaseService<MatchType> {
     return super.update(id, payload)
   }
 
+  /** Fetch the match sheet, a PDF file. */
+  sheet(id: number) {
+    return this.client<Blob>(`${this.resource}/${id}/sheet`, { responseType: 'blob' })
+  }
+
   /** Replace a match's notes; null clears them. */
   saveNotes(id: number, notes: string | null) {
     return this.client<Resource<MatchType>>(`${this.resource}/${id}/notes`, {

@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 
 // Credentials seeded by the backend DatabaseSeeder (admin@example.com).
@@ -75,4 +76,11 @@ test('an administrator generates balanced teams and makes the half-time substitu
   await expect(
     page.getByRole('region', { name: 'Fora dos times' }).getByRole('listitem'),
   ).toHaveCount(0)
+
+  // The sheet for the field, already filled in.
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Salvar súmula em PDF' }).click()
+  const file = await download
+  expect(file.suggestedFilename()).toBe('sumula-2099-01-10.pdf')
+  expect((await readFile(await file.path())).subarray(0, 5).toString()).toBe('%PDF-')
 })
