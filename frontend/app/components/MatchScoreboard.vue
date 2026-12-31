@@ -79,7 +79,7 @@ const formattedDate = computed(() =>
 
       <p
         v-if="status === MatchStatus.Finished"
-        class="text-3xl font-bold whitespace-nowrap tabular-nums"
+        class="font-display text-4xl font-bold whitespace-nowrap tabular-nums"
       >
         {{ home?.result ?? '–' }} – {{ away?.result ?? '–' }}
       </p>

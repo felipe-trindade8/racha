@@ -109,7 +109,7 @@ async function onArrival(attendance: AttendanceType, arrival: AttendanceArrival)
         variant="ghost"
         aria-label="Voltar para as partidas"
       />
-      <h1 class="text-2xl font-semibold text-default">Partida</h1>
+      <h1 class="text-3xl font-bold text-highlighted">Partida</h1>
     </div>
 
     <UAlert
@@ -157,7 +157,7 @@ async function onArrival(attendance: AttendanceType, arrival: AttendanceArrival)
       </div>
 
       <section class="flex flex-col gap-3">
-        <h2 class="text-lg font-semibold text-default">Times</h2>
+        <h2 class="text-2xl font-bold text-highlighted">Times</h2>
         <LineupBoard
           :match-id="match.id"
           :teams="match.teams"
@@ -206,7 +206,7 @@ async function onArrival(attendance: AttendanceType, arrival: AttendanceArrival)
       />
 
       <section v-if="player && isPlanned" class="flex flex-col gap-3">
-        <h2 class="text-lg font-semibold text-default">Sua presença</h2>
+        <h2 class="text-2xl font-bold text-highlighted">Sua presença</h2>
         <AttendanceConfirm
           :current="ownStatus"
           :saving="saving"
@@ -218,7 +218,7 @@ async function onArrival(attendance: AttendanceType, arrival: AttendanceArrival)
       </section>
 
       <section class="flex flex-col gap-3">
-        <h2 class="text-lg font-semibold text-default">Lista de presença</h2>
+        <h2 class="text-2xl font-bold text-highlighted">Lista de presença</h2>
         <p v-if="isAdmin && isPlanned" class="text-sm text-muted">
           Registre as respostas que os jogadores deram por fora. Depois das 12h do dia da partida
           elas entram como atraso; volte para “No horário” quem respondeu a tempo. Atrasados começam

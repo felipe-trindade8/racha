@@ -39,7 +39,6 @@ test('an administrator opens the reports and filters them by month', async ({ pa
   await page.getByRole('button', { name: 'Entrar' }).click()
   await expect(page).toHaveURL(/\/$/)
 
-  await page.goto('/admin')
   await page.getByRole('link', { name: 'Relatórios' }).click()
   await expect(page.getByRole('heading', { name: 'Relatórios' })).toBeVisible()
   await expect(page.getByText('Atrasado', { exact: true }).first()).toBeVisible()

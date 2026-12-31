@@ -20,6 +20,11 @@ export default defineNuxtConfig({
     },
   },
 
+  // The administrator areas are all in the menu; the old hub has no page.
+  routeRules: {
+    '/admin': { redirect: '/' },
+  },
+
   // Universal (SSR) mode is intentional — see docs/architecture.md.
   ssr: true,
 

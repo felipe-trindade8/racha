@@ -70,7 +70,7 @@ async function onReopen() {
         variant="ghost"
         aria-label="Voltar para as partidas"
       />
-      <h1 class="text-2xl font-semibold text-default">Registrar placar</h1>
+      <h1 class="text-3xl font-bold text-highlighted">Registrar placar</h1>
     </div>
 
     <UAlert

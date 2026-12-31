@@ -76,7 +76,7 @@ async function onSaveLogin(payload: PlayerLoginPayload) {
         variant="ghost"
         aria-label="Voltar para os jogadores"
       />
-      <h1 class="text-2xl font-semibold text-default">Editar jogador</h1>
+      <h1 class="text-3xl font-bold text-highlighted">Editar jogador</h1>
     </div>
 
     <UAlert

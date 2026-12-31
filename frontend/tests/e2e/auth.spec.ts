@@ -34,12 +34,3 @@ test('logs in, lands on home and logs out', async ({ page }) => {
 
   await expect(page).toHaveURL(/\/login$/)
 })
-
-test('lets an administrator open the admin area', async ({ page }) => {
-  await login(page)
-
-  await page.getByRole('link', { name: 'Administração' }).click()
-
-  await expect(page).toHaveURL(/\/admin$/)
-  await expect(page.getByRole('heading', { name: 'Administração' })).toBeVisible()
-})

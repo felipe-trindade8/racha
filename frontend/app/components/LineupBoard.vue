@@ -357,7 +357,7 @@ async function onSave() {
 
     <div
       v-if="editable && isDirty"
-      class="sticky bottom-3 z-10 flex items-center justify-between gap-3 rounded-lg border border-default bg-default p-3 shadow-lg"
+      class="sticky bottom-20 z-10 lg:bottom-3 flex items-center justify-between gap-3 rounded-lg border border-default bg-default p-3 shadow-lg"
     >
       <span class="text-sm font-medium text-default">Escalação não salva</span>
       <span class="flex gap-2">

@@ -41,7 +41,7 @@ async function onSubmit(payload: MatchPayload) {
         variant="ghost"
         aria-label="Voltar para as partidas"
       />
-      <h1 class="text-2xl font-semibold text-default">Nova partida</h1>
+      <h1 class="text-3xl font-bold text-highlighted">Nova partida</h1>
     </div>
 
     <MatchForm
