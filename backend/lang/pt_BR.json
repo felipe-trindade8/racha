@@ -6,7 +6,7 @@
     "A paid transaction cannot be edited. Reopen it before editing.": "Não é possível editar um lançamento pago. Reabra o lançamento antes.",
     "A player cannot be rostered more than once in a match.": "Um jogador não pode ser escalado mais de uma vez na mesma partida.",
     "A team cannot have more than :max starters.": "Um time não pode ter mais de :max titulares.",
-    "At least two available players are needed to generate the teams.": "É preciso ter pelo menos dois jogadores disponíveis para gerar os times.",
+    "At least two available players are needed to generate the teams.": "É preciso ter pelo menos dois jogadores confirmados para gerar os times.",
     "Attendance cannot be changed on a finished or cancelled match.": "Não é possível alterar a presença de uma partida encerrada ou cancelada.",
     "Each substitution must replace a starter with a bench player of the same team.": "Cada substituição deve trocar um titular por um reserva do mesmo time.",
     "Invalid credentials.": "E-mail ou senha incorretos.",
