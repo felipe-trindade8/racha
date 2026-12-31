@@ -39,6 +39,11 @@ curl http://localhost:8000/api/v1/health
 
 The API documentation (Swagger UI) is at http://localhost:8000/api/documentation.
 
+### Opening it on a phone
+
+With the phone on the same Wi-Fi, open `http://<computer-name>.local:3000`, or
+use the computer's IP address in place of the name.
+
 ### Everyday commands
 
 ```bash
