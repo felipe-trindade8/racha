@@ -43,8 +43,7 @@ test('an administrator creates a match, records the score, and sees it in histor
 }) => {
   await login(page)
 
-  // Create a planned match. Two team names are enough; rosters are optional and
-  // the score does not require them.
+  // Create a planned match; the score does not require any player.
   const stamp = Date.now()
   const teamA = `Reds ${stamp}`
   const teamB = `Blues ${stamp}`
@@ -59,8 +58,9 @@ test('an administrator creates a match, records the score, and sees it in histor
   await page.getByLabel('Nome do time 2').fill(teamB)
   await page.getByRole('button', { name: 'Criar partida' }).click()
 
-  // Back on the list; the new planned match is shown.
-  await expect(page).toHaveURL(/\/matches$/)
+  // The new match opens, and the list shows it as planned.
+  await expect(page).toHaveURL(/\/matches\/\d+$/)
+  await page.goto('/matches')
   await page.waitForLoadState('networkidle')
   const card = page.locator('li', { hasText: teamA })
   await expect(card).toBeVisible()
@@ -104,8 +104,7 @@ test('an administrator cancels a match and reopens it', async ({ page }) => {
   await page.waitForLoadState('networkidle')
   await page.getByLabel('Nome do time 1').fill(teamA)
   await page.getByRole('button', { name: 'Criar partida' }).click()
-  await expect(page).toHaveURL(/\/matches$/)
-  await page.getByRole('link', { name: teamA, exact: false }).first().click()
+  await expect(page).toHaveURL(/\/matches\/\d+$/)
   await page.waitForLoadState('networkidle')
 
   await page.getByRole('button', { name: 'Cancelar partida' }).click()

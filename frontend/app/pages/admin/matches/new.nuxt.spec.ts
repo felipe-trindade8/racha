@@ -4,30 +4,20 @@ import { flushPromises } from '@vue/test-utils'
 import { ref } from 'vue'
 import NewMatchPage from './new.vue'
 import MatchForm from '~/components/MatchForm.vue'
-import type { Player, Position } from '~/types/player'
 import { MatchStatus, type MatchPayload, type MatchType } from '~/types/match'
 
-const players = ref<Player[]>([])
-const positions = ref<Position[]>([])
 const loading = ref(false)
-const { fetchList, ensureLoaded, create, navigateTo } = vi.hoisted(() => ({
-  fetchList: vi.fn().mockResolvedValue(undefined),
-  ensureLoaded: vi.fn().mockResolvedValue(undefined),
+const { create, navigateTo } = vi.hoisted(() => ({
   create: vi.fn(),
   navigateTo: vi.fn(),
 }))
 
-mockNuxtImport('usePlayers', () => () => ({ players, fetchList }))
-mockNuxtImport('usePositions', () => () => ({ positions, ensureLoaded }))
 mockNuxtImport('useMatches', () => () => ({ create, loading }))
 mockNuxtImport('navigateTo', () => navigateTo)
 
 const payload: MatchPayload = {
   date: '2026-07-11',
-  teams: [
-    { team_name: 'Reds', players: [{ player_id: 1, position_id: null, is_starter: false }] },
-    { team_name: 'Blues', players: [{ player_id: 2, position_id: null, is_starter: false }] },
-  ],
+  teams: [{ team_name: 'Reds' }, { team_name: 'Blues' }],
 }
 
 const created: MatchType = {
@@ -46,11 +36,9 @@ describe('new match page', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     loading.value = false
-    players.value = []
-    positions.value = []
   })
 
-  it('creates the match and navigates to the list on success', async () => {
+  it('creates the match and opens it on success', async () => {
     create.mockResolvedValue(created)
     const wrapper = await mountSuspended(NewMatchPage)
 
@@ -58,7 +46,7 @@ describe('new match page', () => {
     await flushPromises()
 
     expect(create).toHaveBeenCalledWith(payload)
-    expect(navigateTo).toHaveBeenCalledWith('/matches')
+    expect(navigateTo).toHaveBeenCalledWith('/matches/1')
   })
 
   it('surfaces a server validation error without navigating', async () => {

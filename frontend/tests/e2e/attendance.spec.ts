@@ -29,7 +29,7 @@ test('a player confirms attendance, appears in the list and can change status', 
   await page.getByLabel('Nome do time 1').fill(teamA)
   await page.getByLabel('Nome do time 2').fill('Whites')
   await page.getByRole('button', { name: 'Criar partida' }).click()
-  await expect(page).toHaveURL(/\/matches$/)
+  await expect(page).toHaveURL(/\/matches\/\d+$/)
   await page.getByRole('button', { name: 'Sair' }).click()
   await expect(page).toHaveURL(/\/login$/)
 
@@ -62,8 +62,6 @@ test('an administrator records and corrects the answer of a player', async ({ pa
   await page.getByLabel('Data').fill('2099-01-03')
   await page.getByLabel('Nome do time 1').fill(teamA)
   await page.getByRole('button', { name: 'Criar partida' }).click()
-  await expect(page).toHaveURL(/\/matches$/)
-  await page.getByRole('link', { name: `${teamA} x Vermelho`, exact: true }).click()
   await expect(page).toHaveURL(/\/matches\/\d+$/)
   await page.waitForLoadState('networkidle')
 
