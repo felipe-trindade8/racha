@@ -29,6 +29,15 @@ describe('PlayerCard', () => {
     expect(wrapper.find('dl').exists()).toBe(false)
   })
 
+  it('shows the shirt number when there is one', async () => {
+    const wrapper = await mountSuspended(PlayerCard, { props: { player } })
+    expect(wrapper.text()).not.toMatch(/^\d/)
+    expect(wrapper.find('[aria-label^="Camisa"]').exists()).toBe(false)
+
+    await wrapper.setProps({ player: { ...player, shirtNumber: 10 } })
+    expect(wrapper.get('[aria-label="Camisa 10"]').text()).toBe('10')
+  })
+
   it('shows the rating and numbers when asked to', async () => {
     const stats = { matches: 4, wins: 2, draws: 1, losses: 1, averageRating: null }
     const wrapper = await mountSuspended(PlayerCard, { props: { player, stats, showRating: true } })

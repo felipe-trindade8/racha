@@ -28,6 +28,8 @@ export interface Player {
   id: number
   name: string
   nickname: string | null
+  /** 1–99; may repeat between players. */
+  shirtNumber?: number | null
   rating: number
   status: PlayerStatus
   isGuest: boolean
@@ -43,6 +45,7 @@ export interface Player {
 export type PlayerPayload = {
   name: string
   nickname?: string | null
+  shirt_number?: number | null
   rating: number
   status?: PlayerStatus
   is_guest?: boolean
@@ -70,6 +73,7 @@ export type PlayerLoginPayload = {
 export type PlayerQuery = {
   status?: PlayerStatus
   search?: string
+  shirt_number?: number
   per_page?: number
   page?: number
 }

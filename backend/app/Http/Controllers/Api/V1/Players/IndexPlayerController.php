@@ -21,6 +21,7 @@ class IndexPlayerController extends Controller
      * @response array{data: list<PlayerResource>, meta: array{current_page: int, per_page: int, total: int, last_page: int}}
      */
     #[QueryParameter('search', description: 'Matches the name or nickname.', type: 'string')]
+    #[QueryParameter('shirt_number', description: 'Only the players wearing this number.', type: 'integer')]
     public function __invoke(Request $request): JsonResponse
     {
         Gate::authorize('viewAny', Player::class);
@@ -30,7 +31,12 @@ class IndexPlayerController extends Controller
         $search = $request->string('search')->trim();
 
         $perPage = $request->integer('per_page', 15);
-        $players = $this->playerService->paginate($perPage, $status, $search);
+        $players = $this->playerService->paginate(
+            $perPage,
+            $status,
+            $search,
+            shirtNumber: $request->filled('shirt_number') ? $request->integer('shirt_number') : null,
+        );
 
         $players->through(fn (Player $player): PlayerResource => new PlayerResource($player));
 

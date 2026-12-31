@@ -124,6 +124,7 @@ function shirt(id: number) {
   const player = players.value.get(id)
   return {
     name: playerName(id),
+    number: player?.shirtNumber,
     guest: player?.isGuest,
     badge: props.showRatings ? (entries.value.get(id)?.gameRating ?? player?.rating) : null,
     substitution: isDirty.value ? null : substitutions.value.get(id),

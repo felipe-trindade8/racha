@@ -199,4 +199,19 @@ describe('LineupBoard', () => {
     expect(wrapper.find('button[aria-label="Davi, ATA"]').exists()).toBe(true)
     expect(wrapper.emitted('saved')).toBeUndefined()
   })
+
+  it('shows the shirt number next to the position', async () => {
+    const ana = entry(1, 'Ana', 0)
+    const wrapper = await mount({
+      teams: [
+        { ...teams[0]!, players: [{ ...ana, player: { ...ana.player!, shirtNumber: 99 } }] },
+        teams[1]!,
+      ],
+    })
+
+    const shirts = wrapper.findAllComponents({ name: 'PlayerShirt' })
+    const text = (name: string) => shirts.find((s) => s.props('name') === name)!.text()
+    expect(text('Ana')).toMatch(/99\s*GOL/)
+    expect(text('Caio')).not.toMatch(/\d/)
+  })
 })

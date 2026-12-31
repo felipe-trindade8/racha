@@ -25,6 +25,7 @@ class PlayerResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'nickname' => $this->nickname,
+            'shirtNumber' => $this->shirt_number,
             'rating' => $this->rating,
             'status' => $this->status,
             'isGuest' => $this->is_guest,

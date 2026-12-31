@@ -13,10 +13,14 @@ const ensureLoaded = vi.fn().mockResolvedValue(undefined)
 
 mockNuxtImport('usePositions', () => () => ({ positions, ensureLoaded }))
 
+const { fetchByShirtNumber } = vi.hoisted(() => ({ fetchByShirtNumber: vi.fn() }))
+mockNuxtImport('usePlayers', () => () => ({ fetchByShirtNumber }))
+
 const player: Player = {
   id: 7,
   name: 'Marcos Cafu',
   nickname: 'Cafu',
+  shirtNumber: 2,
   rating: 4,
   status: PlayerStatus.Active,
   isGuest: false,
@@ -30,6 +34,7 @@ const player: Player = {
 describe('PlayerForm', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    fetchByShirtNumber.mockResolvedValue([])
   })
 
   it('loads the positions reference data on mount', async () => {
@@ -66,6 +71,7 @@ describe('PlayerForm', () => {
     expect(emitted![0]![0]).toEqual({
       name: 'Marcos Cafu',
       nickname: 'Cafu',
+      shirt_number: 2,
       phone: '+55 11 99999-0000',
       position_ids: [2],
       rating: 4,
@@ -125,5 +131,38 @@ describe('PlayerForm', () => {
     await flushPromises()
 
     expect(wrapper.emitted('submit')![0]![0]).toMatchObject({ is_guest: true })
+  })
+
+  it('warns about a repeated shirt number and still saves it', async () => {
+    fetchByShirtNumber.mockImplementation(async (number: number) =>
+      number === 10 ? [player, { ...player, id: 8, name: 'Rivaldo' }] : [player],
+    )
+    const wrapper = await mountSuspended(PlayerForm, { props: { initialValues: player } })
+    await flushPromises()
+    expect(wrapper.text()).not.toContain('Também é o número')
+
+    await wrapper.get('input[name="shirt_number"]').setValue('10')
+    await flushPromises()
+    expect(wrapper.get('[role="status"]').text()).toBe('Também é o número de Rivaldo.')
+
+    await wrapper.find('form').trigger('submit.prevent')
+    await flushPromises()
+    expect(wrapper.emitted('submit')![0]![0]).toMatchObject({ shirt_number: 10 })
+  })
+
+  it('rejects an invalid shirt number and accepts none', async () => {
+    const wrapper = await mountSuspended(PlayerForm, { props: { initialValues: player } })
+    const input = wrapper.get('input[name="shirt_number"]')
+
+    await input.setValue('0')
+    await wrapper.find('form').trigger('submit.prevent')
+    await flushPromises()
+    expect(wrapper.text()).toContain('Use um número de 1 a 99.')
+    expect(wrapper.emitted('submit')).toBeUndefined()
+
+    await input.setValue('')
+    await wrapper.find('form').trigger('submit.prevent')
+    await flushPromises()
+    expect(wrapper.emitted('submit')![0]![0]).toMatchObject({ shirt_number: null })
   })
 })

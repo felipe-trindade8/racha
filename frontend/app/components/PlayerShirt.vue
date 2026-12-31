@@ -9,13 +9,22 @@ withDefaults(
   defineProps<{
     name: string
     color?: 'home' | 'away' | 'goalkeeper' | 'neutral'
+    /** The player's number, above the label. */
+    number?: number | null
     label?: string
     badge?: string | number | null
     guest?: boolean
     /** Leaves or enters at half time. */
     substitution?: 'in' | 'out' | null
   }>(),
-  { color: 'neutral', label: undefined, badge: null, guest: false, substitution: null },
+  {
+    color: 'neutral',
+    number: null,
+    label: undefined,
+    badge: null,
+    guest: false,
+    substitution: null,
+  },
 )
 
 const shirtColor = {
@@ -39,10 +48,11 @@ const shirtColor = {
         />
       </svg>
       <span
-        v-if="label"
-        class="absolute inset-0 flex items-center justify-center pt-1 text-[0.625rem] font-bold text-white"
+        v-if="number || label"
+        class="absolute inset-0 flex flex-col items-center justify-center pt-1 text-[0.625rem] font-bold text-white"
       >
-        {{ label }}
+        <span v-if="number" class="text-base leading-4 tabular-nums">{{ number }}</span>
+        <span v-if="label" :class="{ 'leading-3': number }">{{ label }}</span>
       </span>
       <span
         v-if="badge != null"

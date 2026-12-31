@@ -21,8 +21,8 @@ class UpdatePlayerRequest extends FormRequest
      *
      * Every field is optional so the request supports partial updates; the
      * constraints still apply to any field that is present. Players edit their
-     * own record, but the rating, status, guest flag and joining date are
-     * administrator-only, like the status transition.
+     * own record, but the shirt number, rating, status, guest flag and joining
+     * date are administrator-only, like the status transition.
      *
      * @return array<string, array<int, mixed>>
      */
@@ -33,6 +33,7 @@ class UpdatePlayerRequest extends FormRequest
         return [
             'name' => ['sometimes', 'required', 'string', 'max:255'],
             'nickname' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'shirt_number' => ['sometimes', $adminOnly, 'nullable', 'integer', 'between:1,99'],
             'rating' => ['sometimes', $adminOnly, 'required', 'integer', 'between:1,5'],
             'status' => ['sometimes', $adminOnly, 'required', Rule::enum(PlayerStatusEnum::class)],
             'is_guest' => ['sometimes', $adminOnly, 'boolean'],

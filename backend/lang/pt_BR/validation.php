@@ -188,6 +188,7 @@ return [
         'players.*.second_half' => '2º tempo',
         'rating' => 'nota',
         'search' => 'busca',
+        'shirt_number' => 'número da camisa',
         'status' => 'status',
         'substitutions' => 'substituições',
         'substitutions.*.player_in_id' => 'jogador que entra',
