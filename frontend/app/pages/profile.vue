@@ -50,7 +50,7 @@ async function onSubmit(payload: PlayerPayload) {
 
 <template>
   <div class="mx-auto flex max-w-2xl flex-col gap-4">
-    <h1 class="text-2xl font-semibold text-default">Meu perfil</h1>
+    <h1 class="text-3xl font-bold text-highlighted">Meu perfil</h1>
 
     <UAlert
       v-if="playerId === null"

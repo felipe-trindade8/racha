@@ -49,7 +49,7 @@ const hasMonthly = computed(() => (summary.value?.monthly.length ?? 0) > 0)
         variant="ghost"
         aria-label="Voltar para as finanças"
       />
-      <h1 class="text-2xl font-semibold text-default">Fluxo de caixa</h1>
+      <h1 class="text-3xl font-bold text-highlighted">Fluxo de caixa</h1>
       <USelect v-model="statusFilter" :items="statusItems" class="ms-auto w-32" />
     </div>
 

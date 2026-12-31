@@ -15,6 +15,12 @@
 - Backend messages are written in English inside `__()` and translated in `backend/lang/pt_BR.json`; add new validated fields to the `attributes` of `lang/pt_BR/validation.php`.
 - Frontend texts are written in Portuguese in the components. Use the helpers in `app/utils/format.ts` for dates and amounts, and `positionLabel` for position codes.
 
+## Look
+
+- The theme (palettes, fonts, radius) is defined in `frontend/app/assets/css/main.css`, and `app.config.ts` picks the palettes. Do not hard-code colours or fonts in components.
+- Headings use the condensed display font on their own; add `font-display` to scores and big numbers.
+- New areas get an item in the menu of `app/layouts/default.vue`.
+
 ## Naming Conventions
 
 ### Backend

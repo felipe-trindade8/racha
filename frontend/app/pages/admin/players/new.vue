@@ -41,7 +41,7 @@ async function onSubmit(payload: PlayerPayload) {
         variant="ghost"
         aria-label="Voltar para os jogadores"
       />
-      <h1 class="text-2xl font-semibold text-default">Novo jogador</h1>
+      <h1 class="text-3xl font-bold text-highlighted">Novo jogador</h1>
     </div>
 
     <PlayerForm

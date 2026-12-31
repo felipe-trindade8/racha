@@ -82,7 +82,7 @@ watch(query, loadStats)
 
 <template>
   <div class="mx-auto flex max-w-2xl flex-col gap-4">
-    <h1 class="text-2xl font-semibold text-default">Relatórios</h1>
+    <h1 class="text-3xl font-bold text-highlighted">Relatórios</h1>
 
     <UTabs v-model="tab" :items="tabItems" :content="false" class="w-full" />
 

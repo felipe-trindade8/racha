@@ -91,7 +91,7 @@ watch([statusFilter, dateFilter], () => {
 <template>
   <div class="mx-auto flex max-w-2xl flex-col gap-4">
     <div class="flex items-center justify-between gap-3">
-      <h1 class="text-2xl font-semibold text-default">Partidas</h1>
+      <h1 class="text-3xl font-bold text-highlighted">Partidas</h1>
       <UButton
         v-if="isAdmin"
         to="/admin/matches/new"

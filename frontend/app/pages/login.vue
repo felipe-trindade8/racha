@@ -50,10 +50,7 @@ async function onSubmit(event: FormSubmitEvent<LoginState>) {
 <template>
   <UCard class="w-full max-w-sm">
     <template #header>
-      <div class="text-center">
-        <h1 class="text-xl font-semibold text-default">Racha</h1>
-        <p class="mt-1 text-sm text-muted">Entre na sua conta</p>
-      </div>
+      <h1 class="text-center text-2xl font-bold text-highlighted">Entre na sua conta</h1>
     </template>
 
     <UForm ref="form" :validate="validate" :state="state" class="space-y-4" @submit="onSubmit">

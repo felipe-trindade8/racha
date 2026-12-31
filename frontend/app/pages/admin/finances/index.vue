@@ -188,7 +188,7 @@ async function onGenerate(payload: MonthlyPaymentPayload) {
 <template>
   <div class="mx-auto flex max-w-2xl flex-col gap-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <h1 class="text-2xl font-semibold text-default">Finanças</h1>
+      <h1 class="text-3xl font-bold text-highlighted">Finanças</h1>
       <div class="flex flex-wrap items-center gap-2">
         <UButton
           to="/admin/finances/cash-flow"
