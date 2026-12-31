@@ -18,6 +18,8 @@ class RecordGameMatchScoreController extends Controller
     {
         $match = $this->gameMatchService->recordScore($gameMatch, $request->validated());
 
-        return ApiResponse::success(new GameMatchResource($match));
+        return ApiResponse::success(
+            new GameMatchResource($match->load(GameMatch::DETAIL_RELATIONS)),
+        );
     }
 }

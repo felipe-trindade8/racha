@@ -52,7 +52,7 @@ test('an administrator lines the teams up by mouse, touch and tap', async ({ pag
 
   await page.setViewportSize({ width: 1280, height: 1400 })
   await login(page)
-  await page.goto(`/matches/${matchId}`)
+  await page.goto(`/matches/${matchId}?tab=teams`)
   await page.waitForLoadState('networkidle')
 
   await page.getByRole('combobox', { name: 'Formação do Greens' }).click()
@@ -78,6 +78,12 @@ test('an administrator lines the teams up by mouse, touch and tap', async ({ pag
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [point] })
   }
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect(page.getByRole('button', { name: `${bia}, GOL` })).toBeVisible()
+
+  // Looking at the attendance keeps the lineup being edited; the keyboard switches too.
+  await page.getByRole('tab', { name: 'Lista de presença' }).click()
+  await expect(page.getByRole('region', { name: 'Confirmado' })).toContainText(ana)
+  await page.keyboard.press('ArrowRight')
   await expect(page.getByRole('button', { name: `${bia}, GOL` })).toBeVisible()
 
   // Tap a player, then the destination.

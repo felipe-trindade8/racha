@@ -51,7 +51,15 @@ mockNuxtImport('usePlayers', () => () => ({
 }))
 mockNuxtImport('useAttendance', () => () => ({ attendances, saving, error, fetchList, confirm }))
 mockNuxtImport('useAuth', () => () => ({ user, isAuthenticated, isAdmin, fetchUser: vi.fn() }))
-mockNuxtImport('useRoute', () => () => ({ params: { id: '7' } }))
+const query = ref<{ tab?: string }>({})
+const { navigateTo } = vi.hoisted(() => ({ navigateTo: vi.fn() }))
+mockNuxtImport('useRoute', () => () => ({
+  params: { id: '7' },
+  get query() {
+    return query.value
+  },
+}))
+mockNuxtImport('navigateTo', () => navigateTo)
 
 function makePlayer(id: number, name: string): Player {
   return {
@@ -114,6 +122,10 @@ describe('match detail page', () => {
     error.value = null
     generateError.value = null
     isAdmin.value = false
+    query.value = {}
+    navigateTo.mockImplementation((to: { query: { tab: string } }) => {
+      query.value = to.query
+    })
     user.value = { id: 1, player_id: ana.id }
     fetchMatch.mockResolvedValue(makeMatch(MatchStatus.Planned))
     fetchPlayer.mockResolvedValue(ana)
@@ -252,7 +264,7 @@ describe('match detail page', () => {
       })),
     })
     const wrapper = await mountSuspended(MatchPage)
-    expect(wrapper.text()).not.toContain('Ana')
+    expect(wrapper.find('[aria-label="Banco do Reds"]').text()).not.toContain('Ana')
 
     await generateButton(wrapper)!.trigger('click')
     await flushPromises()
@@ -299,7 +311,6 @@ describe('match detail page', () => {
     expect(wrapper.text()).toContain('Cancelada')
     expect(wrapper.findComponent(AttendanceConfirm).exists()).toBe(false)
     expect(generateButton(wrapper)).toBeUndefined()
-    expect(wrapper.find('a[href="/admin/matches/7/score"]').exists()).toBe(false)
 
     await button('Reabrir partida')!.trigger('click')
     await flushPromises()
@@ -316,14 +327,40 @@ describe('match detail page', () => {
     expect((await mountSuspended(MatchPage)).text()).not.toContain('Cancelar partida')
   })
 
-  it('links only administrators to the score page', async () => {
-    fetchMatch.mockResolvedValue(makeMatch(MatchStatus.Finished))
+  it('opens on the attendance and gives the score tab to administrators only', async () => {
+    const openTab = (wrapper: VueWrapper) =>
+      wrapper.get('[role="tab"][aria-selected="true"]').text()
+    const tabs = (wrapper: VueWrapper) => wrapper.findAll('[role="tab"]').map((t) => t.text())
+    query.value = { tab: 'score' }
+
     const asPlayer = await mountSuspended(MatchPage)
-    expect(asPlayer.find('a[href="/admin/matches/7/score"]').exists()).toBe(false)
+    expect(tabs(asPlayer)).toEqual(['Lista de presença', 'Times'])
+    expect(openTab(asPlayer)).toBe('Lista de presença')
 
     isAdmin.value = true
     const asAdmin = await mountSuspended(MatchPage)
-    expect(asAdmin.get('a[href="/admin/matches/7/score"]').text()).toBe('Corrigir placar')
+    expect(tabs(asAdmin)).toEqual(['Lista de presença', 'Times', 'Placar'])
+    expect(openTab(asAdmin)).toBe('Placar')
+  })
+
+  it('keeps what is being edited when switching tabs', async () => {
+    isAdmin.value = true
+    query.value = { tab: 'score' }
+    const wrapper = await mountSuspended(MatchPage)
+    const open = async (label: string) => {
+      const target = wrapper.findAll('[role="tab"]').find((t) => t.text() === label)!
+      await target.trigger('mousedown', { button: 0 })
+      await flushPromises()
+    }
+    await wrapper.get('input[placeholder="Ex.: 3"]').setValue('4')
+
+    await open('Times')
+    expect(navigateTo).toHaveBeenCalledWith({ query: { tab: 'teams' } }, { replace: true })
+    expect(wrapper.get('[role="tab"][aria-selected="true"]').text()).toBe('Times')
+
+    await open('Placar')
+    const input = wrapper.get<HTMLInputElement>('input[placeholder="Ex.: 3"]')
+    expect(input.element.value).toBe('4')
   })
 
   it('surfaces a load error', async () => {

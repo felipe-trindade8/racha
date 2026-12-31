@@ -29,6 +29,17 @@ it('lets an administrator record the score and finish the match', function (): v
         ->and($match->teamB->result)->toBe('1');
 });
 
+it('answers with the rosters and substitutions, like the match detail', function (): void {
+    $match = GameMatch::factory()->withTeams()->create()->fresh();
+    $entry = TeamPlayer::factory()->forTeam($match->teamA)->starter()->create();
+
+    $this->actingAs(User::factory()->administrator()->create())
+        ->patchJson("/api/v1/matches/{$match->id}/score", ['team_a_result' => '1', 'team_b_result' => '0'])
+        ->assertOk()
+        ->assertJsonPath('data.teams.0.players.0.player.id', $entry->player_id)
+        ->assertJsonPath('data.teams.0.substitutions', []);
+});
+
 it('records optional per-player game ratings', function (): void {
     $match = GameMatch::factory()->withTeams()->create();
     $teamPlayer = TeamPlayer::factory()->forTeam($match->teamA)->create();
