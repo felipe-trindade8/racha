@@ -45,21 +45,25 @@ export function useAttendance(matchId: number) {
   }
 
   /**
-   * Confirm (or update) a player's attendance.
+   * Confirm (or update) a player's attendance, optionally with their arrival.
    *
    * The new status shows in the list immediately; the server record then
    * replaces it, or the previous state is restored when the request fails. The
    * error is captured for consumers and re-thrown so callers can react.
    */
-  async function confirm(player: Player, status: AttendanceStatus) {
+  async function confirm(player: Player, status: AttendanceStatus, arrival?: AttendanceArrival) {
     const previousList = attendances.value
     const previousMeta = meta.value
 
     saving.value = true
     error.value = null
-    upsert(optimisticRecord(player, status))
+    upsert(optimisticRecord(player, status, arrival))
     try {
-      const { data } = await service.confirm({ player_id: player.id, status })
+      const { data } = await service.confirm({
+        player_id: player.id,
+        status,
+        ...(arrival && { arrival }),
+      })
       upsert(data)
       return data
     } catch (e) {
@@ -88,9 +92,13 @@ export function useAttendance(matchId: number) {
     }
   }
 
-  function optimisticRecord(player: Player, status: AttendanceStatus): AttendanceType {
+  function optimisticRecord(
+    player: Player,
+    status: AttendanceStatus,
+    arrival?: AttendanceArrival,
+  ): AttendanceType {
     const existing = attendances.value.find((current) => current.playerId === player.id)
-    if (existing) return { ...existing, status, confirmed: true }
+    if (existing) return { ...existing, status, confirmed: true, ...(arrival && { arrival }) }
 
     const now = new Date().toISOString()
     return {
@@ -99,7 +107,7 @@ export function useAttendance(matchId: number) {
       gameMatchId: matchId,
       status,
       confirmed: true,
-      arrival: AttendanceArrival.OnTime,
+      arrival: arrival ?? AttendanceArrival.OnTime,
       player,
       createdAt: now,
       updatedAt: now,

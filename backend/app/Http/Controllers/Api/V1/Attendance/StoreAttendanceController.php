@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1\Attendance;
 
+use App\Enums\AttendanceArrivalEnum;
 use App\Enums\AttendanceStatusEnum;
 use App\Helpers\ApiResponse;
 use App\Http\Controllers\Controller;
@@ -33,6 +34,7 @@ class StoreAttendanceController extends Controller
             $player,
             $gameMatch,
             AttendanceStatusEnum::from($data['status']),
+            isset($data['arrival']) ? AttendanceArrivalEnum::from($data['arrival']) : null,
         );
 
         return ApiResponse::success(

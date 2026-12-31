@@ -151,7 +151,7 @@ describe('match detail page', () => {
     wrapper.findComponent(AttendanceConfirm).vm.$emit('confirm', AttendanceStatus.Injured)
     await flushPromises()
 
-    expect(confirm).toHaveBeenCalledWith(ana, AttendanceStatus.Injured)
+    expect(confirm).toHaveBeenCalledWith(ana, AttendanceStatus.Injured, undefined)
   })
 
   it('highlights the own current status', async () => {
@@ -199,7 +199,7 @@ describe('match detail page', () => {
 
     list.vm.$emit('answer', bia, AttendanceStatus.Missing)
     await flushPromises()
-    expect(confirm).toHaveBeenCalledWith(bia, AttendanceStatus.Missing)
+    expect(confirm).toHaveBeenCalledWith(bia, AttendanceStatus.Missing, undefined)
   })
 
   it('does not load the other players for a player', async () => {

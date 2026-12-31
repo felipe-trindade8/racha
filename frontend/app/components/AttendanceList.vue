@@ -7,9 +7,10 @@
  * Guests, late players, no-shows and, when the API reveals it, overdue monthly payments
  * are flagged.
  *
- * When `editable`, for administrators, the `unanswered` players come first, a
- * select on every player records or corrects their answer, and another one on the
- * available players marks how each one turned up.
+ * When `editable`, for administrators, the `unanswered` players come first, with a
+ * button for each arrival, which also confirms them. A select on every player
+ * records or corrects their answer, and another one on the confirmed players
+ * corrects how each one turned up.
  */
 import { AttendanceArrival, AttendanceStatus, type AttendanceType } from '~/types/attendance'
 import type { Player } from '~/types/player'
@@ -25,15 +26,17 @@ const props = withDefaults(
 )
 
 const emit = defineEmits<{
-  answer: [player: Player, status: AttendanceStatus]
+  answer: [player: Player, status: AttendanceStatus, arrival?: AttendanceArrival]
   arrival: [attendance: AttendanceType, arrival: AttendanceArrival]
 }>()
 
 const arrivals = [
-  { label: 'No horário', value: AttendanceArrival.OnTime },
-  { label: 'Atrasado', value: AttendanceArrival.Late },
-  { label: 'Faltou', value: AttendanceArrival.Absent },
-]
+  { label: 'No horário', value: AttendanceArrival.OnTime, color: 'success' },
+  { label: 'Atrasado', value: AttendanceArrival.Late, color: 'warning' },
+  { label: 'Faltou', value: AttendanceArrival.Absent, color: 'error' },
+] as const
+
+const arrivalOptions = arrivals.map(({ label, value }) => ({ label, value }))
 
 function arrivalLabel(arrival: AttendanceArrival) {
   return arrivals.find(({ value }) => value === arrival)?.label
@@ -72,21 +75,32 @@ const groups = computed(() =>
         <li
           v-for="player in unanswered"
           :key="player.id"
-          class="flex items-center justify-between gap-2 px-3 py-2 text-default"
+          class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-default"
         >
           <span class="truncate">
             {{ player.name }}
             <span v-if="player.nickname" class="text-sm text-muted">({{ player.nickname }})</span>
           </span>
-          <span class="flex shrink-0 items-center gap-2">
+          <span class="flex flex-wrap items-center gap-1.5">
             <UBadge v-if="player.isGuest" color="info" variant="subtle">Convidado</UBadge>
+            <UButton
+              v-for="{ label, value, color } in arrivals"
+              :key="value"
+              :label="label"
+              :color="color"
+              :disabled="saving"
+              variant="subtle"
+              size="sm"
+              :aria-label="`${label}: ${player.name}`"
+              @click="emit('answer', player, AttendanceStatus.Available, value)"
+            />
             <USelect
               :model-value="undefined"
               :items="answers"
               :disabled="saving"
-              placeholder="Resposta"
+              placeholder="Outra"
               size="sm"
-              class="w-32 shrink-0"
+              class="w-24 shrink-0"
               :aria-label="`Resposta de ${player.name}`"
               @update:model-value="emit('answer', player, $event)"
             />
@@ -142,7 +156,7 @@ const groups = computed(() =>
               <USelect
                 v-if="editable"
                 :model-value="attendance.arrival"
-                :items="arrivals"
+                :items="arrivalOptions"
                 :disabled="saving"
                 size="sm"
                 class="w-28"

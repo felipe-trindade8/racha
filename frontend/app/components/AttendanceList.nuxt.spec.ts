@@ -111,6 +111,21 @@ describe('AttendanceList', () => {
     ])
   })
 
+  it('confirms an unanswered player with the arrival in one click', async () => {
+    const { player: bia } = makeAttendance(2, 'Bia')
+    const wrapper = await mountSuspended(AttendanceList, {
+      props: { attendances: [], unanswered: [bia], editable: true },
+    })
+
+    await wrapper.get('[aria-label="No horário: Bia"]').trigger('click')
+    await wrapper.get('[aria-label="Faltou: Bia"]').trigger('click')
+
+    expect(wrapper.emitted('answer')).toEqual([
+      [bia, AttendanceStatus.Available, AttendanceArrival.OnTime],
+      [bia, AttendanceStatus.Available, AttendanceArrival.Absent],
+    ])
+  })
+
   it('hides the unanswered players unless editable', async () => {
     const wrapper = await mountSuspended(AttendanceList, {
       props: { attendances: [], unanswered: [makeAttendance(1, 'Ana').player] },
