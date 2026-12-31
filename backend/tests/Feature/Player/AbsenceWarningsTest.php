@@ -90,3 +90,14 @@ it('does not warn about guests', function (): void {
 
     expect(warnedPlayerIds())->toBe([]);
 });
+
+it('counts absences from the joining date, not from when the player was registered', function (): void {
+    playWeeklyMatches($this->regular, 4);
+
+    $this->player->update(['joined_at' => '2027-01-10']);
+    expect(warnedPlayerIds())->toBe([]);
+
+    $this->player->update(['joined_at' => '2027-01-09']);
+    $this->player->forceFill(['created_at' => '2027-03-01'])->save();
+    expect(warnedPlayerIds())->toBe([$this->player->id]);
+});

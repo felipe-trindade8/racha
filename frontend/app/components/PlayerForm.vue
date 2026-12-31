@@ -4,7 +4,7 @@
  *
  * A single reusable form shared by the admin create/edit pages and the player
  * self-edit profile page. In `restricted` mode (a player editing their own
- * record) the rating, status and guest fields are hidden, so players can only edit
+ * record) the rating, status, guest and joining date fields are hidden, so players can only edit
  * their own profile fields; the backend enforces the same rule via PlayerPolicy.
  *
  * The component owns client-side validation and surfaces server errors from the
@@ -42,6 +42,7 @@ interface FormState {
   rating: number | undefined
   status: PlayerStatus
   isGuest: boolean
+  joinedAt: string
   phone: string
   positionIds: number[]
 }
@@ -55,6 +56,7 @@ const state = reactive<FormState>({
   rating: props.initialValues?.rating,
   status: props.initialValues?.status ?? PlayerStatus.Active,
   isGuest: props.initialValues?.isGuest ?? false,
+  joinedAt: props.initialValues?.joinedAt ?? '',
   phone: props.initialValues?.phone ?? '',
   positionIds: props.initialValues?.positions.map((position) => position.id) ?? [],
 })
@@ -118,6 +120,7 @@ function onSubmit(event: FormSubmitEvent<FormState>) {
   } else {
     payload.status = data.status
     payload.is_guest = data.isGuest
+    payload.joined_at = data.joinedAt || null
   }
 
   emit('submit', payload)
@@ -167,6 +170,15 @@ function onSubmit(event: FormSubmitEvent<FormState>) {
         label="Convidado"
         description="Não paga mensalidade e só começa jogando quando faltam jogadores do grupo."
       />
+    </UFormField>
+
+    <UFormField
+      v-if="!restricted"
+      name="joined_at"
+      label="No racha desde"
+      help="Opcional. Partidas anteriores não contam como falta. Sem a data, vale o dia do cadastro."
+    >
+      <UInput v-model="state.joinedAt" type="date" class="w-full sm:w-48" />
     </UFormField>
 
     <UFormField name="position_ids" label="Posições">

@@ -97,3 +97,32 @@ it('lets an administrator change the rating and status', function (): void {
         ->assertJsonPath('data.rating', 5)
         ->assertJsonPath('data.status', 'injured');
 });
+
+it('lets only administrators change the joining date', function (): void {
+    $player = Player::factory()->create();
+
+    $this->actingAs(User::factory()->create(['player_id' => $player->id]))
+        ->putJson("/api/v1/players/{$player->id}", ['joined_at' => '2004-05-01'])
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['joined_at']);
+
+    $this->actingAs(User::factory()->administrator()->create())
+        ->putJson("/api/v1/players/{$player->id}", ['joined_at' => '2004-05-01'])
+        ->assertOk()
+        ->assertJsonPath('data.joinedAt', '2004-05-01');
+
+    $this->putJson("/api/v1/players/{$player->id}", ['joined_at' => null])
+        ->assertOk()
+        ->assertJsonPath('data.joinedAt', null);
+});
+
+it('refuses a joining date in the future', function (): void {
+    $player = Player::factory()->create();
+    $this->actingAs(User::factory()->administrator()->create());
+
+    $this->putJson("/api/v1/players/{$player->id}", ['joined_at' => today()->addDay()->toDateString()])
+        ->assertStatus(422)
+        ->assertJsonPath('errors.joined_at.0', 'O campo data de entrada deve ser uma data igual ou anterior a hoje.');
+
+    $this->putJson("/api/v1/players/{$player->id}", ['joined_at' => today()->toDateString()])->assertOk();
+});

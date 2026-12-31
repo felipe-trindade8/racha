@@ -31,6 +31,8 @@ export interface Player {
   rating: number
   status: PlayerStatus
   isGuest: boolean
+  /** `YYYY-MM-DD`; without it, the player joined when registered. */
+  joinedAt?: string | null
   phone: string | null
   positions: Position[]
   createdAt: string
@@ -44,6 +46,7 @@ export type PlayerPayload = {
   rating: number
   status?: PlayerStatus
   is_guest?: boolean
+  joined_at?: string | null
   phone?: string | null
   position_ids?: number[]
 }

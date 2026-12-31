@@ -21,8 +21,8 @@ class UpdatePlayerRequest extends FormRequest
      *
      * Every field is optional so the request supports partial updates; the
      * constraints still apply to any field that is present. Players edit their
-     * own record, but the rating, status and guest flag are administrator-only,
-     * like the status transition.
+     * own record, but the rating, status, guest flag and joining date are
+     * administrator-only, like the status transition.
      *
      * @return array<string, array<int, mixed>>
      */
@@ -36,6 +36,7 @@ class UpdatePlayerRequest extends FormRequest
             'rating' => ['sometimes', $adminOnly, 'required', 'integer', 'between:1,5'],
             'status' => ['sometimes', $adminOnly, 'required', Rule::enum(PlayerStatusEnum::class)],
             'is_guest' => ['sometimes', $adminOnly, 'boolean'],
+            'joined_at' => ['sometimes', $adminOnly, 'nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
             'phone' => ['sometimes', 'nullable', 'string', 'max:255'],
             'position_ids' => ['sometimes', 'array'],
             'position_ids.*' => ['integer', 'distinct', 'exists:positions,id'],

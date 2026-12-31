@@ -20,6 +20,7 @@ const player: Player = {
   rating: 4,
   status: PlayerStatus.Active,
   isGuest: false,
+  joinedAt: '2004-05-01',
   phone: '+55 11 99999-0000',
   positions: [{ id: 2, code: 'DEF', name: 'Defender' }],
   createdAt: '2026-06-12T00:00:00Z',
@@ -70,6 +71,7 @@ describe('PlayerForm', () => {
       rating: 4,
       status: PlayerStatus.Active,
       is_guest: false,
+      joined_at: '2004-05-01',
     })
   })
 
@@ -84,6 +86,7 @@ describe('PlayerForm', () => {
     const payload = wrapper.emitted('submit')![0]![0]
     expect(payload).not.toHaveProperty('rating')
     expect(payload).not.toHaveProperty('status')
+    expect(payload).not.toHaveProperty('joined_at')
     expect(payload).toMatchObject({ name: 'Marcos Cafu', position_ids: [2] })
   })
 

@@ -10,6 +10,7 @@ const player: Player = {
   rating: 5,
   status: PlayerStatus.Active,
   isGuest: true,
+  joinedAt: '2004-05-01',
   phone: null,
   positions: [{ id: 2, code: 'DEF', name: 'Defender' }],
   createdAt: '2026-06-12T00:00:00Z',
@@ -23,6 +24,7 @@ describe('PlayerCard', () => {
     expect(wrapper.text()).toContain('Marcos Cafu')
     expect(wrapper.text()).toContain('DEF')
     expect(wrapper.text()).toContain('Convidado')
+    expect(wrapper.text()).toContain('Desde 01/05/2004')
     expect(wrapper.find('[aria-label="Nota 5"]').exists()).toBe(false)
     expect(wrapper.find('dl').exists()).toBe(false)
   })
