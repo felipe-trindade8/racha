@@ -55,7 +55,8 @@ it('filters by status', function (): void {
         ->assertJsonCount(4, 'data');
 });
 
-it('filters by month', function (): void {
+it('filters by month', function (string $today): void {
+    $this->travelTo($today);
     FinancialTransaction::factory()->count(2)->create(['date' => '2026-06-15']);
     FinancialTransaction::factory()->count(3)->create(['date' => '2026-07-01']);
 
@@ -63,7 +64,7 @@ it('filters by month', function (): void {
         ->getJson('/api/v1/financial-transactions?month=2026-06')
         ->assertOk()
         ->assertJsonCount(2, 'data');
-});
+})->with(['2026-12-15', '2026-12-31']);
 
 it('filters by player', function (): void {
     $player = Player::factory()->create();

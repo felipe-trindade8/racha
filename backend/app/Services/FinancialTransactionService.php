@@ -58,7 +58,7 @@ class FinancialTransactionService
             ->when($status !== null, fn ($query) => $query->where('status', $status))
             ->when($playerId !== null, fn ($query) => $query->where('player_id', $playerId))
             ->when($month !== null && $month !== '', function ($query) use ($month): void {
-                $start = CarbonImmutable::createFromFormat('Y-m', $month)->startOfMonth();
+                $start = CarbonImmutable::createFromFormat('!Y-m', $month)->startOfMonth();
 
                 $query->whereBetween('date', [$start, $start->endOfMonth()]);
             })
@@ -90,8 +90,8 @@ class FinancialTransactionService
         $transactions = FinancialTransaction::query()
             ->select(['type', 'amount', 'date'])
             ->when($status !== null, fn ($query) => $query->where('status', $status))
-            ->when($from !== null, fn ($query) => $query->whereDate('date', '>=', CarbonImmutable::createFromFormat('Y-m', $from)->startOfMonth()))
-            ->when($to !== null, fn ($query) => $query->whereDate('date', '<=', CarbonImmutable::createFromFormat('Y-m', $to)->endOfMonth()))
+            ->when($from !== null, fn ($query) => $query->whereDate('date', '>=', CarbonImmutable::createFromFormat('!Y-m', $from)->startOfMonth()))
+            ->when($to !== null, fn ($query) => $query->whereDate('date', '<=', CarbonImmutable::createFromFormat('!Y-m', $to)->endOfMonth()))
             ->orderBy('date')
             ->get();
 

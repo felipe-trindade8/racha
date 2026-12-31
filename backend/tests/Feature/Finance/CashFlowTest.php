@@ -62,7 +62,8 @@ it('returns a monthly breakdown ordered by month', function (): void {
         ->assertJsonPath('data.monthly.1', ['month' => '2026-07', 'income' => '80.00', 'expense' => '0.00', 'balance' => '80.00']);
 });
 
-it('restricts totals and breakdown to the requested range', function (): void {
+it('restricts totals and breakdown to the requested range', function (string $today): void {
+    $this->travelTo($today);
     FinancialTransaction::factory()->income()->paid()->create(['amount' => 50, 'date' => '2026-05-30']);
     FinancialTransaction::factory()->income()->paid()->create(['amount' => 100, 'date' => '2026-06-15']);
     FinancialTransaction::factory()->income()->paid()->create(['amount' => 200, 'date' => '2026-08-01']);
@@ -73,7 +74,7 @@ it('restricts totals and breakdown to the requested range', function (): void {
         ->assertJsonPath('data.range', ['from' => '2026-06', 'to' => '2026-07'])
         ->assertJsonPath('data.totals.income', '100.00')
         ->assertJsonCount(1, 'data.monthly');
-});
+})->with(['2026-12-15', '2026-12-31']);
 
 it('returns zeroed totals and an empty breakdown when there is no data', function (): void {
     $this->withToken($this->adminToken)
