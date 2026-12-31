@@ -152,6 +152,16 @@ class GameMatchService
     }
 
     /**
+     * Replace the match's notes, whatever its status; null clears them.
+     */
+    public function saveNotes(GameMatch $match, ?string $notes): GameMatch
+    {
+        $match->update(['notes' => $notes]);
+
+        return $match;
+    }
+
+    /**
      * Record a match's score: set each team's result, apply any per-player
      * ratings and move the match to finished, all in one transaction.
      *

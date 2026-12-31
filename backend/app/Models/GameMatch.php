@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['date', 'team_a_id', 'team_b_id', 'status', 'draw_seed', 'drawn_out'])]
+#[Fillable(['date', 'team_a_id', 'team_b_id', 'status', 'notes', 'draw_seed', 'drawn_out'])]
 class GameMatch extends Model
 {
     /** @use HasFactory<GameMatchFactory> */

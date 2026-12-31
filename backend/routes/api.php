@@ -21,6 +21,7 @@ use App\Http\Controllers\Api\V1\Matches\IndexGameMatchController;
 use App\Http\Controllers\Api\V1\Matches\RecordGameMatchScoreController;
 use App\Http\Controllers\Api\V1\Matches\ReopenGameMatchController;
 use App\Http\Controllers\Api\V1\Matches\SaveLineupController;
+use App\Http\Controllers\Api\V1\Matches\SaveMatchNotesController;
 use App\Http\Controllers\Api\V1\Matches\SaveSubstitutionsController;
 use App\Http\Controllers\Api\V1\Matches\ShowGameMatchController;
 use App\Http\Controllers\Api\V1\Matches\StoreGameMatchController;
@@ -72,6 +73,7 @@ Route::prefix('v1')->group(function (): void {
         Route::post('matches', StoreGameMatchController::class);
         Route::get('matches/{gameMatch}', ShowGameMatchController::class);
         Route::put('matches/{gameMatch}', UpdateGameMatchController::class);
+        Route::put('matches/{gameMatch}/notes', SaveMatchNotesController::class);
         Route::patch('matches/{gameMatch}/score', RecordGameMatchScoreController::class);
         Route::patch('matches/{gameMatch}/cancel', CancelGameMatchController::class);
         Route::patch('matches/{gameMatch}/reopen', ReopenGameMatchController::class);

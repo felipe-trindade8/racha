@@ -172,6 +172,7 @@ return [
         'month' => 'mês',
         'name' => 'nome',
         'nickname' => 'apelido',
+        'notes' => 'observações',
         'password' => 'senha',
         'per_page' => 'itens por página',
         'phone' => 'telefone',

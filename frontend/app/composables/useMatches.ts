@@ -87,6 +87,15 @@ export function useMatches() {
     })
   }
 
+  /** Save a match's notes and replace it in the current list when present. */
+  function saveNotes(id: number, notes: string | null) {
+    return run(async () => {
+      const { data } = await service.saveNotes(id, notes)
+      replaceInList(data)
+      return data
+    })
+  }
+
   /** Record a match's score and replace it in the current list when present. */
   function score(id: number, payload: MatchScorePayload) {
     return run(async () => {
@@ -162,6 +171,7 @@ export function useMatches() {
     fetchHistory,
     create,
     update,
+    saveNotes,
     score,
     cancel,
     reopen,

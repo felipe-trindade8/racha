@@ -2,8 +2,8 @@
 /**
  * Match detail (all roles), in tabs that follow the order the work happens.
  *
- * Above them, the scoreboard and, for administrators, cancelling or reopening the
- * match. The attendance tab has the own answer, for users linked to a player, and
+ * Above them, the scoreboard, the notes and, for administrators, cancelling or
+ * reopening the match. The attendance tab has the own answer, for users linked to a player, and
  * the confirmation list. The teams tab has both teams on the pitch
  * ({@link LineupBoard}) and the half-time substitutions. The score tab is for
  * administrators only ({@link MatchScore}).
@@ -183,6 +183,8 @@ async function onArrival(attendance: AttendanceType, arrival: AttendanceArrival)
         class="w-fit"
         @click="onToggleStatus"
       />
+
+      <MatchNotes :match="match" :editable="isAdmin" @saved="match = $event" />
 
       <UTabs
         v-model="tab"

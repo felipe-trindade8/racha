@@ -71,6 +71,8 @@ export interface MatchType {
   id: number
   date: string
   status: MatchStatus
+  /** Free text from the administrators; present in the detail view. */
+  notes?: string | null
   /** Who the draw left out of the first half; present in the detail view. */
   drawnOut?: number[]
   teams: MatchTeamType[]

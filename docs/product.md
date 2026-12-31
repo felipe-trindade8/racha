@@ -176,6 +176,7 @@ Represents played and planned matches. Named `GameMatch` (table
 - Team A Id
 - Team B Id
 - Status
+- Notes (optional)
 
 Business rules:
 
@@ -188,6 +189,8 @@ Business rules:
 - A `planned` match that will not take place, for example because of rain, can be
   `cancelled`. It is locked until reopened and counts neither as play time nor as
   an absence. Its teams and attendance are kept.
+- Administrators write the notes at any status, for example why the match was
+  cancelled. Every role reads them.
 - Reopening keeps the recorded results and ratings as the starting point of the
   correction; scoring the match again overwrites them.
 
