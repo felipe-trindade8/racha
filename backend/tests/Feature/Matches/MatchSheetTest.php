@@ -81,7 +81,7 @@ it('leaves blank what is not known before the teams are made', function (): void
     expect($response->getContent())->toStartWith('%PDF-')->and(pageCount($response->getContent()))->toBe(1);
 });
 
-it('fits a single page with the whole group and long notes', function (int $length): void {
+it('fits a single page with the whole group and long notes', function (string $notes): void {
     foreach (range(1, 30) as $index) {
         $players[] = sheetPlayer("Maria Aparecida da Conceição {$index}", $index > 25 ? ['status' => 'missing'] : []);
     }
@@ -92,10 +92,14 @@ it('fits a single page with the whole group and long notes', function (int $leng
             $team->substitutions()->create(['player_in_id' => $players[$index + 14]->id, 'player_out_id' => $player->id]);
         }
     }
-    $this->match->update(['notes' => str_repeat("Chuva forte.\n", $length)]);
+    $this->match->update(['notes' => $notes]);
 
     expect(pageCount(downloadSheet()->assertOk()->getContent()))->toBe(1);
-})->with(['short notes' => 1, 'long notes' => 40]);
+})->with([
+    'short notes' => 'Chuva forte.',
+    'many lines' => str_repeat("a\n", 999),
+    'longest text' => str_repeat('Chuva forte. ', 153),
+]);
 
 it('gives the sheet to administrators only', function (): void {
     $this->getJson("/api/v1/matches/{$this->match->id}/sheet")->assertUnauthorized();

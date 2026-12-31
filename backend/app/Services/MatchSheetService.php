@@ -22,8 +22,12 @@ use Illuminate\Support\Collection;
  */
 class MatchSheetService
 {
-    /** Text sizes to try, in points, until everything fits the page. */
-    private const FONT_SIZES = [9, 8, 7, 6, 5];
+    /**
+     * Text sizes to try, in points, until everything fits the page, and whether
+     * the notes keep their line breaks: running them together keeps the text
+     * larger when they have many short lines.
+     */
+    private const ATTEMPTS = [[9, true], [8, true], [7, true], [8, false], [7, false], [6, false], [5, false]];
 
     private const BLANK_RESERVES = 6;
 
@@ -39,10 +43,11 @@ class MatchSheetService
     {
         $data = $this->data($match);
 
-        foreach (self::FONT_SIZES as $size) {
+        foreach (self::ATTEMPTS as [$size, $keepsBreaks]) {
+            $notes = $keepsBreaks ? $data['notes'] : preg_replace('/\s*\R\s*/u', ' / ', trim($data['notes'] ?? ''));
             // The bundled font, since the built-in ones lack some accents.
             $pdf = new Dompdf(['defaultFont' => 'DejaVu Sans', 'defaultPaperSize' => 'a4']);
-            $pdf->loadHtml(view('match-sheet', [...$data, 'size' => $size])->render());
+            $pdf->loadHtml(view('match-sheet', [...$data, 'notes' => $notes, 'size' => $size])->render());
             $pdf->render();
 
             if ($pdf->getCanvas()->get_page_count() === 1) {
