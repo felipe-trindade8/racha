@@ -104,7 +104,7 @@ it('keeps sizes within one player and averages close for any group size', functi
         ->and(abs($average($teamA) - $average($teamB)))->toBeLessThanOrEqual(0.25);
 })->with([10, 11, 14, 15, 22, 23, 30]);
 
-it('starts the seven players with less play time on each team', function (): void {
+it('starts the seven players with less play time on each team and leaves the others out', function (): void {
     $veterans = collect(range(1, 4))->map(fn (): Player => confirmPlayer($this->match, 5));
     $others = collect(range(1, 14))->map(fn (int $index): Player => confirmPlayer($this->match, $index % 5 + 1));
 
@@ -115,13 +115,9 @@ it('starts the seven players with less play time on each team', function (): voi
     $teams = $this->withToken($this->adminToken)->postJson($this->uri)->assertOk()->json('data.teams');
 
     foreach ($teams as $team) {
-        [$starters, $bench] = collect($team['players'])->partition('isStarter');
-
-        expect($starters)->toHaveCount(7)
-            ->and($starters->pluck('playerId')->diff($others->pluck('id')))->toBeEmpty()
-            ->and($bench)->toHaveCount(2)
-            ->and($bench->pluck('playerId')->diff($veterans->pluck('id')))->toBeEmpty();
+        expect(collect($team['players'])->where('isStarter', true))->toHaveCount(7);
     }
+    expect(rosteredPlayerIds($this->match)->sort()->values()->all())->toBe($others->pluck('id')->all());
 });
 
 it('discards the substitutions of the replaced rosters', function (): void {
@@ -157,7 +153,7 @@ it('starts one goalkeeper on each team, even from the back of the queue', functi
     }
 });
 
-it('benches late players and those who missed the previous match', function (): void {
+it('leaves out late players and those who missed the previous match', function (): void {
     $this->match->update(['date' => '2027-01-09']);
     $previous = GameMatch::factory()->withTeams()->finished()->create(['date' => '2027-01-02'])->fresh();
     $this->travelTo('2027-01-01');
@@ -176,11 +172,12 @@ it('benches late players and those who missed the previous match', function (): 
     Attendance::factory()->forMatch($previous)->forPlayer($absent)->confirmed()->missing()->create();
     $this->match->attendances()->where('player_id', $late->id)->update(['arrival' => 'late']);
 
-    $teams = $this->withToken($this->adminToken)->postJson($this->uri)->assertOk()->json('data.teams');
-    $bench = collect($teams)->flatMap(fn (array $team) => $team['players'])->where('isStarter', false);
+    $this->withToken($this->adminToken)->postJson($this->uri)->assertOk();
+    $rostered = rosteredPlayerIds($this->match);
 
-    expect($bench->pluck('playerId')->sort()->values()->all())->toBe([$late->id, $noShow->id, $absent->id])
-        ->and($bench->pluck('playerId'))->not->toContain($newcomer->id);
+    expect($rostered)->toHaveCount(14)
+        ->and($rostered->intersect([$late->id, $noShow->id, $absent->id]))->toBeEmpty()
+        ->and($rostered)->toContain($newcomer->id);
 });
 
 it('starts late players when there are not enough others', function (): void {

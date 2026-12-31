@@ -18,15 +18,15 @@ use Illuminate\Validation\ValidationException;
  * Generates a match's two rosters from the players who confirmed they are
  * available. Players with an overdue monthly payment do not play.
  *
- * The players with less play time start, up to seven per team; the others wait on
- * the bench. Whoever is late or missed the previous match goes behind everyone
- * else, and guests behind them. Each team starts with a goalkeeper when two are available.
+ * The players with less play time start, up to seven per team; the others stay
+ * out of both teams, as candidates to enter at half time (see
+ * SubstitutionService). Whoever is late or missed the previous match goes behind
+ * everyone else, and guests behind them. Each team starts with a goalkeeper when
+ * two are available.
  *
- * Starters and bench are split separately, so the teams are balanced from the
- * first half on. Team sizes differ by at most one. Within that, each split first
- * gives both teams a goalkeeper, then brings the average ratings as close as it
- * can and then, among equally close splits, spreads the preferred positions
- * between the teams.
+ * Team sizes differ by at most one. Within that, the split first gives both teams
+ * a goalkeeper, then brings the average ratings as close as it can and then,
+ * among equally close splits, spreads the preferred positions between the teams.
  */
 class TeamBalanceService
 {
@@ -39,8 +39,8 @@ class TeamBalanceService
     ) {}
 
     /**
-     * Replace both rosters of a planned match with a balanced split,
-     * discarding its substitutions.
+     * Replace both rosters of a planned match with a balanced split of the
+     * starters, discarding its substitutions.
      *
      * @throws ValidationException when the match is not planned or fewer than
      *                             two players are available.
@@ -61,14 +61,47 @@ class TeamBalanceService
             ]);
         }
 
-        // Whoever lost the starting place goes behind, and guests last: they only
-        // complete the teams. Within each group, less play time first; equal play time keeps the confirmation order.
-        $halves = $this->playTimeService->halves($players->modelKeys());
-        $lostPlace = [
+        $lostPlace = $this->lostPlace($match, $players);
+        $teams = $this->split($this->pickStarters($this->queue($players, $lostPlace), $lostPlace));
+
+        return DB::transaction(function () use ($match, $teams): GameMatch {
+            foreach ([$match->teamA, $match->teamB] as $side => $team) {
+                $this->replaceRoster($team, $teams[$side]);
+            }
+
+            return $match;
+        });
+    }
+
+    /**
+     * Who loses the starting place: late players and those who missed the
+     * previous match.
+     *
+     * @param  Collection<int, Player>  $players  from availablePlayers()
+     * @return list<int>
+     */
+    public function lostPlace(GameMatch $match, Collection $players): array
+    {
+        return [
             ...$players->where('arrival', AttendanceArrivalEnum::Late->value)->modelKeys(),
             ...$this->attendanceService->absentFromPreviousMatch($match, $players->modelKeys()),
         ];
-        $queue = $players
+    }
+
+    /**
+     * The order in which the players get to play: whoever lost the starting place
+     * goes behind, and guests last, as they only complete the teams. Within each
+     * group, less play time first; equal play time keeps the confirmation order.
+     *
+     * @param  Collection<int, Player>  $players  from availablePlayers()
+     * @param  list<int>  $lostPlace
+     * @return list<Player>
+     */
+    public function queue(Collection $players, array $lostPlace): array
+    {
+        $halves = $this->playTimeService->halves($players->modelKeys());
+
+        return $players
             ->sortBy(fn (Player $player): array => [
                 $player->is_guest,
                 in_array($player->id, $lostPlace, true) ? 1 : 0,
@@ -76,29 +109,6 @@ class TeamBalanceService
             ])
             ->values()
             ->all();
-
-        [$first, $rest] = $this->pickStarters($queue, $lostPlace);
-        $starters = $this->split($first);
-        $bench = $this->split($rest);
-
-        // Hand each bench to the team that leaves the full rosters closer.
-        if ($this->fullImbalance($starters, array_reverse($bench)) < $this->fullImbalance($starters, $bench)) {
-            $bench = array_reverse($bench);
-        }
-
-        return DB::transaction(function () use ($match, $starters, $bench, $queue): GameMatch {
-            foreach ([$match->teamA, $match->teamB] as $side => $team) {
-                // Stored in queue order, which breaks ties at half time.
-                $benchInOrder = array_values(array_filter(
-                    $queue,
-                    fn (Player $player): bool => in_array($player, $bench[$side], true),
-                ));
-
-                $this->replaceRoster($team, $starters[$side], $benchInOrder);
-            }
-
-            return $match;
-        });
     }
 
     /**
@@ -110,16 +120,15 @@ class TeamBalanceService
      *
      * @param  list<Player>  $queue
      * @param  list<int>  $lostPlace
-     * @return array{list<Player>, list<Player>} starters and bench
+     * @return list<Player>
      */
     private function pickStarters(array $queue, array $lostPlace): array
     {
         $starters = array_slice($queue, 0, 2 * GameMatchTeam::MAX_STARTERS);
-        $bench = array_slice($queue, count($starters));
 
         $missing = 2 - count(array_filter($starters, $this->isGoalkeeper(...)));
         $waiting = array_filter(
-            $bench,
+            array_slice($queue, count($starters)),
             fn (Player $player): bool => $this->isGoalkeeper($player)
                 && ! $player->is_guest
                 && ! in_array($player->id, $lostPlace, true),
@@ -128,13 +137,10 @@ class TeamBalanceService
         foreach (array_slice($waiting, 0, max(0, $missing)) as $goalkeeper) {
             // The last outfield starter in the queue gives up the place.
             $outfield = array_filter($starters, fn (Player $player): bool => ! $this->isGoalkeeper($player));
-            $index = array_key_last($outfield);
-
-            $bench[array_search($goalkeeper, $bench, true)] = $starters[$index];
-            $starters[$index] = $goalkeeper;
+            $starters[array_key_last($outfield)] = $goalkeeper;
         }
 
-        return [$starters, $bench];
+        return $starters;
     }
 
     private function isGoalkeeper(Player $player): bool
@@ -236,21 +242,6 @@ class TeamBalanceService
     }
 
     /**
-     * The imbalance of the full rosters, starters and bench together.
-     *
-     * @param  array{list<Player>, list<Player>}  $starters
-     * @param  array{list<Player>, list<Player>}  $bench
-     * @return array{int, int}
-     */
-    private function fullImbalance(array $starters, array $bench): array
-    {
-        return $this->imbalance([
-            [...$starters[0], ...$bench[0]],
-            [...$starters[1], ...$bench[1]],
-        ]);
-    }
-
-    /**
      * @param  list<Player>  $team
      */
     private function totalRating(array $team): int
@@ -287,9 +278,8 @@ class TeamBalanceService
      * outfield when they have one.
      *
      * @param  list<Player>  $starters
-     * @param  list<Player>  $bench
      */
-    private function replaceRoster(GameMatchTeam $team, array $starters, array $bench): void
+    private function replaceRoster(GameMatchTeam $team, array $starters): void
     {
         $team->substitutions()->delete();
         $team->teamPlayers()->delete();
@@ -299,14 +289,14 @@ class TeamBalanceService
             ->sortBy(fn (Player $player): int => $player->positions->count())
             ->first();
 
-        foreach ([...$starters, ...$bench] as $index => $player) {
+        foreach ($starters as $player) {
             [$goal, $outfield] = $player->positions->sortBy('id')->partition('code', Position::GOALKEEPER);
             $position = $player === $goalkeeper ? $goal->first() : ($outfield->first() ?? $goal->first());
 
             $team->teamPlayers()->create([
                 'player_id' => $player->id,
                 'position_id' => $position?->id,
-                'is_starter' => $index < count($starters),
+                'is_starter' => true,
             ]);
         }
     }

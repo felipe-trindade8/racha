@@ -32,6 +32,8 @@ const { attendances, saving, error, fetchList, confirm, updateArrival } = useAtt
 const match = ref<MatchType | null>(null)
 const player = ref<Player | null>(null)
 const loadError = ref<string | null>(null)
+/** The lineup has unsaved changes, which the substitutions would not follow. */
+const lineupDirty = ref(false)
 
 const playerId = user.value?.player_id ?? null
 
@@ -165,6 +167,7 @@ async function onArrival(attendance: AttendanceType, arrival: AttendanceArrival)
           :editable="isAdmin && isPlanned"
           :show-ratings="isAdmin"
           @saved="match = $event"
+          @dirty="lineupDirty = $event"
         />
         <template v-if="isAdmin && isPlanned">
           <UAlert
@@ -184,7 +187,8 @@ async function onArrival(attendance: AttendanceType, arrival: AttendanceArrival)
             />
             <p class="text-sm text-muted">
               Substitui os dois times e as substituições. Quem jogou menos começa como titular, sete
-              em cada time, com um goleiro. Convidados só completam os times.
+              em cada time, com um goleiro. Os outros ficam fora e podem entrar no intervalo, em
+              qualquer um dos times. Convidados só completam os times.
             </p>
           </div>
         </template>
@@ -193,7 +197,11 @@ async function onArrival(attendance: AttendanceType, arrival: AttendanceArrival)
       <HalfTimeSubstitutions
         :match-id="match.id"
         :teams="match.teams"
+        :attendances="attendances"
         :editable="isAdmin && isPlanned"
+        :blocked="
+          lineupDirty ? 'Salve ou descarte a escalação antes de mexer nas trocas.' : undefined
+        "
         @saved="match = $event"
       />
 
@@ -222,8 +230,8 @@ async function onArrival(attendance: AttendanceType, arrival: AttendanceArrival)
         <p v-if="isAdmin && isPlanned" class="text-sm text-muted">
           Marque como cada um chegou: isso já confirma quem não respondeu. Registre também as
           respostas dadas por fora; depois das 12h do dia da partida, elas entram como atraso.
-          Atrasados começam no banco e quem faltou fica fora. Gere os times de novo depois de
-          qualquer mudança.
+          Atrasados só começam jogando se faltar gente, e quem faltou fica fora. Gere os times de
+          novo depois de qualquer mudança.
         </p>
         <AttendanceList
           :attendances="attendances"

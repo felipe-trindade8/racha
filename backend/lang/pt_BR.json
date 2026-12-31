@@ -8,7 +8,7 @@
     "A team cannot have more than :max starters.": "Um time não pode ter mais de :max titulares.",
     "At least two available players are needed to generate the teams.": "É preciso ter pelo menos dois jogadores confirmados para gerar os times.",
     "Attendance cannot be changed on a finished or cancelled match.": "Não é possível alterar a presença de uma partida encerrada ou cancelada.",
-    "Each substitution must replace a starter with a bench player of the same team.": "Cada substituição deve trocar um titular por um reserva do mesmo time.",
+    "Each substitution must replace a starter with an available player who is not starting.": "Cada substituição deve trocar um titular por um jogador disponível que não começa jogando.",
     "Invalid credentials.": "E-mail ou senha incorretos.",
     "Logged out.": "Sessão encerrada.",
     "Only a finished or cancelled match can be reopened.": "Só é possível reabrir uma partida encerrada ou cancelada.",

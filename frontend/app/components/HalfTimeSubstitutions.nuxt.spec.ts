@@ -5,6 +5,7 @@ import { ref } from 'vue'
 import HalfTimeSubstitutions from './HalfTimeSubstitutions.vue'
 import { USelect } from '#components'
 import type { ApiError } from '~/types/api'
+import { AttendanceArrival, AttendanceStatus, type AttendanceType } from '~/types/attendance'
 import { MatchStatus, type MatchTeamType, type SubstitutionType } from '~/types/match'
 import { PlayerStatus } from '~/types/player'
 
@@ -51,21 +52,44 @@ function makeTeams(substitutions: SubstitutionType[] = []): MatchTeamType[] {
       teamName: 'Reds',
       formation: null,
       result: null,
-      players: [
-        entry(1, 'Ana', true),
-        entry(2, 'Bia', true),
-        entry(3, 'Caio', false),
-        entry(4, 'Davi', false),
-      ],
+      players: [entry(1, 'Ana', true), entry(2, 'Bia', true), entry(3, 'Caio', false)],
       substitutions,
     },
-    { id: 11, teamName: 'Blues', formation: null, result: null, players: [], substitutions: [] },
+    {
+      id: 11,
+      teamName: 'Blues',
+      formation: null,
+      result: null,
+      players: [entry(5, 'Edu', true)],
+      substitutions: [],
+    },
   ]
 }
 
+function attendance(id: number, name: string, arrival: AttendanceArrival = 'on_time') {
+  return {
+    id,
+    playerId: id,
+    gameMatchId: 7,
+    status: AttendanceStatus.Available,
+    confirmed: true,
+    arrival,
+    player: entry(id, name, false).player,
+    createdAt: '2026-07-01T00:00:00Z',
+    updatedAt: '2026-07-01T00:00:00Z',
+  } satisfies AttendanceType
+}
+
+const attendances = [
+  attendance(1, 'Ana'),
+  attendance(3, 'Caio'),
+  attendance(4, 'Davi'),
+  attendance(6, 'Fabi', AttendanceArrival.Absent),
+]
+
 const suggestion: SubstitutionType[] = [
   { gameMatchTeamId: 10, playerInId: 3, playerOutId: 1 },
-  { gameMatchTeamId: 10, playerInId: 4, playerOutId: 2 },
+  { gameMatchTeamId: 11, playerInId: 4, playerOutId: 5 },
 ]
 
 async function click(wrapper: VueWrapper, label: string) {
@@ -78,7 +102,7 @@ async function click(wrapper: VueWrapper, label: string) {
 
 async function mountWithSuggestion() {
   const wrapper = await mountSuspended(HalfTimeSubstitutions, {
-    props: { matchId: 7, teams: makeTeams(), editable: true },
+    props: { matchId: 7, teams: makeTeams(), attendances, editable: true },
   })
   await click(wrapper, 'Sugerir substituições')
   return wrapper
@@ -123,30 +147,66 @@ describe('HalfTimeSubstitutions', () => {
     expect(saveSubstitutions).toHaveBeenCalledWith(7, {
       substitutions: [
         { player_in_id: 3, player_out_id: 1 },
-        { player_in_id: 4, player_out_id: 2 },
+        { player_in_id: 4, player_out_id: 5 },
       ],
     })
     expect(wrapper.emitted('saved')).toEqual([[saved]])
   })
 
-  it('lets a bench player stay, freeing the starter for the others', async () => {
+  it('offers whoever is free and saves only complete substitutions', async () => {
     const wrapper = await mountWithSuggestion()
     // USelect is generic, which the test utils do not type as a component.
-    const selects = () => wrapper.findAllComponents(USelect) as unknown as VueWrapper[]
-    const labels = (index: number) =>
-      (selects()[index]!.props() as { items: { label: string }[] }).items.map(({ label }) => label)
+    const select = (label: string) =>
+      (wrapper.findAllComponents(USelect) as unknown as VueWrapper[]).find(
+        (current) => current.vm.$attrs['aria-label'] === label,
+      )!
+    const labels = (label: string) =>
+      (select(label).props() as { items: { label: string }[] }).items.map((item) => item.label)
+    const save = () => wrapper.findAll('button').find((b) => b.text() === 'Salvar substituições')!
 
-    // Ana is taken by the first row, so the second one does not offer her.
-    expect(labels(1)).toEqual(['Fica no banco', 'Bia'])
+    // Davi enters the other team, Ana is starting and Fabi did not show up.
+    expect(labels('Quem entra no Reds, troca 1')).toEqual(['Caio'])
+    expect(labels('Quem sai do Reds, troca 1')).toEqual(['Ana', 'Bia'])
 
-    selects()[0]!.vm.$emit('update:modelValue', 0)
+    await wrapper.get('[aria-label="Remover a troca 1 do Blues"]').trigger('click')
+    await wrapper.get('[aria-label="Adicionar troca no Reds"]').trigger('click')
+    expect(labels('Quem entra no Reds, troca 2')).toEqual(['Davi'])
+    expect(labels('Quem sai do Reds, troca 2')).toEqual(['Bia'])
+    expect(save().attributes('disabled')).toBeDefined()
+
+    select('Quem entra no Reds, troca 2').vm.$emit('update:modelValue', 4)
+    select('Quem sai do Reds, troca 2').vm.$emit('update:modelValue', 2)
     await flushPromises()
-    expect(labels(1)).toEqual(['Fica no banco', 'Ana', 'Bia'])
-
     await click(wrapper, 'Salvar substituições')
+
     expect(saveSubstitutions).toHaveBeenCalledWith(7, {
-      substitutions: [{ player_in_id: 4, player_out_id: 2 }],
+      substitutions: [
+        { player_in_id: 3, player_out_id: 1 },
+        { player_in_id: 4, player_out_id: 2 },
+      ],
     })
+  })
+
+  it('edits the recorded substitutions without a new suggestion', async () => {
+    const wrapper = await mountSuspended(HalfTimeSubstitutions, {
+      props: { matchId: 7, teams: makeTeams([suggestion[0]!]), attendances, editable: true },
+    })
+
+    await click(wrapper, 'Editar')
+    await wrapper.get('[aria-label="Remover a troca 1 do Reds"]').trigger('click')
+    await click(wrapper, 'Salvar substituições')
+
+    expect(suggestSubstitutions).not.toHaveBeenCalled()
+    expect(saveSubstitutions).toHaveBeenCalledWith(7, { substitutions: [] })
+  })
+
+  it('waits while it is blocked', async () => {
+    const wrapper = await mountSuspended(HalfTimeSubstitutions, {
+      props: { matchId: 7, teams: makeTeams(), editable: true, blocked: 'Salve a escalação.' },
+    })
+
+    expect(wrapper.text()).toContain('Salve a escalação.')
+    expect(wrapper.findAll('button').every((b) => 'disabled' in b.attributes())).toBe(true)
   })
 
   it('drops the draft when the rosters change', async () => {
@@ -168,7 +228,7 @@ describe('HalfTimeSubstitutions', () => {
     await click(wrapper, 'Salvar substituições')
 
     expect(wrapper.text()).toContain('Substitutions cannot be changed.')
-    expect(wrapper.findAllComponents(USelect)).toHaveLength(2)
+    expect(wrapper.findAllComponents(USelect)).toHaveLength(4)
     expect(wrapper.emitted('saved')).toBeUndefined()
   })
 })

@@ -33,7 +33,7 @@ test('an administrator generates balanced teams and makes the half-time substitu
     data: { date: '2099-01-10', teams: [{ team_name: 'Reds' }, { team_name: 'Blues' }] },
   })
   const matchId = (await created.json()).data.id
-  // One will not show up; seven start on each team, leaving one on each bench.
+  // One will not show up; seven start on each team, leaving two out.
   for (let playerId = 1; playerId <= 17; playerId++) {
     const confirmed = await request.post(`${API_BASE}/matches/${matchId}/attendance`, {
       headers,
@@ -55,20 +55,22 @@ test('an administrator generates balanced teams and makes the half-time substitu
   await page.getByRole('button', { name: 'Gerar times equilibrados' }).click()
 
   await expect(page.getByRole('button', { name: /^Vaga/ })).toHaveCount(0)
-  for (const team of ['Reds', 'Blues']) {
-    await expect(
-      page.getByRole('region', { name: `Banco do ${team}` }).getByRole('listitem'),
-    ).toHaveCount(1)
-  }
+  await expect(
+    page.getByRole('region', { name: 'Fora dos times' }).getByRole('listitem'),
+  ).toHaveCount(2)
 
   await page.getByRole('button', { name: 'Sugerir substituições' }).click()
-  await expect(page.getByRole('combobox', { name: /Quem sai para entrar/ })).toHaveCount(2)
+  await expect(page.getByRole('combobox', { name: /^Quem entra no/ })).toHaveCount(2)
   await page.getByRole('button', { name: 'Salvar substituições' }).click()
   await expect(page.getByRole('button', { name: 'Sugerir substituições' })).toBeVisible()
 
-  // Persisted: each team now has its substitutions.
+  // Persisted, and nobody else can enter.
   await page.reload()
   await page.waitForLoadState('networkidle')
-  await expect(page.getByRole('region', { name: 'Reds', exact: true })).toHaveCount(1)
-  await expect(page.getByRole('region', { name: 'Blues', exact: true })).toHaveCount(1)
+  await expect(
+    page.getByRole('region', { name: /^(Reds|Blues)$/ }).getByRole('listitem'),
+  ).toHaveCount(2)
+  await expect(
+    page.getByRole('region', { name: 'Fora dos times' }).getByRole('listitem'),
+  ).toHaveCount(0)
 })

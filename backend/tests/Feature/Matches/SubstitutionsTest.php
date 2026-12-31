@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Attendance;
 use App\Models\GameMatch;
 use App\Models\GameMatchTeam;
 use App\Models\Player;
@@ -21,6 +22,15 @@ function rosterPlayer(GameMatchTeam $team, bool $starter, ?Player $player = null
 {
     $player ??= Player::factory()->create(['rating' => 3]);
     TeamPlayer::factory()->forTeam($team)->create(['player_id' => $player->id, 'is_starter' => $starter]);
+
+    return $player;
+}
+
+/** Confirm a player, by default a new one rated 3, for the match without rostering them. */
+function candidate(?Player $player = null): Player
+{
+    $player ??= Player::factory()->create(['rating' => 3]);
+    Attendance::factory()->forMatch(test()->match)->forPlayer($player)->confirmed()->create();
 
     return $player;
 }
@@ -48,10 +58,11 @@ it('counts play time in halves over finished matches only', function (): void {
         ->toBe([$full->id => 2, $replaced->id => 1, $entered->id => 1, $benched->id => 0]);
 });
 
-it('suggests the bench by less play time for the starters with the most', function (): void {
+it('suggests the available players by less play time for the starters with the most', function (): void {
     $team = $this->match->teamA;
     [$rested, $tired] = [rosterPlayer($team, true), rosterPlayer($team, true)];
-    [$second, $first] = [rosterPlayer($team, false), rosterPlayer($team, false)];
+    // On the bench or not, everyone available is a candidate.
+    [$second, $first] = [candidate(rosterPlayer($team, false)), candidate()];
     playFullMatches($tired, 2);
     playFullMatches($second, 1);
 
@@ -71,7 +82,7 @@ it('replaces the closest rating when play time is equal', function (): void {
     foreach ([1, 4, 2] as $rating) {
         $starters[$rating] = rosterPlayer($team, true, Player::factory()->create(['rating' => $rating]));
     }
-    rosterPlayer($team, false, Player::factory()->create(['rating' => 5]));
+    candidate(Player::factory()->create(['rating' => 5]));
 
     $this->withToken($this->adminToken)
         ->getJson("{$this->uri}/suggestion")
@@ -86,7 +97,7 @@ it('keeps the goalkeeper on unless another one enters', function (): void {
     [$inGoal, $outfield] = [rosterPlayer($team, true), rosterPlayer($team, true)];
     $team->teamPlayers()->where('player_id', $inGoal->id)->update(['position_id' => $goalkeeper->id]);
     playFullMatches($inGoal, 2);
-    $entering = rosterPlayer($team, false);
+    $entering = candidate();
 
     $suggestedToLeave = fn () => $this->withToken($this->adminToken)
         ->getJson("{$this->uri}/suggestion")
@@ -101,8 +112,8 @@ it('keeps the goalkeeper on unless another one enters', function (): void {
 
 it('never suggests more entries than starters', function (): void {
     rosterPlayer($this->match->teamA, true);
-    rosterPlayer($this->match->teamA, false);
-    rosterPlayer($this->match->teamA, false);
+    candidate();
+    candidate();
 
     $this->withToken($this->adminToken)
         ->getJson("{$this->uri}/suggestion")
@@ -112,7 +123,7 @@ it('never suggests more entries than starters', function (): void {
 
 it('saves the substitutions, replacing the previous ones', function (): void {
     $team = $this->match->teamB;
-    [$out, $otherOut, $in] = [rosterPlayer($team, true), rosterPlayer($team, true), rosterPlayer($team, false)];
+    [$out, $otherOut, $in] = [rosterPlayer($team, true), rosterPlayer($team, true), candidate()];
 
     foreach ([$out, $otherOut] as $leaving) {
         $this->withToken($this->adminToken)
@@ -127,15 +138,16 @@ it('saves the substitutions, replacing the previous ones', function (): void {
 
     $this->withToken($this->adminToken)->putJson($this->uri, ['substitutions' => []])->assertOk();
 
-    expect(Substitution::count())->toBe(0);
+    expect(Substitution::count())->toBe(0)
+        ->and($team->teamPlayers()->pluck('player_id')->all())->toBe([$out->id, $otherOut->id]);
 });
 
 it('rejects invalid substitutions', function (Closure $pairs, string $field): void {
     $players = [
         'starter' => rosterPlayer($this->match->teamA, true)->id,
         'other_starter' => rosterPlayer($this->match->teamA, true)->id,
-        'bench' => rosterPlayer($this->match->teamA, false)->id,
-        'rival_bench' => rosterPlayer($this->match->teamB, false)->id,
+        'bench' => candidate(rosterPlayer($this->match->teamA, false))->id,
+        'unavailable' => rosterPlayer($this->match->teamB, false)->id,
         'outsider' => Player::factory()->create()->id,
     ];
     $substitutions = array_map(
@@ -152,8 +164,8 @@ it('rejects invalid substitutions', function (Closure $pairs, string $field): vo
 })->with([
     'a starter entering' => [fn () => [['other_starter', 'starter']], 'substitutions'],
     'a bench player leaving' => [fn () => [['bench', 'bench']], 'substitutions'],
-    'players of different teams' => [fn () => [['rival_bench', 'starter']], 'substitutions'],
-    'a player outside the match' => [fn () => [['outsider', 'starter']], 'substitutions'],
+    'a bench player who is not available' => [fn () => [['unavailable', 'starter']], 'substitutions'],
+    'a player who did not confirm' => [fn () => [['outsider', 'starter']], 'substitutions'],
     'the same player entering twice' => [
         fn () => [['bench', 'starter'], ['bench', 'other_starter']],
         'substitutions.0.player_in_id',
@@ -195,8 +207,8 @@ it('suggests guests after the other substitutes', function (): void {
     $team = $this->match->teamA;
     rosterPlayer($team, true);
     rosterPlayer($team, true);
-    $guest = rosterPlayer($team, false, Player::factory()->guest()->create());
-    $member = rosterPlayer($team, false);
+    $guest = candidate(Player::factory()->guest()->create());
+    $member = candidate();
     playFullMatches($member, 1);
 
     $suggestions = $this->withToken($this->adminToken)
@@ -205,4 +217,56 @@ it('suggests guests after the other substitutes', function (): void {
         ->json('data');
 
     expect(array_column($suggestions, 'playerInId'))->toBe([$member->id, $guest->id]);
+});
+
+it('suggests one queue for both teams, late players behind', function (): void {
+    [$tired, $rested] = [rosterPlayer($this->match->teamB, true), rosterPlayer($this->match->teamA, true)];
+    playFullMatches($tired, 1);
+    [$late, $first] = [candidate(), candidate()];
+    $this->match->attendances()->where('player_id', $late->id)->update(['arrival' => 'late']);
+
+    $this->withToken($this->adminToken)
+        ->getJson("{$this->uri}/suggestion")
+        ->assertOk()
+        ->assertExactJson(['data' => [
+            ['gameMatchTeamId' => $this->match->team_b_id, 'playerInId' => $first->id, 'playerOutId' => $tired->id],
+            ['gameMatchTeamId' => $this->match->team_a_id, 'playerInId' => $late->id, 'playerOutId' => $rested->id],
+        ]]);
+});
+
+it('keeps the teams balanced when the starters are otherwise equal', function (): void {
+    foreach ([[$this->match->teamA, [3, 2]], [$this->match->teamB, [3, 1]]] as [$team, $ratings]) {
+        foreach ($ratings as $rating) {
+            $starters[$team->id][$rating] = rosterPlayer($team, true, Player::factory()->create(['rating' => $rating]));
+        }
+    }
+    candidate(Player::factory()->create(['rating' => 4]));
+
+    // As close to the 3 of either team, but only the second one gets level.
+    $this->withToken($this->adminToken)
+        ->getJson("{$this->uri}/suggestion")
+        ->assertOk()
+        ->assertJsonPath('data.0.playerOutId', $starters[$this->match->team_b_id][3]->id);
+});
+
+it('moves a bench player to the team they enter', function (): void {
+    $out = rosterPlayer($this->match->teamA, true);
+    $in = candidate(rosterPlayer($this->match->teamB, false));
+
+    $this->withToken($this->adminToken)
+        ->putJson($this->uri, ['substitutions' => [['player_in_id' => $in->id, 'player_out_id' => $out->id]]])
+        ->assertOk();
+
+    expect(TeamPlayer::where('player_id', $in->id)->sole()->game_match_team_id)->toBe($this->match->team_a_id);
+});
+
+it('keeps who already enters even when no longer available', function (): void {
+    [$out, $in] = [rosterPlayer($this->match->teamA, true), rosterPlayer($this->match->teamA, false)];
+    $this->match->teamA->substitutions()->create(['player_in_id' => $in->id, 'player_out_id' => $out->id]);
+
+    $this->withToken($this->adminToken)
+        ->putJson($this->uri, ['substitutions' => [['player_in_id' => $in->id, 'player_out_id' => $out->id]]])
+        ->assertOk();
+
+    expect(Substitution::count())->toBe(1);
 });
