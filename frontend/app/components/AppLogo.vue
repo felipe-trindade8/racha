@@ -7,7 +7,7 @@
     <svg viewBox="0 0 48 52" class="h-8 w-auto" aria-hidden="true">
       <path
         d="M24 2 L44 8 V26 C44 38 35 46 24 50 C13 46 4 38 4 26 V8 Z"
-        class="fill-pitch-dark stroke-white"
+        class="fill-crest stroke-white"
         stroke-width="2.5"
         stroke-linejoin="round"
       />

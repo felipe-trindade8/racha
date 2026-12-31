@@ -9,37 +9,14 @@
 }
 
 @theme static {
-  /* Brand green. */
-  --color-grass-50: oklch(97.5% 0.025 152);
-  --color-grass-100: oklch(94% 0.055 152);
-  --color-grass-200: oklch(88% 0.1 152);
-  --color-grass-300: oklch(81% 0.15 151);
-  --color-grass-400: oklch(75% 0.18 150);
-  --color-grass-500: oklch(65% 0.18 150);
-  --color-grass-600: oklch(55% 0.155 150);
-  --color-grass-700: oklch(47% 0.13 151);
-  --color-grass-800: oklch(39% 0.1 152);
-  --color-grass-900: oklch(33% 0.08 153);
-  --color-grass-950: oklch(22% 0.055 154);
-  /* Greys with a hint of green, for text, borders and surfaces. */
-  --color-turf-50: oklch(98% 0.004 155);
-  --color-turf-100: oklch(96% 0.006 155);
-  --color-turf-200: oklch(91.5% 0.008 155);
-  --color-turf-300: oklch(86% 0.011 155);
-  --color-turf-400: oklch(70% 0.016 156);
-  --color-turf-500: oklch(53% 0.018 157);
-  --color-turf-600: oklch(44% 0.018 158);
-  --color-turf-700: oklch(37% 0.018 158);
-  --color-turf-800: oklch(27% 0.017 159);
-  --color-turf-900: oklch(20.5% 0.015 160);
-  --color-turf-950: oklch(14.5% 0.012 160);
   /* Charts: this pair was checked for colour blindness on each background. */
-  --color-chart-income: oklch(47% 0.13 151);
+  --color-chart-income: oklch(48.8% 0.243 264.4);
   --color-chart-expense: oklch(66% 0.18 45);
   --color-pitch-light: oklch(52% 0.13 150);
   --color-pitch-dark: oklch(48% 0.13 150);
-  --color-pitch-line: oklch(80% 0.15 150);
-  --color-scoreboard: oklch(26% 0.04 160);
+  --color-crest: oklch(50% 0.2 262);
+  --color-scoreboard: oklch(28% 0.04 262);
+  --color-scoreboard-accent: oklch(75% 0.13 256);
   /* Shirts, the same in light and dark mode; the group plays blue against red. */
   --color-shirt-home: oklch(48% 0.19 262);
   --color-shirt-away: oklch(52% 0.21 27);
@@ -59,8 +36,8 @@
 }
 
 .dark {
-  --color-chart-income: oklch(69% 0.18 150);
-  --color-chart-expense: oklch(56% 0.16 40);
+  --color-chart-income: oklch(62% 0.19 260);
+  --color-chart-expense: oklch(60% 0.16 42);
   --ui-primary: var(--ui-color-primary-400);
   --ui-success: var(--ui-color-success-400);
 }

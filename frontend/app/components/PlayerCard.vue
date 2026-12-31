@@ -53,7 +53,7 @@ const numbers = computed(() =>
         >
           {{ player.rating }}
         </span>
-        <UIcon name="i-lucide-shirt" class="size-10 text-pitch-line" />
+        <UIcon name="i-lucide-shirt" class="size-10 text-scoreboard-accent" />
       </div>
 
       <div class="flex min-w-0 flex-1 flex-col gap-2">
