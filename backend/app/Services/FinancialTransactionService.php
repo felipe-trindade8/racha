@@ -173,7 +173,7 @@ class FinancialTransactionService
     }
 
     /**
-     * Generate the monthly payment charge for every active or injured player;
+     * Generate the monthly payment charge for every active or injured member;
      * injured players pay half.
      *
      * Each charge is an open income transaction dated to the provided date. The
@@ -192,6 +192,7 @@ class FinancialTransactionService
         return DB::transaction(function () use ($date, $description, $amount): Collection {
             $players = Player::query()
                 ->whereIn('status', [PlayerStatusEnum::Active, PlayerStatusEnum::Injured])
+                ->where('is_guest', false)
                 ->get(['id', 'status']);
 
             $chargedPlayerIds = FinancialTransaction::query()

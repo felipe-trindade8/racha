@@ -31,6 +31,12 @@ class UpdatePlayerRequest extends FormRequest
             'nickname' => ['sometimes', 'nullable', 'string', 'max:255'],
             'rating' => ['sometimes', 'required', 'integer', 'between:1,5'],
             'status' => ['sometimes', 'required', Rule::enum(PlayerStatusEnum::class)],
+            // Administrator-only, like the status transition.
+            'is_guest' => [
+                'sometimes',
+                Rule::prohibitedIf(! ($this->user()?->can('updateStatus', $this->route('player')) ?? false)),
+                'boolean',
+            ],
             'phone' => ['sometimes', 'nullable', 'string', 'max:255'],
             'position_ids' => ['sometimes', 'array'],
             'position_ids.*' => ['integer', 'distinct', 'exists:positions,id'],

@@ -30,6 +30,7 @@ export interface Player {
   nickname: string | null
   rating: number
   status: PlayerStatus
+  isGuest: boolean
   phone: string | null
   positions: Position[]
   createdAt: string
@@ -42,6 +43,7 @@ export type PlayerPayload = {
   nickname?: string | null
   rating: number
   status?: PlayerStatus
+  is_guest?: boolean
   phone?: string | null
   position_ids?: number[]
 }

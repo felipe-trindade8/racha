@@ -83,6 +83,8 @@ Business rules:
   close splits.
 - Late players and those who missed the previous match, for any reason, only
   start when there are not enough others. No-shows are left out.
+- Guests come after everyone else, goalkeepers included: they only start to
+  complete the teams.
 
 ### Reports (implemented)
 
@@ -92,7 +94,7 @@ range of months.
 - Financial: open monthly payments by player, with the months, the total and
   whether any is overdue. Former members are included while they owe something.
 - Players: matches attended and missed, halves played and average match rating of
-  the current roster. Matches from before the player joined are not missed.
+  the current roster, without guests. Matches from before the player joined are not missed.
 - Matches: matches, wins, draws, losses and points rate of every rostered player.
   The points rate is the share of the possible points won, with 3 for a win and 1
   for a draw. No-shows get no result.
@@ -111,15 +113,25 @@ Represent s user that can access the plataform.
 
 ### Player
 
-Represents a member of the group.
+Represents a member of the group or a guest.
 
 - Id
 - Name
 - Nickname
 - Rating
 - Status
+- IsGuest
 - Positions
 - Phone
+
+Business rules:
+
+- Only administrators mark a player as a guest.
+- Guests are not charged the monthly payment, are not warned about for absences
+  and are left out of the players report.
+- A guest confirmed for a match only starts to complete the teams and, at half
+  time, enters after the other substitutes. Giving up a place for a guest is a
+  manual change by the administrator.
 
 ### GameMatch
 
@@ -184,7 +196,8 @@ Business rules:
   when replaced; a substitute who enters plays 1; the bench plays 0.
 - When teams are generated, the players with less play time start, after the
   lineup rules in Team Balancing. Ties follow the order of confirmation.
-- The suggested substitutions bring the bench on by less play time, each for the
+- The suggested substitutions bring the bench on by less play time, guests last,
+  each for the
   starter with the most play time; ties go to the closest rating, then to a
   shared position. The goalkeeper only leaves for another one, or when nobody
   else is left to leave. Administrators may adjust them before saving.
@@ -211,7 +224,7 @@ Business rules:
 
 - The list closes at 12:00 on match day. An answer given or changed later is
   marked `late`.
-- Administrators are warned about active players who missed the last 4 matches
+- Administrators are warned about active members who missed the last 4 matches
   without notice: no answer, or confirmed and did not show up. Any other answer
   is notice. Matches that were cancelled or have no attendance and no roster do
   not count. Nobody is deactivated automatically.
@@ -232,7 +245,7 @@ Represents any money movement in the group.
 
 Business rules:
 
-- The monthly payment is charged to every active player; injured players pay half.
+- The monthly payment is charged to every active member; injured players pay half.
   It is due by the second Saturday of its month.
 - Players with an overdue monthly payment do not play: they are left out when the
   teams are generated. Only administrators and the player themself see the debt.

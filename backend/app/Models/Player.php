@@ -12,11 +12,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use InvalidArgumentException;
 
-#[Fillable(['name', 'nickname', 'rating', 'status', 'phone'])]
+#[Fillable(['name', 'nickname', 'rating', 'status', 'is_guest', 'phone'])]
 class Player extends Model
 {
     /** @use HasFactory<PlayerFactory> */
     use HasFactory;
+
+    /** @var array<string, mixed> */
+    protected $attributes = ['is_guest' => false];
 
     /**
      * Get the attributes that should be cast.
@@ -27,6 +30,7 @@ class Player extends Model
     {
         return [
             'status' => PlayerStatusEnum::class,
+            'is_guest' => 'boolean',
         ];
     }
 

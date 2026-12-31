@@ -65,9 +65,10 @@ const rosters = computed(() =>
           <li
             v-for="player in group.players"
             :key="player.id"
-            class="truncate px-3 py-2 text-default"
+            class="flex items-center justify-between gap-2 px-3 py-2 text-default"
           >
-            {{ player.nickname ?? player.name }}
+            <span class="truncate">{{ player.nickname ?? player.name }}</span>
+            <UBadge v-if="player.isGuest" color="info" variant="subtle">Guest</UBadge>
           </li>
         </ul>
       </template>

@@ -27,6 +27,7 @@ class PlayerResource extends JsonResource
             'nickname' => $this->nickname,
             'rating' => $this->rating,
             'status' => $this->status,
+            'isGuest' => $this->is_guest,
             'phone' => $this->phone,
             'positions' => PositionResource::collection($this->whenLoaded('positions')),
             'createdAt' => $this->created_at,

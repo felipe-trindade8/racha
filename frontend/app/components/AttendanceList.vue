@@ -4,7 +4,7 @@
  *
  * Presentational: every status with at least one player gets a labeled section
  * with its count, in a fixed order; the players keep the order they are given.
- * Late players, no-shows and, when the API reveals it, overdue monthly payments
+ * Guests, late players, no-shows and, when the API reveals it, overdue monthly payments
  * are flagged.
  *
  * When `editable`, for administrators, the `unanswered` players come first, a
@@ -78,16 +78,19 @@ const groups = computed(() =>
             {{ player.name }}
             <span v-if="player.nickname" class="text-sm text-muted">({{ player.nickname }})</span>
           </span>
-          <USelect
-            :model-value="undefined"
-            :items="answers"
-            :disabled="saving"
-            placeholder="Answer"
-            size="sm"
-            class="w-32 shrink-0"
-            :aria-label="`Answer of ${player.name}`"
-            @update:model-value="emit('answer', player, $event)"
-          />
+          <span class="flex shrink-0 items-center gap-2">
+            <UBadge v-if="player.isGuest" color="info" variant="subtle">Guest</UBadge>
+            <USelect
+              :model-value="undefined"
+              :items="answers"
+              :disabled="saving"
+              placeholder="Answer"
+              size="sm"
+              class="w-32 shrink-0"
+              :aria-label="`Answer of ${player.name}`"
+              @update:model-value="emit('answer', player, $event)"
+            />
+          </span>
         </li>
       </ul>
     </section>
@@ -119,6 +122,7 @@ const groups = computed(() =>
             </span>
           </span>
           <span class="flex shrink-0 items-center gap-2">
+            <UBadge v-if="attendance.player.isGuest" color="info" variant="subtle">Guest</UBadge>
             <UBadge v-if="attendance.isOverdue" color="error" variant="subtle">Overdue fee</UBadge>
             <USelect
               v-if="editable"

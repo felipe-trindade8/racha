@@ -46,4 +46,14 @@ class PlayerFactory extends Factory
             'status' => PlayerStatusEnum::Injured,
         ]);
     }
+
+    /**
+     * Indicate that the player is a guest.
+     */
+    public function guest(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'is_guest' => true,
+        ]);
+    }
 }

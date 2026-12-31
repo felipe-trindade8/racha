@@ -4,7 +4,7 @@
  *
  * A single reusable form shared by the admin create/edit pages and the player
  * self-edit profile page. In `restricted` mode (a player editing their own
- * record) the rating and status fields are hidden, so players can only edit
+ * record) the rating, status and guest fields are hidden, so players can only edit
  * their own profile fields; the backend enforces the same rule via PlayerPolicy.
  *
  * The component owns client-side validation and surfaces server errors from the
@@ -41,6 +41,7 @@ interface FormState {
   nickname: string
   rating: number | undefined
   status: PlayerStatus
+  isGuest: boolean
   phone: string
   positionIds: number[]
 }
@@ -53,6 +54,7 @@ const state = reactive<FormState>({
   nickname: props.initialValues?.nickname ?? '',
   rating: props.initialValues?.rating,
   status: props.initialValues?.status ?? PlayerStatus.Active,
+  isGuest: props.initialValues?.isGuest ?? false,
   phone: props.initialValues?.phone ?? '',
   positionIds: props.initialValues?.positions.map((position) => position.id) ?? [],
 })
@@ -115,6 +117,7 @@ function onSubmit(event: FormSubmitEvent<FormState>) {
     delete (payload as Partial<PlayerPayload>).rating
   } else {
     payload.status = data.status
+    payload.is_guest = data.isGuest
   }
 
   emit('submit', payload)
@@ -156,6 +159,14 @@ function onSubmit(event: FormSubmitEvent<FormState>) {
 
     <UFormField v-if="!restricted" name="status" label="Status">
       <USelect v-model="state.status" :items="statusItems" class="w-full sm:w-48" />
+    </UFormField>
+
+    <UFormField v-if="!restricted" name="is_guest">
+      <USwitch
+        v-model="state.isGuest"
+        label="Guest"
+        description="Pays no monthly fee and only starts when there are not enough members."
+      />
     </UFormField>
 
     <UFormField name="position_ids" label="Positions">

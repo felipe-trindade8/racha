@@ -17,6 +17,7 @@ function makePlayer(id: number, name: string, nickname: string | null = null): P
     nickname,
     rating: 3,
     status: PlayerStatus.Active,
+    isGuest: false,
     phone: null,
     positions: [],
     createdAt: '2026-07-01T00:00:00Z',

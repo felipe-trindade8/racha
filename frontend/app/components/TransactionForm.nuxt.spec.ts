@@ -12,6 +12,7 @@ const roster: Player[] = [
     nickname: 'Cafu',
     rating: 5,
     status: PlayerStatus.Active,
+    isGuest: false,
     phone: null,
     positions: [],
     createdAt: '2026-06-12T00:00:00Z',

@@ -22,7 +22,7 @@ class SubstitutionService
     /**
      * Suggest the half-time substitutions of both teams, without storing them.
      *
-     * The bench enters in queue order, less play time first. Each one replaces
+     * The bench enters in queue order, less play time first and guests last. Each one replaces
      * the starter with the most play time; ties go to the closest rating, which
      * keeps the teams balanced, and then to a shared position. The goalkeeper
      * only leaves for another one, or when nobody else is left to leave.
@@ -106,7 +106,7 @@ class SubstitutionService
 
         // Rosters are generated in queue order, so the id breaks the ties.
         $queue = $bench->sortBy(
-            fn (TeamPlayer $teamPlayer): array => [$halves[$teamPlayer->player_id], $teamPlayer->id],
+            fn (TeamPlayer $teamPlayer): array => [$teamPlayer->player->is_guest, $halves[$teamPlayer->player_id], $teamPlayer->id],
         );
 
         $suggestions = [];

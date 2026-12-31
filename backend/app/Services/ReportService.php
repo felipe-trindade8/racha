@@ -26,7 +26,8 @@ class ReportService
     ) {}
 
     /**
-     * Attendance, play time and average match rating of the current roster.
+     * Attendance, play time and average match rating of the current roster,
+     * without guests.
      *
      * Attending follows AttendanceService: rostered or confirmed as available,
      * except no-shows. Matches played before the player joined are not missed,
@@ -38,6 +39,7 @@ class ReportService
     {
         $players = Player::query()
             ->where('status', '!=', PlayerStatusEnum::Inactive)
+            ->where('is_guest', false)
             ->orderBy('name')
             ->get(['id', 'name', 'nickname', 'created_at']);
         [$start, $end] = $this->range($from, $to);

@@ -19,6 +19,7 @@ const player: Player = {
   nickname: 'Cafu',
   rating: 4,
   status: PlayerStatus.Active,
+  isGuest: false,
   phone: '+55 11 99999-0000',
   positions: [{ id: 2, code: 'DEF', name: 'Defender' }],
   createdAt: '2026-06-12T00:00:00Z',
@@ -39,6 +40,7 @@ describe('PlayerForm', () => {
     const wrapper = await mountSuspended(PlayerForm)
 
     expect(wrapper.text()).toContain('Rating')
+    expect(wrapper.text()).toContain('Guest')
     expect(wrapper.text()).toContain('Status')
     expect(wrapper.text()).toContain('Positions')
   })
@@ -47,6 +49,7 @@ describe('PlayerForm', () => {
     const wrapper = await mountSuspended(PlayerForm, { props: { restricted: true } })
 
     expect(wrapper.text()).not.toContain('Rating')
+    expect(wrapper.text()).not.toContain('Guest')
     expect(wrapper.text()).not.toContain('Status')
     expect(wrapper.text()).toContain('Positions')
   })
@@ -66,6 +69,7 @@ describe('PlayerForm', () => {
       position_ids: [2],
       rating: 4,
       status: PlayerStatus.Active,
+      is_guest: false,
     })
   })
 
@@ -108,5 +112,15 @@ describe('PlayerForm', () => {
     await flushPromises()
 
     expect(wrapper.text()).toContain('The name has already been taken.')
+  })
+
+  it('emits whether the player is a guest', async () => {
+    const wrapper = await mountSuspended(PlayerForm, { props: { initialValues: player } })
+
+    await wrapper.find('button[role="switch"]').trigger('click')
+    await wrapper.find('form').trigger('submit.prevent')
+    await flushPromises()
+
+    expect(wrapper.emitted('submit')![0]![0]).toMatchObject({ is_guest: true })
   })
 })

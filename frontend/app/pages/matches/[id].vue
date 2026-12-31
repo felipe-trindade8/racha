@@ -55,14 +55,14 @@ const ownStatus = computed(
   () => attendances.value.find((current) => current.playerId === playerId)?.status ?? null,
 )
 
-/** The active players still to answer; loaded for administrators only. */
+/** The active players still to answer, guests last; loaded for administrators only. */
 const unanswered = computed(() => {
   if (!isAdmin.value) return []
 
   const answered = new Set(attendances.value.map((current) => current.playerId))
   return players.value
     .filter((current) => !answered.has(current.id))
-    .sort((a, b) => a.name.localeCompare(b.name))
+    .sort((a, b) => Number(a.isGuest) - Number(b.isGuest) || a.name.localeCompare(b.name))
 })
 
 /** Cancel the match, or reopen it once cancelled. */
@@ -189,7 +189,7 @@ async function onArrival(attendance: AttendanceType, arrival: AttendanceArrival)
             />
             <p class="text-sm text-muted">
               Replaces both teams and their substitutions. Whoever has less play time starts, seven
-              on each team with one goalkeeper.
+              on each team with one goalkeeper. Guests only complete the teams.
             </p>
           </div>
         </template>

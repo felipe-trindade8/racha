@@ -29,6 +29,7 @@ class StorePlayerRequest extends FormRequest
             'nickname' => ['nullable', 'string', 'max:255'],
             'rating' => ['required', 'integer', 'between:1,5'],
             'status' => ['required', Rule::enum(PlayerStatusEnum::class)],
+            'is_guest' => ['sometimes', 'boolean'],
             'phone' => ['nullable', 'string', 'max:255'],
             'position_ids' => ['array'],
             'position_ids.*' => ['integer', 'distinct', 'exists:positions,id'],
