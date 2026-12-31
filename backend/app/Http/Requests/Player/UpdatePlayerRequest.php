@@ -20,23 +20,22 @@ class UpdatePlayerRequest extends FormRequest
      * Get the validation rules that apply to the request.
      *
      * Every field is optional so the request supports partial updates; the
-     * constraints still apply to any field that is present.
+     * constraints still apply to any field that is present. Players edit their
+     * own record, but the rating, status and guest flag are administrator-only,
+     * like the status transition.
      *
      * @return array<string, array<int, mixed>>
      */
     public function rules(): array
     {
+        $adminOnly = Rule::prohibitedIf(! ($this->user()?->can('updateStatus', $this->route('player')) ?? false));
+
         return [
             'name' => ['sometimes', 'required', 'string', 'max:255'],
             'nickname' => ['sometimes', 'nullable', 'string', 'max:255'],
-            'rating' => ['sometimes', 'required', 'integer', 'between:1,5'],
-            'status' => ['sometimes', 'required', Rule::enum(PlayerStatusEnum::class)],
-            // Administrator-only, like the status transition.
-            'is_guest' => [
-                'sometimes',
-                Rule::prohibitedIf(! ($this->user()?->can('updateStatus', $this->route('player')) ?? false)),
-                'boolean',
-            ],
+            'rating' => ['sometimes', $adminOnly, 'required', 'integer', 'between:1,5'],
+            'status' => ['sometimes', $adminOnly, 'required', Rule::enum(PlayerStatusEnum::class)],
+            'is_guest' => ['sometimes', $adminOnly, 'boolean'],
             'phone' => ['sometimes', 'nullable', 'string', 'max:255'],
             'position_ids' => ['sometimes', 'array'],
             'position_ids.*' => ['integer', 'distinct', 'exists:positions,id'],

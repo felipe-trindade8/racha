@@ -2,6 +2,7 @@
 
 use App\Enums\PlayerStatusEnum;
 use App\Http\Requests\Player\UpdatePlayerRequest;
+use App\Models\User;
 use Database\Seeders\PositionSeeder;
 use Illuminate\Support\Facades\Validator;
 
@@ -11,7 +12,10 @@ beforeEach(function (): void {
 
 function validateUpdate(array $data)
 {
-    return Validator::make($data, (new UpdatePlayerRequest)->rules());
+    $request = new UpdatePlayerRequest;
+    $request->setUserResolver(fn (): User => User::factory()->administrator()->make());
+
+    return Validator::make($data, $request->rules());
 }
 
 it('passes with an empty payload (partial update)', function (): void {
