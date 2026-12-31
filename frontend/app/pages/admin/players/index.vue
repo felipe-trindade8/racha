@@ -132,6 +132,7 @@ function onStatusChange(value: string) {
               </p>
             </div>
             <div class="flex shrink-0 items-center gap-2">
+              <UBadge v-if="player.isGuest" color="info" variant="subtle">Guest</UBadge>
               <UBadge :color="statusBadgeColor[player.status]" variant="subtle">
                 {{ player.status }}
               </UBadge>

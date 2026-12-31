@@ -245,3 +245,24 @@ it('forbids a player from generating the teams', function (): void {
 it('requires authentication to generate the teams', function (): void {
     $this->postJson($this->uri)->assertUnauthorized();
 });
+
+it('starts guests only to complete the teams', function (int $members, int $startingGuests): void {
+    $this->seed(PositionSeeder::class);
+    // Confirmed first, and a goalkeeper: neither brings a guest forward.
+    $guests = collect(range(1, 2))->map(fn (): Player => confirmPlayer($this->match));
+    $guests->each->update(['is_guest' => true]);
+    $guests->first()->positions()->attach(Position::firstWhere('code', 'GK'));
+    $late = confirmPlayer($this->match);
+    $late->attendances()->update(['arrival' => 'late']);
+    collect(range(2, $members))->each(fn (): Player => confirmPlayer($this->match));
+
+    $this->withToken($this->adminToken)->postJson($this->uri)->assertOk();
+
+    $starters = TeamPlayer::where('is_starter', true)->pluck('player_id');
+    expect($starters)->toHaveCount(14)
+        ->and($starters->intersect($guests->pluck('id')))->toHaveCount($startingGuests)
+        ->and($starters)->toContain($late->id);
+})->with([
+    'enough members' => [14, 0],
+    'one member missing' => [13, 1],
+]);

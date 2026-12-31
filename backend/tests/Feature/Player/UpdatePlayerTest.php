@@ -54,3 +54,18 @@ it('requires authentication to update a player', function (): void {
     $this->putJson("/api/v1/players/{$player->id}", ['name' => 'X'])
         ->assertStatus(401);
 });
+
+it('lets only administrators change who is a guest', function (): void {
+    $player = Player::factory()->guest()->create();
+
+    $this->actingAs(User::factory()->create(['player_id' => $player->id]))
+        ->putJson("/api/v1/players/{$player->id}", ['is_guest' => false])
+        ->assertStatus(422)
+        ->assertJsonValidationErrors(['is_guest']);
+    expect($player->fresh()->is_guest)->toBeTrue();
+
+    $this->actingAs(User::factory()->administrator()->create())
+        ->putJson("/api/v1/players/{$player->id}", ['is_guest' => false])
+        ->assertOk()
+        ->assertJsonPath('data.isGuest', false);
+});

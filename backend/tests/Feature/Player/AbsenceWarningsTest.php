@@ -83,3 +83,10 @@ it('is restricted to administrators', function (): void {
         ->getJson(ABSENCE_WARNINGS_URI)
         ->assertForbidden();
 });
+
+it('does not warn about guests', function (): void {
+    $this->player->update(['is_guest' => true]);
+    playWeeklyMatches($this->regular, 4);
+
+    expect(warnedPlayerIds())->toBe([]);
+});

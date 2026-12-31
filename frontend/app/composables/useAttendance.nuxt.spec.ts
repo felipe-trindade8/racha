@@ -13,6 +13,7 @@ function makePlayer(id: number, name: string): Player {
     nickname: null,
     rating: 3,
     status: PlayerStatus.Active,
+    isGuest: false,
     phone: null,
     positions: [],
     createdAt: '2026-07-01T00:00:00Z',

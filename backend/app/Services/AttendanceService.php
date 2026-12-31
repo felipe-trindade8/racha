@@ -164,7 +164,7 @@ class AttendanceService
     }
 
     /**
-     * The active players who missed each of the last matches without notice, so
+     * The active members, not guests, who missed each of the last matches without notice, so
      * that administrators can decide whether they stay in the group.
      *
      * Not answering the list and not showing up are absences without notice; any
@@ -198,10 +198,11 @@ class AttendanceService
         return Player::query()
             ->with('positions')
             ->where('status', PlayerStatusEnum::Active)
+            ->where('is_guest', false)
             ->whereNotIn('id', $accounted->unique())
             ->where('created_at', '<', $matches->last()->date->endOfDay())
             ->orderBy('name')
-            ->get(['id', 'name', 'nickname', 'rating', 'status', 'phone', 'created_at', 'updated_at']);
+            ->get(['id', 'name', 'nickname', 'rating', 'status', 'is_guest', 'phone', 'created_at', 'updated_at']);
     }
 
     /**

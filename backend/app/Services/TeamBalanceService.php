@@ -20,7 +20,7 @@ use Illuminate\Validation\ValidationException;
  *
  * The players with less play time start, up to seven per team; the others wait on
  * the bench. Whoever is late or missed the previous match goes behind everyone
- * else. Each team starts with a goalkeeper when two are available.
+ * else, and guests behind them. Each team starts with a goalkeeper when two are available.
  *
  * Starters and bench are split separately, so the teams are balanced from the
  * first half on. Team sizes differ by at most one. Within that, each split first
@@ -61,8 +61,8 @@ class TeamBalanceService
             ]);
         }
 
-        // Whoever lost the starting place goes last. Within each group, less play
-        // time first; equal play time keeps the confirmation order.
+        // Whoever lost the starting place goes behind, and guests last: they only
+        // complete the teams. Within each group, less play time first; equal play time keeps the confirmation order.
         $halves = $this->playTimeService->halves($players->modelKeys());
         $lostPlace = [
             ...$players->where('arrival', AttendanceArrivalEnum::Late->value)->modelKeys(),
@@ -70,6 +70,7 @@ class TeamBalanceService
         ];
         $queue = $players
             ->sortBy(fn (Player $player): array => [
+                $player->is_guest,
                 in_array($player->id, $lostPlace, true) ? 1 : 0,
                 $halves[$player->id],
             ])
@@ -104,7 +105,7 @@ class TeamBalanceService
      * Take the starters of both teams from the front of the queue, bringing
      * forward waiting goalkeepers until there is one per team.
      *
-     * A goalkeeper who lost the starting place is not brought forward: anyone
+     * A goalkeeper who is a guest or lost the starting place is not brought forward: anyone
      * can fill in.
      *
      * @param  list<Player>  $queue
@@ -119,7 +120,9 @@ class TeamBalanceService
         $missing = 2 - count(array_filter($starters, $this->isGoalkeeper(...)));
         $waiting = array_filter(
             $bench,
-            fn (Player $player): bool => $this->isGoalkeeper($player) && ! in_array($player->id, $lostPlace, true),
+            fn (Player $player): bool => $this->isGoalkeeper($player)
+                && ! $player->is_guest
+                && ! in_array($player->id, $lostPlace, true),
         );
 
         foreach (array_slice($waiting, 0, max(0, $missing)) as $goalkeeper) {
@@ -273,7 +276,7 @@ class TeamBalanceService
             ->where('players.status', PlayerStatusEnum::Active)
             ->with('positions')
             ->orderBy('attendances.id')
-            ->get(['players.id', 'players.rating', 'attendances.arrival']);
+            ->get(['players.id', 'players.rating', 'players.is_guest', 'attendances.arrival']);
 
         return $players->except($this->financialTransactionService->overduePlayerIds($players->modelKeys()));
     }

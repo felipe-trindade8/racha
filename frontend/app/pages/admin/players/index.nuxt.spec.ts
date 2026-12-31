@@ -12,6 +12,7 @@ const cafu: Player = {
   nickname: 'Cafu',
   rating: 5,
   status: PlayerStatus.Active,
+  isGuest: false,
   phone: null,
   positions: [{ id: 1, code: 'RB', name: 'Right Back' }],
   createdAt: '2026-06-12T00:00:00Z',

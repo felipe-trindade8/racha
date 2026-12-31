@@ -25,6 +25,7 @@ const payload: PlayerPayload = {
   position_ids: [1],
   rating: 4,
   status: PlayerStatus.Active,
+  is_guest: false,
 }
 
 const created: Player = {
@@ -33,6 +34,7 @@ const created: Player = {
   nickname: null,
   rating: 4,
   status: PlayerStatus.Active,
+  isGuest: false,
   phone: null,
   positions: [],
   createdAt: '2026-06-12T00:00:00Z',

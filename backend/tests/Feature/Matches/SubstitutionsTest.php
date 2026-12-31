@@ -190,3 +190,19 @@ it('limits a team to seven starters', function (int $starters, int $status): voi
         ]])
         ->assertStatus($status);
 })->with([[7, 201], [8, 422]]);
+
+it('suggests guests after the other substitutes', function (): void {
+    $team = $this->match->teamA;
+    rosterPlayer($team, true);
+    rosterPlayer($team, true);
+    $guest = rosterPlayer($team, false, Player::factory()->guest()->create());
+    $member = rosterPlayer($team, false);
+    playFullMatches($member, 1);
+
+    $suggestions = $this->withToken($this->adminToken)
+        ->getJson("{$this->uri}/suggestion")
+        ->assertOk()
+        ->json('data');
+
+    expect(array_column($suggestions, 'playerInId'))->toBe([$member->id, $guest->id]);
+});

@@ -26,6 +26,7 @@ function makeAttendance(
       nickname: null,
       rating: 3,
       status: PlayerStatus.Active,
+      isGuest: false,
       phone: null,
       positions: [],
       createdAt: '2026-07-01T00:00:00Z',
@@ -116,5 +117,20 @@ describe('AttendanceList', () => {
     })
 
     expect(wrapper.text()).toBe('No confirmations yet.')
+  })
+
+  it('flags guests among the answers and the unanswered', async () => {
+    const guest = makeAttendance(1, 'Ana')
+    guest.player.isGuest = true
+    const wrapper = await mountSuspended(AttendanceList, {
+      props: {
+        attendances: [guest, makeAttendance(2, 'Bia')],
+        unanswered: [{ ...guest.player, id: 3, name: 'Caio' }],
+        editable: true,
+      },
+    })
+
+    const rows = wrapper.findAll('li').map((item) => item.text().includes('Guest'))
+    expect(rows).toEqual([true, true, false])
   })
 })

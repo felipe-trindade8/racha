@@ -57,3 +57,13 @@ it('requires authentication to create a player', function (): void {
     $this->postJson('/api/v1/players', [])
         ->assertStatus(401);
 });
+
+it('creates a member unless marked as a guest', function (array $guest, bool $expected): void {
+    $this->actingAs(User::factory()->administrator()->create())
+        ->postJson('/api/v1/players', ['name' => 'Ana', 'rating' => 3, 'status' => 'active', ...$guest])
+        ->assertCreated()
+        ->assertJsonPath('data.isGuest', $expected);
+})->with([
+    'default' => [[], false],
+    'guest' => [['is_guest' => true], true],
+]);

@@ -12,6 +12,7 @@ function player(id: number, name: string): Player {
     nickname: null,
     rating: 3,
     status: PlayerStatus.Active,
+    isGuest: false,
     phone: null,
     positions: [],
     createdAt: '2026-06-12T00:00:00Z',

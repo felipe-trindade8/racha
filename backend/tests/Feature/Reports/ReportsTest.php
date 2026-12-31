@@ -74,6 +74,7 @@ it('reports attendance, play time and rating by player', function (): void {
     lineUp(GameMatch::factory()->withTeams()->create(['date' => '2026-12-19'])->fresh()->teamA, $this->ana);
     Player::factory()->create(['name' => 'Newcomer', 'nickname' => null]);
     Player::factory()->inactive()->create();
+    Player::factory()->guest()->create();
 
     $rows = $this->actingAs($this->admin)->getJson('/api/v1/reports/players')->assertOk()->json('data');
 

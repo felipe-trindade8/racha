@@ -48,3 +48,26 @@ test('an administrator creates a player', async ({ page }) => {
   await page.getByPlaceholder('Search by name or nickname').fill(name)
   await expect(page.getByText(name)).toBeVisible()
 })
+
+test('an administrator marks a player as a guest', async ({ page }) => {
+  await loginAsAdmin(page)
+
+  await page.goto('/admin/players/new')
+  await page.waitForLoadState('networkidle')
+
+  const name = `Guest Player ${Date.now()}`
+  await page.getByLabel('Name', { exact: true }).fill(name)
+  const rating = page.getByLabel('Rating')
+  await rating.focus()
+  await page.keyboard.press('Space')
+  await page.keyboard.press('3')
+  await page.keyboard.press('Enter')
+  await expect(rating).toHaveText('3')
+  await page.getByRole('switch', { name: 'Guest' }).click()
+  await page.getByRole('button', { name: 'Create player' }).click()
+
+  await expect(page).toHaveURL(/\/admin\/players$/)
+  await page.getByPlaceholder('Search by name or nickname').fill(name)
+  const card = page.locator('li', { hasText: name })
+  await expect(card.getByText('Guest', { exact: true })).toBeVisible()
+})

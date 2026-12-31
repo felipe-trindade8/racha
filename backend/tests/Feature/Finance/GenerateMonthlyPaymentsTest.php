@@ -67,3 +67,15 @@ it('validates the payload', function (): void {
         ->assertStatus(422)
         ->assertJsonValidationErrors(['date', 'amount']);
 });
+
+it('does not charge guests', function (): void {
+    $member = Player::factory()->create();
+    Player::factory()->guest()->create();
+    Player::factory()->guest()->injured()->create();
+
+    $this->actingAs(User::factory()->administrator()->create())
+        ->postJson('/api/v1/financial-transactions/monthly-payments', ['date' => '2026-06-14', 'amount' => 50])
+        ->assertCreated();
+
+    expect(FinancialTransaction::pluck('player_id')->all())->toBe([$member->id]);
+});
