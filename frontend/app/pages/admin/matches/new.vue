@@ -4,7 +4,7 @@
  *
  * Thin page that orchestrates the shared {@link MatchForm} and the
  * {@link useMatches} create mutation, surfacing server errors from the standard
- * envelope and returning to the matches list on success.
+ * envelope and opening the new match on success, where its attendance is recorded.
  */
 import type { ApiError, ValidationErrors } from '~/types/api'
 import type { MatchPayload } from '~/types/match'
@@ -21,8 +21,8 @@ async function onSubmit(payload: MatchPayload) {
   validationErrors.value = null
 
   try {
-    await create(payload)
-    await navigateTo('/matches')
+    const match = await create(payload)
+    await navigateTo(`/matches/${match.id}`)
   } catch (error) {
     const apiError = error as ApiError
     serverError.value = apiError.message
@@ -32,7 +32,7 @@ async function onSubmit(payload: MatchPayload) {
 </script>
 
 <template>
-  <div class="mx-auto flex max-w-4xl flex-col gap-4">
+  <div class="mx-auto flex max-w-2xl flex-col gap-4">
     <div class="flex items-center gap-3">
       <UButton
         to="/matches"
