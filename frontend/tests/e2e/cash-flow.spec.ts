@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures'
 
 // Credentials seeded by the backend DatabaseSeeder (admin@example.com).
 const ADMIN_EMAIL = 'admin@example.com'
@@ -63,7 +63,7 @@ test('an administrator categorises an expense and sees it in the cash flow', asy
   await page.goto('/admin/finances')
   await page.waitForLoadState('networkidle')
   await page.getByRole('button', { name: 'Novo lançamento' }).click()
-  const dialog = page.getByRole('dialog')
+  const dialog = page.getByRole('dialog', { name: 'Novo lançamento' })
   await dialog.getByLabel('Descrição').fill(description)
   await dialog.getByLabel('Valor', { exact: true }).fill('45.67')
   // A month of its own, so that the totals are only this expense's.
