@@ -65,9 +65,9 @@ test('an administrator creates a match, records the score, and sees it in histor
   const card = page.locator('li', { hasText: teamA })
   await expect(card).toBeVisible()
 
-  // Open the score screen for this planned match and finish it.
+  // Open the score tab of this planned match and finish it.
   await card.getByRole('link', { name: /Registrar placar/ }).click()
-  await expect(page).toHaveURL(/\/admin\/matches\/\d+\/score$/)
+  await expect(page).toHaveURL(/\/matches\/\d+\?tab=score$/)
   await page.waitForLoadState('networkidle')
 
   // Two result inputs share the 'Gols' label, one per team.
@@ -75,7 +75,7 @@ test('an administrator creates a match, records the score, and sees it in histor
   await page.getByLabel('Gols').nth(1).fill('1')
   await page.getByRole('button', { name: 'Encerrar partida' }).click()
 
-  // The screen reflects the finished state in place.
+  // The page reflects the finished state in place.
   await expect(page.getByText('3 – 1')).toBeVisible()
   await expect(page.getByText('Encerrada', { exact: true })).toBeVisible()
 
@@ -87,13 +87,22 @@ test('an administrator creates a match, records the score, and sees it in histor
 
   // Reopening starts from the recorded score, which can then be corrected.
   await page.getByRole('link', { name: teamA }).click()
-  await page.getByRole('link', { name: 'Corrigir placar' }).click()
-  await expect(page).toHaveURL(/\/score$/)
-  await page.getByRole('button', { name: 'Reabrir partida' }).click()
+  await expect(page.getByRole('tab', { name: 'Lista de presença' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  )
+  await page.getByRole('tab', { name: 'Placar' }).click()
+  await page.getByRole('button', { name: 'Reabrir para corrigir' }).click()
   await expect(page.getByLabel('Gols').nth(0)).toHaveValue('3')
   await page.getByLabel('Gols').nth(0).fill('4')
   await page.getByRole('button', { name: 'Encerrar partida' }).click()
   await expect(page.getByText('4 – 1')).toBeVisible()
+
+  // The address the score used to have leads to its tab.
+  const matchId = page.url().match(/matches\/(\d+)/)![1]
+  await page.goto(`/admin/matches/${matchId}/score`)
+  await expect(page).toHaveURL(new RegExp(`/matches/${matchId}\\?tab=score$`))
+  await expect(page.getByRole('tab', { name: 'Placar' })).toHaveAttribute('aria-selected', 'true')
 })
 
 test('an administrator cancels a match and reopens it', async ({ page }) => {

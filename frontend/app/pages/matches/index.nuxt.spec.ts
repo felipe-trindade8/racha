@@ -151,7 +151,7 @@ describe('matches list page', () => {
     isAdmin.value = true
     const wrapper = await mountSuspended(MatchesPage)
 
-    const link = wrapper.get('a[href="/admin/matches/1/score"]')
+    const link = wrapper.get('a[href="/matches/1?tab=score"]')
     expect(link.text()).toContain('Registrar placar')
   })
 

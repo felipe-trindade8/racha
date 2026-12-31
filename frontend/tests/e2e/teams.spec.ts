@@ -45,13 +45,15 @@ test('an administrator generates balanced teams and makes the half-time substitu
   await login(page)
   await page.goto(`/matches/${matchId}`)
   await page.waitForLoadState('networkidle')
-  await expect(page.getByRole('button', { name: /^Vaga/ })).toHaveCount(14)
-
   const arrival = page.getByRole('combobox', { name: /Chegada de/ }).first()
   await arrival.click()
   await page.getByRole('option', { name: 'Faltou' }).click()
   await expect(arrival).toContainText('Faltou')
 
+  // The teams tab follows the attendance without a refresh.
+  await page.getByRole('tab', { name: 'Times' }).click()
+  await expect(page.getByRole('button', { name: /^Vaga/ })).toHaveCount(14)
+  await expect(page.getByText('Fora dos times (16)')).toBeVisible()
   await page.getByRole('button', { name: 'Gerar times equilibrados' }).click()
 
   await expect(page.getByRole('button', { name: /^Vaga/ })).toHaveCount(0)

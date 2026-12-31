@@ -96,12 +96,12 @@ watch(
 function onSubmit(event: FormSubmitEvent<FormState>) {
   const data = event.data
 
-  const playerRatings = Object.entries(ratings)
-    .filter(([, rating]) => rating !== undefined)
-    .map<PlayerRatingPayload>(([teamPlayerId, rating]) => ({
-      team_player_id: Number(teamPlayerId),
-      game_rating: rating as number,
-    }))
+  // Only who is still on a roster: it may have changed since the form opened.
+  const playerRatings = props.match.teams
+    .flatMap((team) => team.players ?? [])
+    .flatMap<PlayerRatingPayload>(({ id }) =>
+      ratings[id] === undefined ? [] : [{ team_player_id: id, game_rating: ratings[id] }],
+    )
 
   const payload: MatchScorePayload = {
     team_a_result: data.results[0].trim(),

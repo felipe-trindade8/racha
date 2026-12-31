@@ -144,7 +144,7 @@ watch([statusFilter, dateFilter], () => {
           >
             <UButton
               v-if="isAdmin && match.status === MatchStatus.Planned"
-              :to="`/admin/matches/${match.id}/score`"
+              :to="`/matches/${match.id}?tab=score`"
               icon="i-lucide-clipboard-pen"
               color="neutral"
               size="sm"
