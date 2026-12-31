@@ -24,7 +24,7 @@ class PlayerService
      *
      * @var list<string>
      */
-    public const DEFAULT_COLUMNS = ['id', 'name', 'nickname', 'rating', 'status', 'is_guest', 'joined_at', 'phone', 'created_at', 'updated_at'];
+    public const DEFAULT_COLUMNS = ['id', 'name', 'nickname', 'shirt_number', 'rating', 'status', 'is_guest', 'joined_at', 'phone', 'created_at', 'updated_at'];
 
     /**
      * Return a paginated list of players with their positions eager-loaded.
@@ -34,12 +34,13 @@ class PlayerService
      * the current roster (active and injured members).
      *
      * When a search term is given the list is narrowed to players whose name or
-     * nickname contains it.
+     * nickname contains it. When a shirt number is given only the players wearing
+     * it are listed; numbers may repeat.
      *
      * @param  list<string>  $columns
      * @return LengthAwarePaginator<int, Player>
      */
-    public function paginate(int $perPage = 15, ?PlayerStatusEnum $status = null, ?string $search = null, array $columns = self::DEFAULT_COLUMNS): LengthAwarePaginator
+    public function paginate(int $perPage = 15, ?PlayerStatusEnum $status = null, ?string $search = null, array $columns = self::DEFAULT_COLUMNS, ?int $shirtNumber = null): LengthAwarePaginator
     {
         return Player::query()
             ->with('positions')
@@ -55,6 +56,7 @@ class PlayerService
                         ->orWhere('nickname', 'like', "%{$search}%");
                 }),
             )
+            ->when($shirtNumber !== null, fn ($query) => $query->where('shirt_number', $shirtNumber))
             ->paginate($perPage, $columns);
     }
 

@@ -63,6 +63,7 @@ test('an administrator marks a player as a guest', async ({ page }) => {
   await page.keyboard.press('3')
   await page.keyboard.press('Enter')
   await expect(rating).toHaveText('3')
+  await page.getByLabel('Número da camisa').fill('88')
   await page.getByRole('switch', { name: 'Convidado' }).click()
   await page.getByRole('button', { name: 'Criar jogador' }).click()
 
@@ -70,4 +71,5 @@ test('an administrator marks a player as a guest', async ({ page }) => {
   await page.getByPlaceholder('Busque por nome ou apelido').fill(name)
   const card = page.locator('li', { hasText: name })
   await expect(card.getByText('Convidado', { exact: true })).toBeVisible()
+  await expect(card.getByRole('img', { name: 'Camisa 88' })).toBeVisible()
 })

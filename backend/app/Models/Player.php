@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use InvalidArgumentException;
 
-#[Fillable(['name', 'nickname', 'rating', 'status', 'is_guest', 'joined_at', 'first_half_served', 'second_half_served', 'phone'])]
+#[Fillable(['name', 'nickname', 'shirt_number', 'rating', 'status', 'is_guest', 'joined_at', 'first_half_served', 'second_half_served', 'phone'])]
 class Player extends Model
 {
     /** @use HasFactory<PlayerFactory> */

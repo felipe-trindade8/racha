@@ -54,6 +54,11 @@ export function usePlayers() {
     return run(async () => (await service.show(id)).data)
   }
 
+  /** Fetch who wears a shirt number, without touching the list. */
+  function fetchByShirtNumber(shirtNumber: number) {
+    return run(async () => (await service.list({ shirt_number: shirtNumber })).data)
+  }
+
   /** Fetch the players to warn about for repeated absences, without touching the list. */
   function fetchAbsenceWarnings() {
     return run(async () => (await service.absenceWarnings()).data)
@@ -107,6 +112,7 @@ export function usePlayers() {
     error,
     fetchList,
     fetchOne,
+    fetchByShirtNumber,
     fetchAbsenceWarnings,
     create,
     update,

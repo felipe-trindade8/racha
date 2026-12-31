@@ -27,6 +27,7 @@ class StorePlayerRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'nickname' => ['nullable', 'string', 'max:255'],
+            'shirt_number' => ['nullable', 'integer', 'between:1,99'],
             'rating' => ['required', 'integer', 'between:1,5'],
             'status' => ['required', Rule::enum(PlayerStatusEnum::class)],
             'is_guest' => ['sometimes', 'boolean'],

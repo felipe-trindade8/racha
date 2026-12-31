@@ -53,7 +53,17 @@ const numbers = computed(() =>
         >
           {{ player.rating }}
         </span>
-        <UIcon name="i-lucide-shirt" class="size-10 text-scoreboard-accent" />
+        <span class="relative">
+          <UIcon name="i-lucide-shirt" class="block size-10 text-scoreboard-accent" />
+          <span
+            v-if="player.shirtNumber"
+            class="absolute inset-0 flex items-center justify-center pt-1 text-sm font-bold tabular-nums"
+            :aria-label="`Camisa ${player.shirtNumber}`"
+            role="img"
+          >
+            {{ player.shirtNumber }}
+          </span>
+        </span>
       </div>
 
       <div class="flex min-w-0 flex-1 flex-col gap-2">

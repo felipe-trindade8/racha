@@ -4,8 +4,10 @@
  *
  * A single reusable form shared by the admin create/edit pages and the player
  * self-edit profile page. In `restricted` mode (a player editing their own
- * record) the rating, status, guest and joining date fields are hidden, so players can only edit
- * their own profile fields; the backend enforces the same rule via PlayerPolicy.
+ * record) the shirt number, rating, status, guest and joining date fields are
+ * hidden, so players can only edit their own profile fields; the backend enforces the same rule via PlayerPolicy.
+ *
+ * A shirt number someone else wears only gets a warning, since the group allows it.
  *
  * The component owns client-side validation and surfaces server errors from the
  * standard `{ message, errors }` envelope: `serverError` renders an alert and
@@ -39,6 +41,7 @@ const emit = defineEmits<{ submit: [payload: PlayerPayload] }>()
 interface FormState {
   name: string
   nickname: string
+  shirtNumber: string
   rating: number | undefined
   status: PlayerStatus
   isGuest: boolean
@@ -53,6 +56,7 @@ await ensureLoaded()
 const state = reactive<FormState>({
   name: props.initialValues?.name ?? '',
   nickname: props.initialValues?.nickname ?? '',
+  shirtNumber: String(props.initialValues?.shirtNumber ?? ''),
   rating: props.initialValues?.rating,
   status: props.initialValues?.status ?? PlayerStatus.Active,
   isGuest: props.initialValues?.isGuest ?? false,
@@ -84,8 +88,37 @@ function validate(state: FormState): FormError[] {
   if (!props.restricted && (state.rating === undefined || state.rating < 1 || state.rating > 5)) {
     errors.push({ name: 'rating', message: 'Informe a nota.' })
   }
+  if (state.shirtNumber && !isShirtNumber(state.shirtNumber)) {
+    errors.push({ name: 'shirt_number', message: 'Use um número de 1 a 99.' })
+  }
   return errors
 }
+
+function isShirtNumber(value: string) {
+  return /^[1-9]\d?$/.test(value)
+}
+
+const { fetchByShirtNumber } = usePlayers()
+
+/** Who else wears the number in the form. */
+const sameNumber = ref<Player[]>([])
+
+async function checkShirtNumber() {
+  const number = state.shirtNumber
+  sameNumber.value = []
+  if (props.restricted || !isShirtNumber(number)) return
+  try {
+    const found = await fetchByShirtNumber(Number(number))
+    // The number may have changed while waiting.
+    if (number !== state.shirtNumber) return
+    sameNumber.value = found.filter(({ id }) => id !== props.initialValues?.id)
+  } catch {
+    // Only a warning: saving does not depend on it.
+  }
+}
+
+onMounted(checkShirtNumber)
+watch(() => state.shirtNumber, checkShirtNumber)
 
 // Surface server-side field errors from the standard envelope onto the form.
 watch(
@@ -119,6 +152,7 @@ function onSubmit(event: FormSubmitEvent<FormState>) {
     delete (payload as Partial<PlayerPayload>).rating
   } else {
     payload.status = data.status
+    payload.shirt_number = data.shirtNumber ? Number(data.shirtNumber) : null
     payload.is_guest = data.isGuest
     payload.joined_at = data.joinedAt || null
   }
@@ -149,6 +183,19 @@ function onSubmit(event: FormSubmitEvent<FormState>) {
 
     <UFormField name="nickname" label="Apelido">
       <UInput v-model="state.nickname" placeholder="Opcional" class="w-full" />
+    </UFormField>
+
+    <UFormField v-if="!restricted" name="shirt_number" label="Número da camisa">
+      <UInput
+        v-model.trim="state.shirtNumber"
+        inputmode="numeric"
+        maxlength="2"
+        placeholder="Opcional"
+        class="w-full sm:w-32"
+      />
+      <p v-if="sameNumber.length" role="status" class="mt-1 text-sm text-warning">
+        Também é o número de {{ formatList(sameNumber.map(({ name }) => name)) }}.
+      </p>
     </UFormField>
 
     <UFormField v-if="!restricted" name="rating" label="Nota">

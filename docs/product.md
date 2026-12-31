@@ -158,6 +158,8 @@ Business rules:
 
 - Players edit their own name, nickname, phone and positions. Only administrators
   change the rating, status and joining date or mark a player as a guest.
+- A player may have a shirt number, from 1 to 99, edited by administrators. Numbers
+  may repeat; the form only warns about it.
 - Matches from before a player joined are never missed. Without a joining date,
   the day the player was registered counts.
 - Guests are not charged the monthly payment, are not warned about for absences
