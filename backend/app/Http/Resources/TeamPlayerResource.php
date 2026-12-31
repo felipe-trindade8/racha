@@ -25,6 +25,8 @@ class TeamPlayerResource extends JsonResource
             'id' => $this->id,
             'playerId' => $this->player_id,
             'positionId' => $this->position_id,
+            'position' => new PositionResource($this->whenLoaded('position')),
+            'slot' => $this->slot,
             'gameRating' => $this->game_rating,
             'isStarter' => $this->is_starter,
             'player' => new PlayerResource($this->whenLoaded('player')),

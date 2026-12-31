@@ -28,12 +28,14 @@ const match: MatchType = {
     {
       id: 10,
       teamName: 'Reds',
+      formation: null,
       result: null,
       players: [
         {
           id: 100,
           playerId: 1,
           positionId: null,
+          slot: null,
           gameRating: null,
           isStarter: true,
           player: player(1, 'Ana'),
@@ -43,12 +45,14 @@ const match: MatchType = {
     {
       id: 11,
       teamName: 'Blues',
+      formation: null,
       result: null,
       players: [
         {
           id: 200,
           playerId: 2,
           positionId: null,
+          slot: null,
           gameRating: null,
           isStarter: true,
           player: player(2, 'Bia'),

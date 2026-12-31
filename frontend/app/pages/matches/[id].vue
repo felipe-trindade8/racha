@@ -2,15 +2,15 @@
 /**
  * Match detail with rosters and attendance (all roles).
  *
- * Shows the match, both rosters, the half-time substitutions, the confirmation
- * list and — for users linked to a player, while the match is planned — the
+ * Shows the match, both teams on the pitch ({@link LineupBoard}), the half-time
+ * substitutions, the confirmation list and — for users linked to a player, while the match is planned — the
  * control to confirm or change their own attendance. Orchestrates {@link useMatches}, {@link usePlayers} and
  * {@link useAttendance}; the latter updates the list optimistically, so a choice
  * is reflected immediately. The backend re-checks every rule and its errors are
  * surfaced. Administrators also cancel the match or reopen a cancelled one, and
  * get the link to record or correct the score and,
  * while the match is planned, the actions that record the players' answers and
- * arrivals, generate balanced rosters and manage the substitutions.
+ * arrivals, generate balanced rosters, line the teams up and manage the substitutions.
  */
 import type { ApiError } from '~/types/api'
 import type { AttendanceArrival, AttendanceStatus, AttendanceType } from '~/types/attendance'
@@ -100,7 +100,7 @@ async function onArrival(attendance: AttendanceType, arrival: AttendanceArrival)
 </script>
 
 <template>
-  <div class="mx-auto flex max-w-2xl flex-col gap-4">
+  <div class="mx-auto flex max-w-5xl flex-col gap-4">
     <div class="flex items-center gap-3">
       <UButton
         to="/matches"
@@ -170,7 +170,14 @@ async function onArrival(attendance: AttendanceType, arrival: AttendanceArrival)
 
       <section class="flex flex-col gap-3">
         <h2 class="text-lg font-semibold text-default">Teams</h2>
-        <TeamRosters :teams="match.teams" :show-average="isAdmin" />
+        <LineupBoard
+          :match-id="match.id"
+          :teams="match.teams"
+          :attendances="attendances"
+          :editable="isAdmin && isPlanned"
+          :show-ratings="isAdmin"
+          @saved="match = $event"
+        />
         <template v-if="isAdmin && isPlanned">
           <UAlert
             v-if="generateError"

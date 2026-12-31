@@ -21,7 +21,7 @@ class CancelGameMatchController extends Controller
         $match = $this->gameMatchService->cancel($gameMatch);
 
         return ApiResponse::success(
-            new GameMatchResource($match->load(['teams.teamPlayers.player', 'teams.substitutions'])),
+            new GameMatchResource($match->load(GameMatch::DETAIL_RELATIONS)),
         );
     }
 }

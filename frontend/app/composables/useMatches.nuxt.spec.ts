@@ -8,8 +8,8 @@ const match: MatchType = {
   date: '2026-07-04',
   status: MatchStatus.Planned,
   teams: [
-    { id: 10, teamName: 'Team A', result: null },
-    { id: 11, teamName: 'Team B', result: null },
+    { id: 10, teamName: 'Team A', formation: null, result: null },
+    { id: 11, teamName: 'Team B', formation: null, result: null },
   ],
   createdAt: '2026-07-01T00:00:00Z',
   updatedAt: '2026-07-01T00:00:00Z',

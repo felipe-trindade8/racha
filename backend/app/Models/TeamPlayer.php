@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['game_match_team_id', 'player_id', 'position_id', 'game_rating', 'is_starter'])]
+#[Fillable(['game_match_team_id', 'player_id', 'position_id', 'slot', 'game_rating', 'is_starter'])]
 class TeamPlayer extends Model
 {
     /** @use HasFactory<TeamPlayerFactory> */

@@ -1,2 +1,12 @@
 @import 'tailwindcss';
 @import '@nuxt/ui';
+
+@theme static {
+  --color-pitch-light: oklch(52% 0.13 150);
+  --color-pitch-dark: oklch(48% 0.13 150);
+  /* Shirts, the same in light and dark mode; the group plays blue against red. */
+  --color-shirt-home: oklch(48% 0.19 262);
+  --color-shirt-away: oklch(52% 0.21 27);
+  --color-shirt-goalkeeper: oklch(45% 0.02 260);
+  --color-shirt-neutral: oklch(55% 0.02 260);
+}

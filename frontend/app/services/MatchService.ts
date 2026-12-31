@@ -11,6 +11,7 @@
 import { BaseService } from '~/services/BaseService'
 import type { Paginated, Resource } from '~/types/api'
 import type {
+  LineupPayload,
   MatchHistoryQuery,
   MatchHistoryType,
   MatchPayload,
@@ -69,6 +70,14 @@ export class MatchService extends BaseService<MatchType> {
   generateTeams(id: number) {
     return this.client<Resource<MatchType>>(`${this.resource}/${id}/teams/generate`, {
       method: 'POST',
+    })
+  }
+
+  /** Replace both teams' formations and rosters. */
+  saveLineup(id: number, payload: LineupPayload) {
+    return this.client<Resource<MatchType>>(`${this.resource}/${id}/lineup`, {
+      method: 'PUT',
+      body: payload,
     })
   }
 

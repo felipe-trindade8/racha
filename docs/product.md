@@ -166,7 +166,17 @@ Represents teams that play matches. There should be only 2 per match.
 - Id
 - GameMatch Id
 - Team Name
+- Formation (defenders-midfielders-forwards, for example 2-3-1)
 - Result
+
+Business rules:
+
+- While the match is `planned`, an administrator arranges both teams: formations,
+  who starts in each slot, who waits on the bench and who is not picked. The slot
+  gives the position the player lines up in.
+- Only players the teams could be generated with can be added. Those already on a
+  roster can always be moved.
+- Changing the lineup removes the substitutions it makes impossible.
 
 ### TeamPlayer
 
@@ -176,6 +186,7 @@ Represents relation of player and team.
 - GameMatchTeam Id
 - Player Id
 - Position
+- Slot (place in the formation, 0 being the goalkeeper)
 - Game Rating
 - IsStarter
 

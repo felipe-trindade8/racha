@@ -88,8 +88,8 @@ function makeMatch(status: MatchStatus): MatchType {
     date: '2026-07-11',
     status,
     teams: [
-      { id: 10, teamName: 'Reds', result: finished ? '3' : null },
-      { id: 11, teamName: 'Blues', result: finished ? '1' : null },
+      { id: 10, teamName: 'Reds', formation: null, result: finished ? '3' : null },
+      { id: 11, teamName: 'Blues', formation: null, result: finished ? '1' : null },
     ],
     createdAt: '2026-07-01T00:00:00Z',
     updatedAt: '2026-07-01T00:00:00Z',
@@ -228,6 +228,7 @@ describe('match detail page', () => {
             id: index,
             playerId: player.id,
             positionId: null,
+            slot: null,
             gameRating: null,
             isStarter: false,
             player,
@@ -236,15 +237,15 @@ describe('match detail page', () => {
       })),
     })
     const wrapper = await mountSuspended(MatchPage)
-    expect(wrapper.text()).toContain('No players yet.')
+    expect(wrapper.text()).not.toContain('Ana')
 
     await generateButton(wrapper)!.trigger('click')
     await flushPromises()
 
     expect(generateTeams).toHaveBeenCalledWith(7)
-    expect(wrapper.get('[aria-labelledby="roster-10"]').text()).toContain('Ana')
-    expect(wrapper.get('[aria-labelledby="roster-10"]').text()).toContain('avg 3.0')
-    expect(wrapper.get('[aria-labelledby="roster-11"]').text()).toContain('Bia')
+    expect(wrapper.get('[aria-label="Reds bench"]').text()).toContain('Ana')
+    expect(wrapper.text()).toContain('avg 3.0')
+    expect(wrapper.get('[aria-label="Blues bench"]').text()).toContain('Bia')
   })
 
   it('surfaces an error when the teams cannot be generated', async () => {

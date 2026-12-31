@@ -16,7 +16,7 @@ class ShowGameMatchController extends Controller
         Gate::authorize('view', $gameMatch);
 
         return ApiResponse::success(
-            new GameMatchResource($gameMatch->load(['teams.teamPlayers.player', 'teams.substitutions'])),
+            new GameMatchResource($gameMatch->load(GameMatch::DETAIL_RELATIONS)),
         );
     }
 }

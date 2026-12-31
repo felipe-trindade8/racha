@@ -45,7 +45,7 @@ test('an administrator generates balanced teams and makes the half-time substitu
   await login(page)
   await page.goto(`/matches/${matchId}`)
   await page.waitForLoadState('networkidle')
-  await expect(page.getByText('No players yet.')).toHaveCount(2)
+  await expect(page.getByRole('button', { name: /^Empty/ })).toHaveCount(14)
 
   const arrival = page.getByRole('combobox', { name: /Arrival of/ }).first()
   await arrival.click()
@@ -54,19 +54,21 @@ test('an administrator generates balanced teams and makes the half-time substitu
 
   await page.getByRole('button', { name: 'Generate balanced teams' }).click()
 
-  await expect(page.getByRole('region', { name: 'Reds' }).getByRole('listitem')).toHaveCount(8)
-  await expect(page.getByRole('region', { name: 'Blues' }).getByRole('listitem')).toHaveCount(8)
-
-  await expect(page.getByText('Bench', { exact: true })).toHaveCount(2)
+  await expect(page.getByRole('button', { name: /^Empty/ })).toHaveCount(0)
+  for (const team of ['Reds', 'Blues']) {
+    await expect(
+      page.getByRole('region', { name: `${team} bench` }).getByRole('listitem'),
+    ).toHaveCount(1)
+  }
 
   await page.getByRole('button', { name: 'Suggest substitutions' }).click()
   await expect(page.getByRole('combobox', { name: /Who leaves for/ })).toHaveCount(2)
   await page.getByRole('button', { name: 'Save substitutions' }).click()
   await expect(page.getByRole('button', { name: 'Suggest substitutions' })).toBeVisible()
 
-  // Persisted: each team now has a roster and a substitutions section.
+  // Persisted: each team now has its substitutions.
   await page.reload()
   await page.waitForLoadState('networkidle')
-  await expect(page.getByRole('region', { name: 'Reds' })).toHaveCount(2)
-  await expect(page.getByRole('region', { name: 'Blues' })).toHaveCount(2)
+  await expect(page.getByRole('region', { name: 'Reds', exact: true })).toHaveCount(1)
+  await expect(page.getByRole('region', { name: 'Blues', exact: true })).toHaveCount(1)
 })
