@@ -33,6 +33,8 @@ interface DraftRow {
   gameMatchTeamId: number
   playerInId?: number
   playerOutId?: number
+  /** Who a draw chose to leave, if so. */
+  drawnId?: number
 }
 
 /** The substitutions being edited; null while not editing. */
@@ -109,8 +111,19 @@ function leavingOptions(row: DraftRow) {
 }
 
 function edit(rows: SubstitutionType[]) {
-  draft.value = rows.map((row) => ({ key: ++lastKey, ...row }))
+  draft.value = rows.map(({ isDrawn, ...row }) => ({
+    key: ++lastKey,
+    ...row,
+    drawnId: isDrawn ? row.playerOutId : undefined,
+  }))
 }
+
+/** Whoever a draw chose and still leaves. */
+const drawn = computed(() =>
+  (draft.value ?? [])
+    .filter(({ drawnId, playerOutId }) => drawnId !== undefined && drawnId === playerOutId)
+    .map(({ playerOutId }) => playerName(playerOutId)),
+)
 
 function addRow(gameMatchTeamId: number) {
   draft.value = [...(draft.value ?? []), { key: ++lastKey, gameMatchTeamId }]
@@ -222,6 +235,11 @@ async function onSave() {
         </li>
       </ul>
     </section>
+
+    <p v-if="drawn.length" class="flex items-start gap-2 text-sm text-default">
+      <UIcon name="i-lucide-dices" class="mt-0.5 shrink-0" />
+      Empate no rodízio. O sorteio escolheu para sair: {{ formatList(drawn) }}.
+    </p>
 
     <p v-if="editable && blocked" class="text-sm text-muted">{{ blocked }}</p>
 

@@ -92,13 +92,22 @@ watch([statusFilter, dateFilter], () => {
   <div class="mx-auto flex max-w-2xl flex-col gap-4">
     <div class="flex items-center justify-between gap-3">
       <h1 class="text-3xl font-bold text-highlighted">Partidas</h1>
-      <UButton
-        v-if="isAdmin"
-        to="/admin/matches/new"
-        icon="i-lucide-plus"
-        label="Nova partida"
-        color="primary"
-      />
+      <div class="flex flex-wrap justify-end gap-2">
+        <UButton
+          to="/rotation"
+          icon="i-lucide-refresh-cw"
+          label="Rodízio"
+          color="neutral"
+          variant="subtle"
+        />
+        <UButton
+          v-if="isAdmin"
+          to="/admin/matches/new"
+          icon="i-lucide-plus"
+          label="Nova partida"
+          color="primary"
+        />
+      </div>
     </div>
 
     <UTabs v-model="tab" :items="tabItems" :content="false" class="w-full" />

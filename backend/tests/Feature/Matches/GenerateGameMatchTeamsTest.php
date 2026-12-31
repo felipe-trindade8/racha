@@ -104,20 +104,40 @@ it('keeps sizes within one player and averages close for any group size', functi
         ->and(abs($average($teamA) - $average($teamB)))->toBeLessThanOrEqual(0.25);
 })->with([10, 11, 14, 15, 22, 23, 30]);
 
-it('starts the seven players with less play time on each team and leaves the others out', function (): void {
-    $veterans = collect(range(1, 4))->map(fn (): Player => confirmPlayer($this->match, 5));
-    $others = collect(range(1, 14))->map(fn (int $index): Player => confirmPlayer($this->match, $index % 5 + 1));
+it('starts seven players on each team and leaves out those who served the scale fewer times', function (): void {
+    $players = collect(range(1, 17))->map(fn (int $index): Player => confirmPlayer($this->match, $index % 5 + 1));
+    $players->each(fn (Player $player, int $index) => $player->update([
+        'first_half_served' => $index < 3 ? 1 : 2,
+        'second_half_served' => 0,
+    ]));
 
-    $played = GameMatch::factory()->withTeams()->finished()->create()->fresh();
-    $veterans->each(fn (Player $player) => TeamPlayer::factory()->forTeam($played->teamA)->starter()
-        ->create(['player_id' => $player->id]));
+    $match = $this->withToken($this->adminToken)->postJson($this->uri)->assertOk()->json('data');
 
-    $teams = $this->withToken($this->adminToken)->postJson($this->uri)->assertOk()->json('data.teams');
-
-    foreach ($teams as $team) {
+    foreach ($match['teams'] as $team) {
         expect(collect($team['players'])->where('isStarter', true))->toHaveCount(7);
     }
-    expect(rosteredPlayerIds($this->match)->sort()->values()->all())->toBe($others->pluck('id')->all());
+    expect(rosteredPlayerIds($this->match)->sort()->values()->all())->toBe($players->skip(3)->pluck('id')->values()->all())
+        ->and($match['drawnOut'])->toBe([]);
+});
+
+it('draws only between players in the same situation and keeps the result', function (): void {
+    $players = collect(range(1, 16))->map(fn (): Player => confirmPlayer($this->match));
+    // The first one is next on the scale; the other place out is drawn.
+    $players->skip(1)->each(fn (Player $player) => $player->update(['first_half_served' => 1, 'second_half_served' => 0]));
+    $players->first()->update(['first_half_served' => 0, 'second_half_served' => 0]);
+
+    $drawn = collect(range(1, 6))->map(function () use ($players): int {
+        $drawnOut = $this->withToken($this->adminToken)->postJson($this->uri)->assertOk()->json('data.drawnOut');
+        $out = $players->pluck('id')->diff(rosteredPlayerIds($this->match));
+
+        expect($out)->toHaveCount(2)->toContain($players->first()->id)
+            ->and($drawnOut)->toBe($out->reject($players->first()->id)->values()->all());
+        $this->getJson("/api/v1/matches/{$this->match->id}")->assertOk()->assertJsonPath('data.drawnOut', $drawnOut);
+
+        return $drawnOut[0];
+    });
+
+    expect($drawn->unique()->count())->toBeGreaterThan(1);
 });
 
 it('discards the substitutions of the replaced rosters', function (): void {

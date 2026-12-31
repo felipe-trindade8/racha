@@ -22,18 +22,20 @@ use Illuminate\Validation\ValidationException;
 class SubstitutionService
 {
     public function __construct(
-        private readonly PlayTimeService $playTimeService,
+        private readonly RotationService $rotationService,
         private readonly TeamBalanceService $teamBalanceService,
     ) {}
 
     /**
      * Suggest the half-time substitutions of both teams, without storing them.
      *
-     * The candidates enter in the order of TeamBalanceService::queue(). Each one
-     * replaces the starter of either team with the most play time; ties go to the
-     * closest rating, then to the closest teams, and then to a shared position.
-     * The goalkeeper only leaves for another one, or when nobody else is left to
-     * leave.
+     * As many players enter as possible, in the order of
+     * TeamBalanceService::queue(). The rotation scale of the second half decides
+     * who leaves among the starters, except for who is in goal, only replaced by
+     * someone who plays nowhere else. Each one entering then replaces the closest
+     * rating; ties go to the closest teams and then to a shared position.
+     *
+     * Each suggestion tells in `is_drawn` whether a draw chose who leaves.
      *
      * @return Collection<int, Substitution>
      *
@@ -45,25 +47,66 @@ class SubstitutionService
 
         $match->load(['teams.teamPlayers.player.positions', 'teams.teamPlayers.position']);
         $starters = $match->teams->toBase()->flatMap->teamPlayers->where('is_starter', true)->keyBy('player_id');
-        $halves = $this->playTimeService->halves($starters->keys()->all());
+        [$inGoal, $outfield] = $starters->partition(fn (TeamPlayer $starter): bool => $starter->isInGoal());
 
         $available = $this->teamBalanceService->availablePlayers($match);
-        $queue = $this->teamBalanceService->queue(
+        $queue = collect($this->teamBalanceService->queue(
+            $match,
             $available->except($starters->keys()->all()),
             $this->teamBalanceService->lostPlace($match, $available),
-        );
+        ));
+        $goalkeepers = $queue
+            ->filter(fn (Player $player): bool => $player->positions->pluck('code')->all() === [Position::GOALKEEPER])
+            ->take($inGoal->count());
+        $entering = $queue->diffKeys($goalkeepers)->take($outfield->count());
 
         // Kept up to date as players enter, to tell how close the teams get.
         $ratings = $starters->groupBy('game_match_team_id')->map(
             fn (Collection $team): array => ['total' => $team->sum('player.rating'), 'size' => $team->count()],
         );
 
-        return collect($queue)->take($starters->count())->map(function (Player $in) use (&$starters, $halves, $ratings): Substitution {
-            $isGoalkeeper = $in->positions->contains('code', Position::GOALKEEPER);
-            $out = $starters
+        return $this->pair($goalkeepers, $inGoal, $ratings)
+            ->concat($this->pair($entering, $this->leaving($match, $outfield, $entering->count()), $ratings));
+    }
+
+    /**
+     * The starters whose turn it is to sit out the second half, flagged with
+     * `is_drawn` when one who stays had an equal turn.
+     *
+     * @param  Collection<int, TeamPlayer>  $starters
+     * @return Collection<int, TeamPlayer>
+     */
+    private function leaving(GameMatch $match, Collection $starters, int $count): Collection
+    {
+        $half = RotationService::SECOND_HALF;
+        $turns = array_map(
+            fn (RotationStanding $standing): array => $standing->turn($half),
+            $this->rotationService->standings($starters->pluck('player_id')->all(), $match),
+        );
+        $sorted = $starters->sortBy(fn (TeamPlayer $starter): array => [
+            ...$turns[$starter->player_id],
+            $this->rotationService->draw($match, $half, $starter->player_id),
+        ]);
+        $staying = $sorted->skip($count)->map(fn (TeamPlayer $starter): array => $turns[$starter->player_id]);
+
+        return $sorted->take($count)->each(
+            fn (TeamPlayer $starter) => $starter->setAttribute('is_drawn', $staying->contains($turns[$starter->player_id])),
+        );
+    }
+
+    /**
+     * Choose whom each player entering replaces.
+     *
+     * @param  Collection<int, Player>  $entering
+     * @param  Collection<int, TeamPlayer>  $leaving
+     * @param  Collection<int, array{total: int, size: int}>  $ratings  by team
+     * @return Collection<int, Substitution>
+     */
+    private function pair(Collection $entering, Collection $leaving, Collection $ratings): Collection
+    {
+        return $entering->values()->map(function (Player $in) use (&$leaving, $ratings): Substitution {
+            $out = $leaving
                 ->sortBy(fn (TeamPlayer $starter): array => [
-                    $starter->position?->code === Position::GOALKEEPER && ! $isGoalkeeper ? 1 : 0,
-                    -$halves[$starter->player_id],
                     abs($starter->player->rating - $in->rating),
                     $this->ratingGap($ratings, $starter->game_match_team_id, $in->rating - $starter->player->rating),
                     $starter->player->positions->intersect($in->positions)->isEmpty() ? 1 : 0,
@@ -71,16 +114,16 @@ class SubstitutionService
                 ])
                 ->first();
 
-            $starters = $starters->except([$out->player_id]);
+            $leaving = $leaving->reject(fn (TeamPlayer $starter): bool => $starter->is($out));
             $team = $ratings[$out->game_match_team_id];
             $team['total'] += $in->rating - $out->player->rating;
             $ratings[$out->game_match_team_id] = $team;
 
-            return new Substitution([
+            return (new Substitution([
                 'game_match_team_id' => $out->game_match_team_id,
                 'player_in_id' => $in->id,
                 'player_out_id' => $out->player_id,
-            ]);
+            ]))->setAttribute('is_drawn', (bool) $out->is_drawn);
         });
     }
 

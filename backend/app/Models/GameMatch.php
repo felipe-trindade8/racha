@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['date', 'team_a_id', 'team_b_id', 'status'])]
+#[Fillable(['date', 'team_a_id', 'team_b_id', 'status', 'draw_seed', 'drawn_out'])]
 class GameMatch extends Model
 {
     /** @use HasFactory<GameMatchFactory> */
@@ -37,6 +37,7 @@ class GameMatch extends Model
         return [
             'date' => 'date',
             'status' => GameMatchStatusEnum::class,
+            'drawn_out' => 'array',
         ];
     }
 

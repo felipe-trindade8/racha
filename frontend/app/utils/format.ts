@@ -20,6 +20,13 @@ export function formatMoney(amount: string | number): string {
   return money.format(Number(amount))
 }
 
+const list = new Intl.ListFormat('pt-BR')
+
+/** Names as `Ana, Bia e Caio`. */
+export function formatList(items: string[]): string {
+  return list.format(items)
+}
+
 /** A number with one decimal place, as `3,5`. */
 export function formatDecimal(value: number): string {
   return value.toFixed(1).replace('.', ',')
