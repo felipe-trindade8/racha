@@ -121,24 +121,12 @@ async function onArrival(attendance: AttendanceType, arrival: AttendanceArrival)
     />
 
     <template v-else-if="match">
-      <UCard>
-        <div class="flex items-center justify-between gap-3">
-          <div class="min-w-0">
-            <p class="truncate font-medium text-default">
-              {{ match.teams[0]?.teamName ?? 'TBD' }} vs {{ match.teams[1]?.teamName ?? 'TBD' }}
-            </p>
-            <p class="text-sm text-muted">{{ match.date }}</p>
-          </div>
-          <div class="flex shrink-0 items-center gap-2">
-            <span v-if="isFinished" class="font-semibold tabular-nums text-default">
-              {{ match.teams[0]?.result ?? '–' }} – {{ match.teams[1]?.result ?? '–' }}
-            </span>
-            <UBadge :color="matchStatusColor[match.status]" variant="subtle">
-              {{ match.status }}
-            </UBadge>
-          </div>
-        </div>
-      </UCard>
+      <MatchScoreboard
+        :home="match.teams[0]"
+        :away="match.teams[1]"
+        :date="match.date"
+        :status="match.status"
+      />
 
       <UAlert
         v-if="statusError"

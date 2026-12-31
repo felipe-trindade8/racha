@@ -58,10 +58,6 @@ function teamName(match: MatchType, side: number) {
   return match.teams[side]?.teamName ?? 'TBD'
 }
 
-function teamResult(match: MatchType, side: number) {
-  return match.teams[side]?.result ?? '–'
-}
-
 /** Refetch the current list page; errors surface through the composable's `error`. */
 async function loadList() {
   try {
@@ -123,47 +119,31 @@ watch([statusFilter, dateFilter], () => {
       </div>
 
       <div v-if="loading" class="flex flex-col gap-3">
-        <USkeleton v-for="n in 4" :key="n" class="h-20 w-full" />
+        <USkeleton v-for="n in 4" :key="n" class="h-36 w-full rounded-xl" />
       </div>
 
       <p v-else-if="!hasMatches" class="py-8 text-center text-muted">No matches found.</p>
 
       <ul v-else class="flex flex-col gap-3">
         <li v-for="match in matches" :key="match.id">
-          <UCard>
-            <div class="flex items-center justify-between gap-3">
-              <div class="min-w-0">
-                <NuxtLink
-                  :to="`/matches/${match.id}`"
-                  class="block truncate font-medium text-default hover:underline"
-                >
-                  {{ teamName(match, 0) }} vs {{ teamName(match, 1) }}
-                </NuxtLink>
-                <p class="text-sm text-muted">{{ match.date }}</p>
-              </div>
-              <div class="flex shrink-0 items-center gap-2">
-                <span
-                  v-if="match.status === MatchStatus.Finished"
-                  class="font-semibold tabular-nums text-default"
-                >
-                  {{ teamResult(match, 0) }} – {{ teamResult(match, 1) }}
-                </span>
-                <UBadge :color="matchStatusColor[match.status]" variant="subtle">
-                  {{ match.status }}
-                </UBadge>
-                <UButton
-                  v-if="isAdmin && match.status === MatchStatus.Planned"
-                  :to="`/admin/matches/${match.id}/score`"
-                  icon="i-lucide-clipboard-pen"
-                  color="primary"
-                  variant="soft"
-                  size="sm"
-                  label="Record score"
-                  :aria-label="`Record score for ${teamName(match, 0)} vs ${teamName(match, 1)}`"
-                />
-              </div>
-            </div>
-          </UCard>
+          <MatchScoreboard
+            :home="match.teams[0]"
+            :away="match.teams[1]"
+            :date="match.date"
+            :status="match.status"
+            :to="`/matches/${match.id}`"
+          >
+            <UButton
+              v-if="isAdmin && match.status === MatchStatus.Planned"
+              :to="`/admin/matches/${match.id}/score`"
+              icon="i-lucide-clipboard-pen"
+              color="neutral"
+              size="sm"
+              variant="outline"
+              label="Record score"
+              :aria-label="`Record score for ${teamName(match, 0)} vs ${teamName(match, 1)}`"
+            />
+          </MatchScoreboard>
         </li>
       </ul>
 
@@ -175,29 +155,20 @@ watch([statusFilter, dateFilter], () => {
     <!-- History view ------------------------------------------------------- -->
     <template v-else>
       <div v-if="loading" class="flex flex-col gap-3">
-        <USkeleton v-for="n in 4" :key="n" class="h-20 w-full" />
+        <USkeleton v-for="n in 4" :key="n" class="h-36 w-full rounded-xl" />
       </div>
 
       <p v-else-if="!hasHistory" class="py-8 text-center text-muted">No finished matches yet.</p>
 
       <ul v-else class="flex flex-col gap-3">
         <li v-for="entry in history" :key="entry.id">
-          <UCard>
-            <div class="flex items-center justify-between gap-3">
-              <div class="min-w-0">
-                <NuxtLink
-                  :to="`/matches/${entry.id}`"
-                  class="block truncate font-medium text-default hover:underline"
-                >
-                  {{ entry.teamA.teamName }} vs {{ entry.teamB.teamName }}
-                </NuxtLink>
-                <p class="text-sm text-muted">{{ entry.date }}</p>
-              </div>
-              <span class="shrink-0 font-semibold tabular-nums text-default">
-                {{ entry.teamA.result ?? '–' }} – {{ entry.teamB.result ?? '–' }}
-              </span>
-            </div>
-          </UCard>
+          <MatchScoreboard
+            :home="entry.teamA"
+            :away="entry.teamB"
+            :date="entry.date"
+            :status="entry.status"
+            :to="`/matches/${entry.id}`"
+          />
         </li>
       </ul>
 

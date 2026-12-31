@@ -20,6 +20,8 @@ const { fetchOne, update, loading } = usePlayers()
 // A separate instance, so each form has its own loading and error state.
 const { fetchLogin, saveLogin, loading: savingLogin, error: loginError } = usePlayers()
 
+const { fetchStats, statsOf } = useReports()
+
 const player = ref<Player | null>(null)
 const login = ref<PlayerLogin | null>(null)
 const loginSaved = ref(false)
@@ -28,7 +30,12 @@ const serverError = ref<string | null>(null)
 const validationErrors = ref<ValidationErrors | null>(null)
 
 try {
-  ;[player.value, login.value] = await Promise.all([fetchOne(id), fetchLogin(id)])
+  ;[player.value, login.value] = await Promise.all([
+    fetchOne(id),
+    fetchLogin(id),
+    // The card does without the numbers when they cannot be loaded.
+    fetchStats().catch(() => null),
+  ])
 } catch (error) {
   loadError.value = (error as ApiError).message
 }
@@ -81,6 +88,8 @@ async function onSaveLogin(payload: PlayerLoginPayload) {
     />
 
     <template v-else-if="player">
+      <PlayerCard :player="player" :stats="statsOf(player.id)" show-rating />
+
       <PlayerForm
         :initial-values="player"
         submit-label="Save changes"

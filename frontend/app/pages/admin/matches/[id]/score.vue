@@ -33,11 +33,6 @@ try {
 const isPlanned = computed(() => match.value?.status === MatchStatus.Planned)
 const isFinished = computed(() => match.value?.status === MatchStatus.Finished)
 
-/** A team's result by position, falling back to a dash. */
-function teamResult(side: number) {
-  return match.value?.teams[side]?.result ?? '–'
-}
-
 async function onSubmit(payload: MatchScorePayload) {
   serverError.value = null
   validationErrors.value = null
@@ -87,27 +82,16 @@ async function onReopen() {
     />
 
     <template v-else-if="match">
-      <div class="flex items-center justify-between gap-3">
-        <div class="min-w-0">
-          <p class="truncate font-medium text-default">
-            {{ match.teams[0]?.teamName ?? 'TBD' }} vs {{ match.teams[1]?.teamName ?? 'TBD' }}
-          </p>
-          <p class="text-sm text-muted">{{ match.date }}</p>
-        </div>
-        <UBadge :color="matchStatusColor[match.status]" variant="subtle">{{ match.status }}</UBadge>
-      </div>
+      <MatchScoreboard
+        :home="match.teams[0]"
+        :away="match.teams[1]"
+        :date="match.date"
+        :status="match.status"
+      />
 
       <!-- Finished or cancelled: locked, show the settled result read-only. -->
       <UCard v-if="!isPlanned">
-        <div
-          v-if="isFinished"
-          class="flex items-center justify-center gap-3 text-lg font-semibold text-default"
-        >
-          <span class="truncate">{{ match.teams[0]?.teamName }}</span>
-          <span class="tabular-nums">{{ teamResult(0) }} – {{ teamResult(1) }}</span>
-          <span class="truncate">{{ match.teams[1]?.teamName }}</span>
-        </div>
-        <p class="mt-2 text-center text-sm text-muted">
+        <p class="text-center text-sm text-muted">
           {{
             isFinished
               ? 'This match is finished. Reopen it to change the score.'

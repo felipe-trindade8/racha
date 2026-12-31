@@ -6,7 +6,9 @@
  * server-side pagination, driven by {@link usePlayers}. Listing is an
  * administrator-only action on the backend (PlayerPolicy::viewAny), so the page
  * is gated by the `admin` middleware; the create action is additionally guarded
- * by `isAdmin` for clarity. {@link AbsenceWarnings} tops the list.
+ * by `isAdmin` for clarity. Each {@link PlayerCard} shows the numbers from the
+ * reports, which the list does without when they cannot be loaded.
+ * {@link AbsenceWarnings} tops the list.
  */
 import { PlayerStatus, type PlayerQuery } from '~/types/player'
 
@@ -17,6 +19,7 @@ const SEARCH_DEBOUNCE_MS = 300
 
 const { isAdmin } = useAuth()
 const { players, meta, loading, error, fetchList } = usePlayers()
+const { fetchStats, statsOf } = useReports()
 
 const ALL_STATUSES = 'all'
 
@@ -31,12 +34,6 @@ const statusItems = [
   { label: 'Injured', value: PlayerStatus.Injured },
   { label: 'Inactive', value: PlayerStatus.Inactive },
 ]
-
-const statusBadgeColor: Record<PlayerStatus, 'success' | 'warning' | 'neutral'> = {
-  [PlayerStatus.Active]: 'success',
-  [PlayerStatus.Injured]: 'warning',
-  [PlayerStatus.Inactive]: 'neutral',
-}
 
 const query = computed<PlayerQuery>(() => ({
   search: appliedSearch.value || undefined,
@@ -57,7 +54,7 @@ async function load() {
 }
 
 // Initial server-side render load, then refetch whenever the query changes.
-await load()
+await Promise.all([load(), fetchStats().catch(() => null)])
 watch(query, load)
 
 // Debounce the search box and reset to the first page on a new term.
@@ -78,7 +75,7 @@ function onStatusChange(value: string) {
 </script>
 
 <template>
-  <div class="mx-auto flex max-w-2xl flex-col gap-4">
+  <div class="mx-auto flex max-w-4xl flex-col gap-4">
     <div class="flex items-center justify-between gap-3">
       <h1 class="text-2xl font-semibold text-default">Players</h1>
       <UButton
@@ -115,53 +112,24 @@ function onStatusChange(value: string) {
       :title="error.message"
     />
 
-    <div v-if="loading" class="flex flex-col gap-3">
-      <USkeleton v-for="n in 4" :key="n" class="h-20 w-full" />
+    <div v-if="loading" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <USkeleton v-for="n in 4" :key="n" class="h-36 w-full rounded-xl" />
     </div>
 
     <p v-else-if="!hasResults" class="py-8 text-center text-muted">No players found.</p>
 
-    <ul v-else class="flex flex-col gap-3">
+    <ul v-else class="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <li v-for="player in players" :key="player.id">
-        <UCard>
-          <div class="flex items-start justify-between gap-3">
-            <div class="min-w-0">
-              <p class="truncate font-medium text-default">{{ player.name }}</p>
-              <p v-if="player.nickname" class="truncate text-sm text-muted">
-                {{ player.nickname }}
-              </p>
-            </div>
-            <div class="flex shrink-0 items-center gap-2">
-              <UBadge v-if="player.isGuest" color="info" variant="subtle">Guest</UBadge>
-              <UBadge :color="statusBadgeColor[player.status]" variant="subtle">
-                {{ player.status }}
-              </UBadge>
-              <UButton
-                :to="`/admin/players/${player.id}/edit`"
-                icon="i-lucide-pencil"
-                color="neutral"
-                variant="ghost"
-                size="sm"
-                :aria-label="`Edit ${player.name}`"
-              />
-            </div>
-          </div>
-
-          <div class="mt-3 flex flex-wrap items-center gap-2">
-            <span class="flex items-center gap-1 text-sm text-muted">
-              <UIcon name="i-lucide-star" class="text-amber-500" />
-              {{ player.rating }}
-            </span>
-            <UBadge
-              v-for="position in player.positions"
-              :key="position.id"
-              color="neutral"
-              variant="soft"
-            >
-              {{ position.code }}
-            </UBadge>
-          </div>
-        </UCard>
+        <PlayerCard :player="player" :stats="statsOf(player.id)" show-rating>
+          <UButton
+            :to="`/admin/players/${player.id}/edit`"
+            icon="i-lucide-pencil"
+            color="neutral"
+            variant="outline"
+            size="sm"
+            :aria-label="`Edit ${player.name}`"
+          />
+        </PlayerCard>
       </li>
     </ul>
 
