@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Finance;
 
+use App\Enums\ExpenseCategoryEnum;
 use App\Enums\FinancialTransactionStatusEnum;
 use App\Enums\FinancialTransactionTypeEnum;
 use App\Models\FinancialTransaction;
@@ -21,6 +22,8 @@ class IndexFinancialTransactionRequest extends FormRequest
     /**
      * Get the validation rules that apply to the query filters.
      *
+     * The category `none` lists the expenses without one.
+     *
      * @return array<string, array<int, mixed>>
      */
     public function rules(): array
@@ -28,6 +31,7 @@ class IndexFinancialTransactionRequest extends FormRequest
         return [
             'type' => ['sometimes', Rule::enum(FinancialTransactionTypeEnum::class)],
             'status' => ['sometimes', Rule::enum(FinancialTransactionStatusEnum::class)],
+            'category' => ['sometimes', Rule::in([...array_column(ExpenseCategoryEnum::cases(), 'value'), 'none'])],
             'month' => ['sometimes', 'date_format:Y-m'],
             'player_id' => ['sometimes', 'integer', 'exists:players,id'],
             'per_page' => ['sometimes', 'integer', 'between:1,100'],

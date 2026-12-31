@@ -27,6 +27,7 @@ class FinancialTransactionResource extends JsonResource
             'description' => $this->description,
             'amount' => $this->amount,
             'type' => $this->type,
+            'category' => $this->category,
             'date' => $this->date?->toDateString(),
             'status' => $this->status,
             'createdAt' => $this->created_at,

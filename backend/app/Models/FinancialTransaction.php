@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ExpenseCategoryEnum;
 use App\Enums\FinancialTransactionStatusEnum;
 use App\Enums\FinancialTransactionTypeEnum;
 use Database\Factories\FinancialTransactionFactory;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['player_id', 'description', 'amount', 'type', 'date', 'status'])]
+#[Fillable(['player_id', 'description', 'amount', 'type', 'category', 'date', 'status'])]
 class FinancialTransaction extends Model
 {
     /** @use HasFactory<FinancialTransactionFactory> */
@@ -26,6 +27,7 @@ class FinancialTransaction extends Model
         return [
             'amount' => 'decimal:2',
             'type' => FinancialTransactionTypeEnum::class,
+            'category' => ExpenseCategoryEnum::class,
             'status' => FinancialTransactionStatusEnum::class,
             'date' => 'date',
         ];

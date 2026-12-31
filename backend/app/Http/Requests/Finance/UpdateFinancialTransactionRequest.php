@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Finance;
 
+use App\Enums\ExpenseCategoryEnum;
 use App\Enums\FinancialTransactionStatusEnum;
 use App\Enums\FinancialTransactionTypeEnum;
 use App\Models\FinancialTransaction;
@@ -24,17 +25,25 @@ class UpdateFinancialTransactionRequest extends FormRequest
      *
      * Every field is optional so the request supports partial updates. The
      * status is intentionally absent: it is transitioned through the dedicated
-     * pay endpoint, not the generic update.
+     * pay endpoint, not the generic update. Only expenses have a category.
      *
      * @return array<string, array<int, mixed>>
      */
     public function rules(): array
     {
+        $type = $this->input('type', $this->route('financialTransaction')->type->value);
+
         return [
             'player_id' => ['sometimes', 'nullable', 'integer', 'exists:players,id'],
             'description' => ['sometimes', 'required', 'string', 'max:255'],
             'amount' => ['sometimes', 'required', 'numeric', 'gt:0'],
             'type' => ['sometimes', 'required', Rule::enum(FinancialTransactionTypeEnum::class)],
+            'category' => [
+                'sometimes',
+                'nullable',
+                Rule::prohibitedIf($type === FinancialTransactionTypeEnum::Income->value),
+                Rule::enum(ExpenseCategoryEnum::class),
+            ],
             'date' => ['sometimes', 'required', 'date_format:Y-m-d'],
         ];
     }

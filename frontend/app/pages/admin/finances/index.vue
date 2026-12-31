@@ -2,7 +2,7 @@
 /**
  * Financial transactions list (administrator-only).
  *
- * Mobile-first list of transactions with type/status/month filters and
+ * Mobile-first list of transactions with type/status/category/month filters and
  * server-side pagination, driven by {@link useFinances}. Create and edit happen
  * in a modal sharing {@link TransactionForm}; open transactions can be marked
  * paid and paid ones reopened (the backend locks paid transactions from edits).
@@ -13,6 +13,7 @@ import type { ApiError, ValidationErrors } from '~/types/api'
 import {
   TransactionStatus,
   TransactionType,
+  type ExpenseCategory,
   type FinancialTransaction,
   type FinancialTransactionPayload,
   type FinancialTransactionQuery,
@@ -22,7 +23,7 @@ import {
 definePageMeta({ middleware: 'admin' })
 
 const PER_PAGE = 15
-const ALL = 'all'
+const ALL = 'all' as const
 
 const {
   transactions,
@@ -38,8 +39,9 @@ const {
 } = useFinances()
 const { players: roster, fetchList: loadRoster } = usePlayers()
 
-const typeFilter = ref<string>(ALL)
-const statusFilter = ref<string>(ALL)
+const typeFilter = ref<TransactionType | typeof ALL>(ALL)
+const statusFilter = ref<TransactionStatus | typeof ALL>(ALL)
+const categoryFilter = ref<ExpenseCategory | 'none' | typeof ALL>(ALL)
 const monthFilter = ref<string>('')
 const page = ref(1)
 
@@ -47,6 +49,11 @@ const typeItems = [
   { label: 'Todos os tipos', value: ALL },
   { label: 'Receitas', value: TransactionType.Income },
   { label: 'Despesas', value: TransactionType.Expense },
+]
+
+const categoryItems = [
+  { label: 'Todas as categorias', value: ALL as typeof ALL },
+  ...expenseCategoryItems,
 ]
 
 const statusItems = [
@@ -66,8 +73,9 @@ const statusBadgeColor: Record<TransactionStatus, 'warning' | 'success'> = {
 }
 
 const query = computed<FinancialTransactionQuery>(() => ({
-  type: typeFilter.value === ALL ? undefined : (typeFilter.value as TransactionType),
-  status: statusFilter.value === ALL ? undefined : (statusFilter.value as TransactionStatus),
+  type: typeFilter.value === ALL ? undefined : typeFilter.value,
+  status: statusFilter.value === ALL ? undefined : statusFilter.value,
+  category: categoryFilter.value === ALL ? undefined : categoryFilter.value,
   month: monthFilter.value || undefined,
   per_page: PER_PAGE,
   page: page.value,
@@ -94,7 +102,7 @@ await Promise.all([loadRoster({ per_page: 100 }).catch(() => undefined), load()]
 watch(query, load)
 
 // Reset to the first page whenever a filter changes.
-watch([typeFilter, statusFilter, monthFilter], () => {
+watch([typeFilter, statusFilter, categoryFilter, monthFilter], () => {
   page.value = 1
 })
 
@@ -208,10 +216,16 @@ async function onGenerate(payload: MonthlyPaymentPayload) {
       </div>
     </div>
 
-    <div class="flex flex-col gap-3 sm:flex-row">
-      <USelect v-model="typeFilter" :items="typeItems" class="w-full sm:w-40" />
-      <USelect v-model="statusFilter" :items="statusItems" class="w-full sm:w-40" />
-      <UInput v-model="monthFilter" type="month" class="w-full sm:w-44" aria-label="Mês" />
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <USelect v-model="typeFilter" :items="typeItems" class="w-full" aria-label="Tipo" />
+      <USelect v-model="statusFilter" :items="statusItems" class="w-full" aria-label="Status" />
+      <USelect
+        v-model="categoryFilter"
+        :items="categoryItems"
+        class="w-full"
+        aria-label="Categoria"
+      />
+      <UInput v-model="monthFilter" type="month" class="w-full" aria-label="Mês" />
     </div>
 
     <UAlert
@@ -246,6 +260,9 @@ async function onGenerate(payload: MonthlyPaymentPayload) {
               <p class="truncate font-medium text-default">{{ transaction.description }}</p>
               <p class="text-sm text-muted">
                 {{ formatDate(transaction.date) }}
+                <template v-if="transaction.category">
+                  · {{ expenseCategoryLabel[transaction.category] }}
+                </template>
                 <template v-if="transaction.playerId">
                   · {{ playerName[transaction.playerId] ?? 'Jogador' }}
                 </template>

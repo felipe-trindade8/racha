@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Finance;
 
+use App\Enums\ExpenseCategoryEnum;
 use App\Enums\FinancialTransactionTypeEnum;
 use App\Models\FinancialTransaction;
 use Illuminate\Foundation\Http\FormRequest;
@@ -23,6 +24,8 @@ class StoreFinancialTransactionRequest extends FormRequest
      * The status is intentionally absent: new transactions always start `open`
      * and are transitioned through the dedicated pay endpoint.
      *
+     * Only expenses have a category.
+     *
      * @return array<string, array<int, mixed>>
      */
     public function rules(): array
@@ -32,6 +35,11 @@ class StoreFinancialTransactionRequest extends FormRequest
             'description' => ['required', 'string', 'max:255'],
             'amount' => ['required', 'numeric', 'gt:0'],
             'type' => ['required', Rule::enum(FinancialTransactionTypeEnum::class)],
+            'category' => [
+                'nullable',
+                Rule::prohibitedIf($this->input('type') === FinancialTransactionTypeEnum::Income->value),
+                Rule::enum(ExpenseCategoryEnum::class),
+            ],
             'date' => ['required', 'date_format:Y-m-d'],
         ];
     }

@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mountSuspended, mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { flushPromises } from '@vue/test-utils'
-import { ref } from 'vue'
+import { ref, type Component } from 'vue'
+import { USelect } from '#components'
 import FinancesPage from './index.vue'
 import MonthlyPaymentForm from '~/components/MonthlyPaymentForm.vue'
 import type { PaginationMeta } from '~/types/api'
@@ -98,6 +99,18 @@ describe('finances list page', () => {
     await flushPromises()
 
     expect(fetchList).toHaveBeenCalledWith(expect.objectContaining({ month: '2026-06', page: 1 }))
+  })
+
+  it('filters by category and shows it on the transaction', async () => {
+    transactions.value = [{ ...monthlyFee, type: TransactionType.Expense, category: 'charcoal' }]
+    const wrapper = await mountSuspended(FinancesPage)
+    expect(wrapper.get('li').text()).toContain('Carvão')
+
+    // The selects are type, status and category.
+    wrapper.findAllComponents(USelect as Component)[2]!.vm.$emit('update:modelValue', 'none')
+    await flushPromises()
+
+    expect(fetchList).toHaveBeenLastCalledWith(expect.objectContaining({ category: 'none' }))
   })
 
   it('marks a transaction paid through the composable', async () => {

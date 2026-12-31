@@ -7,13 +7,14 @@
  * envelope: `serverError` renders an alert and `validationErrors` are mapped
  * onto the matching fields. The optional player select lets a transaction be
  * attached to a roster member or left group-wide (the backend `player_id` is
- * nullable).
+ * nullable). Only expenses have a category, also optional.
  */
 import type { FormError, FormSubmitEvent } from '@nuxt/ui'
 import type { ValidationErrors } from '~/types/api'
 import type { Player } from '~/types/player'
 import {
   TransactionType,
+  type ExpenseCategory,
   type FinancialTransaction,
   type FinancialTransactionPayload,
 } from '~/types/finance'
@@ -47,6 +48,7 @@ interface FormState {
   description: string
   amount: number | undefined
   type: TransactionType
+  category: ExpenseCategory | 'none'
   date: string
   playerId: number
 }
@@ -59,6 +61,7 @@ const state = reactive<FormState>({
   description: props.initialValues?.description ?? '',
   amount: props.initialValues ? Number(props.initialValues.amount) : undefined,
   type: props.initialValues?.type ?? TransactionType.Income,
+  category: props.initialValues?.category ?? 'none',
   date: props.initialValues?.date ?? today(),
   playerId: props.initialValues?.playerId ?? NO_PLAYER,
 })
@@ -110,6 +113,8 @@ function onSubmit(event: FormSubmitEvent<FormState>) {
     description: data.description.trim(),
     amount: data.amount ?? 0,
     type: data.type,
+    category:
+      data.type === TransactionType.Expense && data.category !== 'none' ? data.category : null,
     date: data.date,
     player_id: data.playerId === NO_PLAYER ? null : data.playerId,
   })
@@ -152,6 +157,10 @@ function onSubmit(event: FormSubmitEvent<FormState>) {
         <USelect v-model="state.type" :items="typeItems" class="w-full" />
       </UFormField>
     </div>
+
+    <UFormField v-if="state.type === TransactionType.Expense" name="category" label="Categoria">
+      <USelect v-model="state.category" :items="expenseCategoryItems" class="w-full" />
+    </UFormField>
 
     <div class="flex flex-col gap-4 sm:flex-row">
       <UFormField name="date" label="Data" class="w-full">
