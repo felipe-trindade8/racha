@@ -145,6 +145,19 @@ describe('match detail page', () => {
     expect(wrapper.find('[aria-labelledby="attendance-missing"]').exists()).toBe(false)
   })
 
+  it('says who the draw left out, unless they start after all', async () => {
+    attendances.value = [ana, bia, caio].map((p) => makeAttendance(p, AttendanceStatus.Available))
+    const match = makeMatch(MatchStatus.Planned)
+    match.drawnOut = [ana.id, bia.id, caio.id]
+    match.teams[0]!.players = [
+      { id: 1, playerId: caio.id, positionId: null, slot: null, gameRating: null, isStarter: true },
+    ]
+    fetchMatch.mockResolvedValue(match)
+    const wrapper = await mountSuspended(MatchPage)
+
+    expect(wrapper.text()).toContain('deixou fora do primeiro tempo: Ana e Bia.')
+  })
+
   it('confirms the own attendance with the chosen status', async () => {
     const wrapper = await mountSuspended(MatchPage)
 

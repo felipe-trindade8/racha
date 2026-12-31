@@ -67,6 +67,18 @@ const unanswered = computed(() => {
     .sort((a, b) => Number(a.isGuest) - Number(b.isGuest) || a.name.localeCompare(b.name))
 })
 
+/** Who lost the draw for the first half and still does not start. */
+const drawnOut = computed(() => {
+  const starters = match.value?.teams.flatMap((team) => team.players ?? []) ?? []
+  const out = (match.value?.drawnOut ?? []).filter(
+    (id) => !starters.some((entry) => entry.isStarter && entry.playerId === id),
+  )
+
+  return attendances.value
+    .filter((current) => out.includes(current.playerId))
+    .map(({ player: { nickname, name } }) => nickname ?? name)
+})
+
 /** Cancel the match, or reopen it once cancelled. */
 async function onToggleCancelled() {
   try {
@@ -160,6 +172,10 @@ async function onArrival(attendance: AttendanceType, arrival: AttendanceArrival)
 
       <section class="flex flex-col gap-3">
         <h2 class="text-2xl font-bold text-highlighted">Times</h2>
+        <p v-if="drawnOut.length" class="flex items-start gap-2 text-sm text-default">
+          <UIcon name="i-lucide-dices" class="mt-0.5 shrink-0" />
+          Empate no rodízio. O sorteio deixou fora do primeiro tempo: {{ formatList(drawnOut) }}.
+        </p>
         <LineupBoard
           :match-id="match.id"
           :teams="match.teams"
@@ -186,9 +202,10 @@ async function onArrival(attendance: AttendanceType, arrival: AttendanceArrival)
               @click="onGenerateTeams"
             />
             <p class="text-sm text-muted">
-              Substitui os dois times e as substituições. Quem jogou menos começa como titular, sete
-              em cada time, com um goleiro. Os outros ficam fora e podem entrar no intervalo, em
-              qualquer um dos times. Convidados só completam os times.
+              Substitui os dois times e as substituições. Começam sete em cada time, com um goleiro.
+              O <ULink to="/rotation" class="font-medium text-primary">rodízio</ULink> decide quem
+              fica fora; quem ficar pode entrar no intervalo, em qualquer um dos times. Convidados
+              só completam os times.
             </p>
           </div>
         </template>

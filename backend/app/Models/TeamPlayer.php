@@ -26,6 +26,12 @@ class TeamPlayer extends Model
         ];
     }
 
+    /** Whether the player starts as the goalkeeper. */
+    public function isInGoal(): bool
+    {
+        return $this->is_starter && ($this->slot === 0 || $this->position?->code === Position::GOALKEEPER);
+    }
+
     /**
      * The team this player is rostered on for the match.
      *

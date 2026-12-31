@@ -187,6 +187,18 @@ describe('HalfTimeSubstitutions', () => {
     })
   })
 
+  it('says who was drawn to leave, until someone else is chosen', async () => {
+    suggestSubstitutions.mockResolvedValue([{ ...suggestion[0]!, isDrawn: true }, suggestion[1]!])
+    const wrapper = await mountWithSuggestion()
+
+    expect(wrapper.text()).toContain('O sorteio escolheu para sair: Ana.')
+
+    const [, leaving] = wrapper.findAllComponents(USelect) as unknown as VueWrapper[]
+    leaving!.vm.$emit('update:modelValue', 2)
+    await flushPromises()
+    expect(wrapper.text()).not.toContain('sorteio')
+  })
+
   it('edits the recorded substitutions without a new suggestion', async () => {
     const wrapper = await mountSuspended(HalfTimeSubstitutions, {
       props: { matchId: 7, teams: makeTeams([suggestion[0]!]), attendances, editable: true },

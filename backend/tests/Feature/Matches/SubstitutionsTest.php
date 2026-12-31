@@ -35,12 +35,12 @@ function candidate(?Player $player = null): Player
     return $player;
 }
 
-/** Give the player the halves of that many finished matches as a starter. */
-function playFullMatches(Player $player, int $matches): void
+/** Give the player starting counts on the scale. */
+function served(Player $player, int $secondHalf, int $firstHalf = 0): Player
 {
-    foreach (range(1, $matches) as $ignored) {
-        rosterPlayer(GameMatch::factory()->withTeams()->finished()->create()->fresh()->teamA, true, $player);
-    }
+    $player->update(['first_half_served' => $firstHalf, 'second_half_served' => $secondHalf]);
+
+    return $player;
 }
 
 it('counts play time in halves over finished matches only', function (): void {
@@ -58,45 +58,59 @@ it('counts play time in halves over finished matches only', function (): void {
         ->toBe([$full->id => 2, $replaced->id => 1, $entered->id => 1, $benched->id => 0]);
 });
 
-it('suggests the available players by less play time for the starters with the most', function (): void {
-    $team = $this->match->teamA;
-    [$rested, $tired] = [rosterPlayer($team, true), rosterPlayer($team, true)];
+it('takes off whoever served the second half fewer times', function (): void {
+    $starters = collect([2, 0, 1])->map(fn (int $times): Player => served(rosterPlayer($this->match->teamA, true), $times));
     // On the bench or not, everyone available is a candidate.
-    [$second, $first] = [candidate(rosterPlayer($team, false)), candidate()];
-    playFullMatches($tired, 2);
-    playFullMatches($second, 1);
+    $entering = [candidate(rosterPlayer($this->match->teamB, false))->id, candidate()->id];
 
-    $this->withToken($this->adminToken)
+    $suggestions = $this->withToken($this->adminToken)
         ->getJson("{$this->uri}/suggestion")
         ->assertOk()
-        ->assertExactJson(['data' => [
-            ['gameMatchTeamId' => $team->id, 'playerInId' => $first->id, 'playerOutId' => $tired->id],
-            ['gameMatchTeamId' => $team->id, 'playerInId' => $second->id, 'playerOutId' => $rested->id],
-        ]]);
+        ->assertJsonPath('data.*.gameMatchTeamId', [$this->match->team_a_id, $this->match->team_a_id])
+        ->assertJsonPath('data.*.isDrawn', [false, false])
+        ->json('data');
 
-    expect(Substitution::count())->toBe(0);
+    expect(array_column($suggestions, 'playerOutId'))->toEqualCanonicalizing([$starters[1]->id, $starters[2]->id])
+        ->and(array_column($suggestions, 'playerInId'))->toEqualCanonicalizing($entering)
+        ->and(Substitution::count())->toBe(0);
 });
 
-it('replaces the closest rating when play time is equal', function (): void {
-    $team = $this->match->teamA;
-    foreach ([1, 4, 2] as $rating) {
-        $starters[$rating] = rosterPlayer($team, true, Player::factory()->create(['rating' => $rating]));
-    }
-    candidate(Player::factory()->create(['rating' => 5]));
+it('draws who leaves between equal turns, always with the same result', function (): void {
+    $starters = collect(range(1, 3))->map(fn (): int => rosterPlayer($this->match->teamA, true)->id);
+    candidate();
+    $suggest = fn (): array => $this->withToken($this->adminToken)->getJson("{$this->uri}/suggestion")->assertOk()->json('data');
 
-    $this->withToken($this->adminToken)
-        ->getJson("{$this->uri}/suggestion")
-        ->assertOk()
-        ->assertJsonPath('data.0.playerOutId', $starters[4]->id);
+    $first = $suggest();
+    expect($first)->toHaveCount(1)->and($first[0]['isDrawn'])->toBeTrue()->and($suggest())->toBe($first);
+
+    $leaving = collect(range(1, 20))->map(function (int $seed) use ($suggest): int {
+        $this->match->update(['draw_seed' => $seed]);
+
+        return $suggest()[0]['playerOutId'];
+    });
+    expect($leaving->unique()->sort()->values()->all())->toBe($starters->all());
+});
+
+it('enters for the closest rating among those who leave', function (): void {
+    $team = $this->match->teamA;
+    foreach ([1, 4] as $rating) {
+        $starters[$rating] = rosterPlayer($team, true, Player::factory()->create(['rating' => $rating]));
+        $entering[$rating] = candidate(Player::factory()->create(['rating' => $rating]));
+    }
+
+    $suggestions = $this->withToken($this->adminToken)->getJson("{$this->uri}/suggestion")->assertOk()->json('data');
+
+    expect(array_column($suggestions, 'playerOutId', 'playerInId'))
+        ->toEqualCanonicalizing([$entering[1]->id => $starters[1]->id, $entering[4]->id => $starters[4]->id])
+        ->and(array_column($suggestions, 'playerOutId', 'playerInId')[$entering[1]->id])->toBe($starters[1]->id);
 });
 
 it('keeps the goalkeeper on unless another one enters', function (): void {
     $this->seed(PositionSeeder::class);
     $goalkeeper = Position::firstWhere('code', 'GK');
     $team = $this->match->teamA;
-    [$inGoal, $outfield] = [rosterPlayer($team, true), rosterPlayer($team, true)];
+    [$inGoal, $outfield] = [rosterPlayer($team, true), served(rosterPlayer($team, true), 5)];
     $team->teamPlayers()->where('player_id', $inGoal->id)->update(['position_id' => $goalkeeper->id]);
-    playFullMatches($inGoal, 2);
     $entering = candidate();
 
     $suggestedToLeave = fn () => $this->withToken($this->adminToken)
@@ -108,6 +122,10 @@ it('keeps the goalkeeper on unless another one enters', function (): void {
 
     $entering->positions()->attach($goalkeeper);
     expect($suggestedToLeave())->toBe($inGoal->id);
+
+    // Someone who also plays outfield follows the scale.
+    $entering->positions()->attach(Position::firstWhere('code', 'DEF'));
+    expect($suggestedToLeave())->toBe($outfield->id);
 });
 
 it('never suggests more entries than starters', function (): void {
@@ -203,35 +221,19 @@ it('limits a team to seven starters', function (int $starters, int $status): voi
         ->assertStatus($status);
 })->with([[7, 201], [8, 422]]);
 
-it('suggests guests after the other substitutes', function (): void {
-    $team = $this->match->teamA;
-    rosterPlayer($team, true);
-    rosterPlayer($team, true);
+it('brings guests on after late players, and them after the others', function (): void {
+    foreach (range(1, 3) as $ignored) {
+        rosterPlayer($this->match->teamA, true);
+    }
     $guest = candidate(Player::factory()->guest()->create());
-    $member = candidate();
-    playFullMatches($member, 1);
-
-    $suggestions = $this->withToken($this->adminToken)
-        ->getJson("{$this->uri}/suggestion")
-        ->assertOk()
-        ->json('data');
-
-    expect(array_column($suggestions, 'playerInId'))->toBe([$member->id, $guest->id]);
-});
-
-it('suggests one queue for both teams, late players behind', function (): void {
-    [$tired, $rested] = [rosterPlayer($this->match->teamB, true), rosterPlayer($this->match->teamA, true)];
-    playFullMatches($tired, 1);
-    [$late, $first] = [candidate(), candidate()];
+    $late = candidate();
     $this->match->attendances()->where('player_id', $late->id)->update(['arrival' => 'late']);
+    $member = candidate();
 
     $this->withToken($this->adminToken)
         ->getJson("{$this->uri}/suggestion")
         ->assertOk()
-        ->assertExactJson(['data' => [
-            ['gameMatchTeamId' => $this->match->team_b_id, 'playerInId' => $first->id, 'playerOutId' => $tired->id],
-            ['gameMatchTeamId' => $this->match->team_a_id, 'playerInId' => $late->id, 'playerOutId' => $rested->id],
-        ]]);
+        ->assertJsonPath('data.*.playerInId', [$member->id, $late->id, $guest->id]);
 });
 
 it('keeps the teams balanced when the starters are otherwise equal', function (): void {
@@ -240,13 +242,24 @@ it('keeps the teams balanced when the starters are otherwise equal', function ()
             $starters[$team->id][$rating] = rosterPlayer($team, true, Player::factory()->create(['rating' => $rating]));
         }
     }
-    candidate(Player::factory()->create(['rating' => 4]));
+    served($starters[$this->match->team_a_id][2], 5);
+    served($starters[$this->match->team_b_id][1], 5);
+    foreach ([4, 2] as $rating) {
+        $entering[$rating] = candidate(Player::factory()->create(['rating' => $rating]));
+    }
+    served($entering[4], 0, 1);
+    served($entering[2], 0);
 
-    // As close to the 3 of either team, but only the second one gets level.
+    // The one rated 4 enters first, as close to either 3; only the second team gets level.
     $this->withToken($this->adminToken)
         ->getJson("{$this->uri}/suggestion")
         ->assertOk()
-        ->assertJsonPath('data.0.playerOutId', $starters[$this->match->team_b_id][3]->id);
+        ->assertJsonPath('data.0', [
+            'gameMatchTeamId' => $this->match->team_b_id,
+            'playerInId' => $entering[4]->id,
+            'playerOutId' => $starters[$this->match->team_b_id][3]->id,
+            'isDrawn' => false,
+        ]);
 });
 
 it('moves a bench player to the team they enter', function (): void {

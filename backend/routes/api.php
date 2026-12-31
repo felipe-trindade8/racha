@@ -38,6 +38,8 @@ use App\Http\Controllers\Api\V1\Positions\IndexPositionController;
 use App\Http\Controllers\Api\V1\Reports\MatchesReportController;
 use App\Http\Controllers\Api\V1\Reports\MonthlyPaymentsReportController;
 use App\Http\Controllers\Api\V1\Reports\PlayersReportController;
+use App\Http\Controllers\Api\V1\Rotation\SaveStartingCountsController;
+use App\Http\Controllers\Api\V1\Rotation\ShowRotationController;
 use Dedoc\Scramble\Scramble;
 use Illuminate\Support\Facades\Route;
 
@@ -81,6 +83,9 @@ Route::prefix('v1')->group(function (): void {
         Route::post('matches/{gameMatch}/attendance', StoreAttendanceController::class);
         Route::patch('matches/{gameMatch}/attendance/{attendance}/arrival', UpdateAttendanceArrivalController::class)
             ->scopeBindings();
+
+        Route::get('rotation', ShowRotationController::class);
+        Route::put('rotation/starting-counts', SaveStartingCountsController::class);
 
         Route::get('reports/monthly-payments', MonthlyPaymentsReportController::class);
         Route::get('reports/players', PlayersReportController::class);

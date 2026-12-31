@@ -20,7 +20,7 @@ const mainItems = computed<NavigationMenuItem[]>(() => [
     label: 'Partidas',
     icon: 'i-lucide-calendar-days',
     to: '/matches',
-    active: isWithin('/matches', '/admin/matches'),
+    active: isWithin('/matches', '/admin/matches', '/rotation'),
   },
 ])
 

@@ -25,6 +25,8 @@ use Illuminate\Validation\ValidationException;
  */
 class GameMatchService
 {
+    public function __construct(private readonly FinancialTransactionService $financialTransactionService) {}
+
     /**
      * The match columns selected by default when listing.
      *
@@ -169,6 +171,15 @@ class GameMatchService
     public function recordScore(GameMatch $match, array $data): GameMatch
     {
         return DB::transaction(function () use ($match, $data): GameMatch {
+            // Only the first time: a later correction says nothing about who could play.
+            if ($match->teamA?->result === null) {
+                $match->attendances()
+                    ->whereIn('player_id', $this->financialTransactionService->overduePlayerIds(
+                        $match->attendances()->pluck('player_id')->all(),
+                    ))
+                    ->update(['was_overdue' => true]);
+            }
+
             $match->teamA?->update(['result' => $data['team_a_result']]);
             $match->teamB?->update(['result' => $data['team_b_result']]);
 

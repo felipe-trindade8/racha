@@ -27,6 +27,7 @@ class Attendance extends Model
             'status' => AttendanceStatusEnum::class,
             'confirmed' => 'boolean',
             'arrival' => AttendanceArrivalEnum::class,
+            'was_overdue' => 'boolean',
         ];
     }
 

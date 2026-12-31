@@ -62,6 +62,8 @@ export interface SubstitutionType {
   gameMatchTeamId: number
   playerInId: number
   playerOutId: number
+  /** Only in suggestions: a draw chose who leaves. */
+  isDrawn?: boolean
 }
 
 /** A match as returned by `GameMatchResource`. */
@@ -69,6 +71,8 @@ export interface MatchType {
   id: number
   date: string
   status: MatchStatus
+  /** Who the draw left out of the first half; present in the detail view. */
+  drawnOut?: number[]
   teams: MatchTeamType[]
   createdAt: string
   updatedAt: string

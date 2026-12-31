@@ -25,6 +25,8 @@ class SubstitutionResource extends JsonResource
             'gameMatchTeamId' => $this->game_match_team_id,
             'playerInId' => $this->player_in_id,
             'playerOutId' => $this->player_out_id,
+            // Only in suggestions: whether a draw chose who leaves.
+            'isDrawn' => $this->whenHas('is_drawn'),
         ];
     }
 }

@@ -23,9 +23,8 @@ Based on attended players, balanced teams are generated.
 Substitutions ocurr in the half time, keeping the teams balanced.
 A scale of players are used to substitute players.
 Players who do not start are candidates to enter for either team.
-Substitute players are ordered in a substitution queue based on play time, less first.
-At half time, players leave and enter the match following the queue order.
-The system must keep track of who has already played and prioritize players with less play time.
+A rotation scale records who sat out each half, and is kept as even as possible.
+At half time, players leave and enter the match following the scale.
 After the match, the score and statistics are recorded.
 
 ## Users
@@ -86,6 +85,35 @@ Business rules:
   start when there are not enough others. No-shows are left out.
 - Guests come after everyone else, goalkeepers included: they only start to
   complete the teams.
+
+### Rotation Scale (implemented)
+
+Decides who sits out each half, keeping the number of times as even as possible.
+A player serves the scale by being present and sitting out:
+
+- First half: available for the match but not starting.
+- Second half: started and was replaced at half time.
+
+Business rules:
+
+- The halves are counted separately, over `finished` matches. The scale is worked
+  out from them, so correcting a match corrects it.
+- When more players are available than places, guests sit out first, then late
+  players and those who missed the previous match. Among the others, whoever sat
+  out a half in the last match they attended is spared while someone else can sit
+  out; then goes who served that half fewer times, then who served it longest ago.
+- Who leaves at half time follows the same order among the starters, guests
+  included, with the second-half counts.
+- A draw decides only between players still tied. The page says who was drawn, and
+  the result changes only when the teams are generated again.
+- Whoever is in goal is outside the scale and leaves only for another goalkeeper.
+  There are no fixed goalkeepers: one who plays outfield in a match follows it.
+- Sitting out as a penalty, for being late or having missed the previous match, or
+  because of an overdue payment, does not count as serving. Nor does being absent.
+- Administrators set how many times each player had served each half on paper.
+  Whoever has no such count starts level with the member who served the fewest
+  times when they first attend.
+- Every role sees the scale, with the dates served.
 
 ### Reports (implemented)
 
@@ -214,13 +242,12 @@ Business rules:
   has not played the match.
 - Play time is counted in halves over finished matches: a starter plays 2, or 1
   when replaced; a substitute who enters plays 1; everyone else plays 0.
-- When teams are generated, the players with less play time start, after the
-  lineup rules in Team Balancing. Ties follow the order of confirmation.
+- Play time is only reported; the rotation scale decides who plays.
 - The suggestion considers every available player who is not starting, in the same
-  order used to generate the teams. Each one replaces the starter of either team
-  with the most play time; ties go to the closest rating, then to the closest
-  teams, then to a shared position. The goalkeeper only leaves for another one, or
-  when nobody else is left to leave. Administrators may adjust it before saving.
+  order used to generate the teams, and brings on as many as possible. The rotation
+  scale decides who leaves. Each one entering then replaces the closest rating;
+  ties go to the closest teams, then to a shared position. Administrators may
+  adjust it before saving.
 - The substitutions of a `finished` or `cancelled` match are locked until it is
   reopened.
 
