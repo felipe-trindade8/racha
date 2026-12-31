@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures'
 
 const ADMIN_EMAIL = 'admin@example.com'
 const PLAYER_EMAIL = 'player@example.com'

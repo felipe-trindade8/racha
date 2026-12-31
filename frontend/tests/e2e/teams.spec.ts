@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from './fixtures'
 
 // Credentials seeded by the backend DatabaseSeeder (admin@example.com).
 const ADMIN_EMAIL = 'admin@example.com'

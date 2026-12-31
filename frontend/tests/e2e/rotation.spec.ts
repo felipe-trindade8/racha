@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 // Credentials seeded by the backend DatabaseSeeder (admin@example.com).
 const ADMIN_EMAIL = 'admin@example.com'
