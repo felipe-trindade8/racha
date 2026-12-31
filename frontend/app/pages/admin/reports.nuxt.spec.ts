@@ -70,6 +70,22 @@ describe('reports page', () => {
     expect(wrapper.find('input[type="month"]').exists()).toBe(false)
   })
 
+  it('charts only who played half the matches of the most frequent player', async () => {
+    const row = { wins: 1, draws: 0, losses: 0, pointsRate: 100 }
+    matches.value = [
+      { ...ana, ...row, matches: 7 },
+      { ...bia, ...row, matches: 4 },
+      { playerId: 3, name: 'Caio', nickname: null, ...row, matches: 3 },
+    ]
+    const wrapper = await mountSuspended(ReportsPage)
+    await openTab(wrapper, 'matches')
+
+    expect(wrapper.findAll('ol li')).toHaveLength(2)
+    expect(wrapper.get('ol').text()).not.toContain('Caio')
+    expect(rows(wrapper)).toHaveLength(3)
+    expect(wrapper.text().replace(/\s+/g, ' ')).toContain('pelo menos 4 partidas')
+  })
+
   it('shows the player and match reports in their tabs', async () => {
     const wrapper = await mountSuspended(ReportsPage)
 
