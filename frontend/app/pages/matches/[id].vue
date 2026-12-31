@@ -3,7 +3,7 @@
  * Match detail (all roles), in tabs that follow the order the work happens.
  *
  * Above them, the scoreboard, the notes and, for administrators, cancelling or
- * reopening the match. The attendance tab has the own answer, for users linked to a player, and
+ * reopening the match and saving its sheet as a PDF. The attendance tab has the own answer, for users linked to a player, and
  * the confirmation list. The teams tab has both teams on the pitch
  * ({@link LineupBoard}) and the half-time substitutions. The score tab is for
  * administrators only ({@link MatchScore}).
@@ -33,6 +33,7 @@ const id = Number(route.params.id)
 const { user, isAdmin } = useAuth()
 const { fetchOne, generateTeams, loading: generating, error: generateError } = useMatches()
 const { cancel, reopen, loading: changingStatus, error: statusError } = useMatches()
+const { fetchSheet, loading: savingSheet, error: sheetError } = useMatches()
 const { players, fetchList: fetchPlayers, fetchOne: fetchPlayer } = usePlayers()
 const { attendances, saving, error, fetchList, confirm, updateArrival } = useAttendance(id)
 
@@ -111,6 +112,14 @@ async function onToggleStatus() {
   }
 }
 
+async function onSaveSheet() {
+  try {
+    saveFile(await fetchSheet(id), `sumula-${match.value!.date}.pdf`)
+  } catch {
+    // Captured in `sheetError` by useMatches and rendered below.
+  }
+}
+
 async function onGenerateTeams() {
   try {
     match.value = await generateTeams(id)
@@ -166,23 +175,31 @@ async function onArrival(attendance: AttendanceType, arrival: AttendanceArrival)
       />
 
       <UAlert
-        v-if="statusError"
+        v-if="statusError ?? sheetError"
         color="error"
         variant="subtle"
         icon="i-lucide-circle-alert"
-        :title="statusError.message"
+        :title="(statusError ?? sheetError)!.message"
       />
 
-      <UButton
-        v-if="isAdmin"
-        :icon="isPlanned ? 'i-lucide-calendar-x' : 'i-lucide-lock-open'"
-        :color="isPlanned ? 'error' : 'neutral'"
-        variant="subtle"
-        :label="isPlanned ? 'Cancelar partida' : 'Reabrir partida'"
-        :loading="changingStatus"
-        class="w-fit"
-        @click="onToggleStatus"
-      />
+      <div v-if="isAdmin" class="flex flex-wrap gap-2">
+        <UButton
+          :icon="isPlanned ? 'i-lucide-calendar-x' : 'i-lucide-lock-open'"
+          :color="isPlanned ? 'error' : 'neutral'"
+          variant="subtle"
+          :label="isPlanned ? 'Cancelar partida' : 'Reabrir partida'"
+          :loading="changingStatus"
+          @click="onToggleStatus"
+        />
+        <UButton
+          icon="i-lucide-file-down"
+          color="neutral"
+          variant="subtle"
+          label="Salvar súmula em PDF"
+          :loading="savingSheet"
+          @click="onSaveSheet"
+        />
+      </div>
 
       <MatchNotes :match="match" :editable="isAdmin" @saved="match = $event" />
 

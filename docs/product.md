@@ -191,6 +191,10 @@ Business rules:
   an absence. Its teams and attendance are kept.
 - Administrators write the notes at any status, for example why the match was
   cancelled. Every role reads them.
+- Administrators save the match sheet as a PDF, at any status: one A4 page with the
+  date, score, teams, reserves, half-time substitutions, who came and who is
+  missing, and the notes. What is not known yet stays blank. It has no phones,
+  ratings or payments.
 - Reopening keeps the recorded results and ratings as the starting point of the
   correction; scoring the match again overwrites them.
 
