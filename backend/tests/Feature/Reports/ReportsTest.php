@@ -36,10 +36,10 @@ function lineUp(GameMatchTeam $team, Player $player, ?int $rating = null): void
 it('reports the open monthly payments by player', function (): void {
     $charge = fn (Player $player, string $description, string $amount) => FinancialTransaction::factory()
         ->income()->forPlayer($player)->create(['description' => $description, 'amount' => $amount]);
-    $charge($this->ana, 'Monthly payment 2027-02', '50.00');
-    $charge($this->bia, 'Monthly payment 2027-01', '50.10');
-    $charge($this->bia, 'Monthly payment 2026-12', '25.05');
-    $charge($this->ana, 'Monthly payment 2026-12', '50.00')->update(['status' => 'paid']);
+    $charge($this->ana, 'Mensalidade 2027-02', '50.00');
+    $charge($this->bia, 'Mensalidade 2027-01', '50.10');
+    $charge($this->bia, 'Mensalidade 2026-12', '25.05');
+    $charge($this->ana, 'Mensalidade 2026-12', '50.00')->update(['status' => 'paid']);
     $charge($this->ana, 'Barbecue', '30.00');
 
     $this->actingAs($this->admin)->getJson('/api/v1/reports/monthly-payments')

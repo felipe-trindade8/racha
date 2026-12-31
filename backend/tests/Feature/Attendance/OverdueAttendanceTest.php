@@ -11,7 +11,7 @@ beforeEach(function (): void {
     $this->uri = "/api/v1/matches/{$this->match->id}/attendance";
     $this->debtor = Player::factory()->create();
     FinancialTransaction::factory()->income()->forPlayer($this->debtor)
-        ->create(['description' => 'Monthly payment 2020-01']);
+        ->create(['description' => 'Mensalidade 2020-01']);
     Attendance::factory()->forMatch($this->match)->forPlayer($this->debtor)->confirmed()->create();
 });
 

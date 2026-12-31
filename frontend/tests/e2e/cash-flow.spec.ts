@@ -12,9 +12,9 @@ async function loginAsAdmin(page: Page) {
   await page.goto('/login')
   await page.waitForLoadState('networkidle')
 
-  await page.getByLabel('Email').fill(ADMIN_EMAIL)
-  await page.getByLabel('Password').fill(ADMIN_PASSWORD)
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByLabel('E-mail').fill(ADMIN_EMAIL)
+  await page.getByLabel('Senha').fill(ADMIN_PASSWORD)
+  await page.getByRole('button', { name: 'Entrar' }).click()
   await expect(page).toHaveURL(/\/$/)
 }
 
@@ -26,30 +26,30 @@ test('an administrator sees a paid transaction reflected in the cash flow', asyn
   const description = `Smoke income ${Date.now()}`
   await page.goto('/admin/finances')
   await page.waitForLoadState('networkidle')
-  await page.getByRole('button', { name: 'New transaction' }).click()
-  await page.getByLabel('Description').fill(description)
-  await page.getByLabel('Amount', { exact: true }).fill('123.45')
-  await page.getByRole('button', { name: 'Create transaction' }).click()
+  await page.getByRole('button', { name: 'Novo lançamento' }).click()
+  await page.getByLabel('Descrição').fill(description)
+  await page.getByLabel('Valor', { exact: true }).fill('123.45')
+  await page.getByRole('button', { name: 'Criar lançamento' }).click()
 
   // The new (open) transaction appears; mark it paid so it counts towards the
   // realized cash flow, then confirm the row flipped to paid.
   const card = page.locator('li', { hasText: description })
   await expect(card).toBeVisible()
-  await card.getByRole('button', { name: 'Mark paid' }).click()
-  await expect(card.getByRole('button', { name: 'Reopen' })).toBeVisible()
+  await card.getByRole('button', { name: 'Marcar como pago' }).click()
+  await expect(card.getByRole('button', { name: 'Reabrir' })).toBeVisible()
 
   // The cash-flow dashboard (paid by default) reflects the transaction: balance
   // and totals are shown and the current month appears in the breakdown.
-  const currentMonth = new Date().toISOString().slice(0, 7)
+  const [year, month] = new Date().toISOString().split('-')
   await page.goto('/admin/finances/cash-flow')
   await page.waitForLoadState('networkidle')
 
-  // The totals card labels and the breakdown headers share text ("Balance",
-  // "Income", "Expense"), so scope to the first match (the cards come first).
-  await expect(page.getByRole('heading', { name: 'Cash flow' })).toBeVisible()
-  await expect(page.getByText('Balance').first()).toBeVisible()
-  await expect(page.getByText('Income').first()).toBeVisible()
-  await expect(page.getByText('Expense').first()).toBeVisible()
-  await expect(page.getByText('Monthly breakdown')).toBeVisible()
-  await expect(page.getByText(currentMonth).first()).toBeVisible()
+  // The totals card labels and the breakdown headers share text ('Saldo',
+  // 'Receitas', 'Despesas'), so scope to the first match (the cards come first).
+  await expect(page.getByRole('heading', { name: 'Fluxo de caixa' })).toBeVisible()
+  await expect(page.getByText('Saldo').first()).toBeVisible()
+  await expect(page.getByText('Receitas').first()).toBeVisible()
+  await expect(page.getByText('Despesas').first()).toBeVisible()
+  await expect(page.getByText('Mês a mês')).toBeVisible()
+  await expect(page.getByText(`${month}/${year}`).first()).toBeVisible()
 })

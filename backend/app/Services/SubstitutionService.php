@@ -72,7 +72,7 @@ class SubstitutionService
                 || $in->game_match_team_id !== $out->game_match_team_id
             ) {
                 throw ValidationException::withMessages([
-                    'substitutions' => 'Each substitution must replace a starter with a bench player of the same team.',
+                    'substitutions' => __('Each substitution must replace a starter with a bench player of the same team.'),
                 ]);
             }
 
@@ -143,7 +143,7 @@ class SubstitutionService
     {
         if ($match->status !== GameMatchStatusEnum::Planned) {
             throw ValidationException::withMessages([
-                'status' => 'Substitutions cannot be changed on a finished or cancelled match. Reopen it first.',
+                'status' => __('Substitutions cannot be changed on a finished or cancelled match. Reopen it first.'),
             ]);
         }
     }

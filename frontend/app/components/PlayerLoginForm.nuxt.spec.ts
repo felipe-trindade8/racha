@@ -28,7 +28,7 @@ describe('PlayerLoginForm', () => {
     await wrapper.find('input[type="email"]').setValue('ana@example.com')
     await submit(wrapper)
     expect(wrapper.emitted('submit')).toBeUndefined()
-    expect(wrapper.text()).toContain('Password is required.')
+    expect(wrapper.text()).toContain('Informe a senha.')
 
     await wrapper.find('input[type="password"]').setValue('first-pass')
     await submit(wrapper)

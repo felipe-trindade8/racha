@@ -62,6 +62,6 @@ const shirtColor = {
     >
       {{ name }}
     </span>
-    <span v-if="guest" class="text-[0.625rem] leading-3 font-semibold uppercase">Guest</span>
+    <span v-if="guest" class="text-[0.625rem] leading-3 font-semibold uppercase">Convid.</span>
   </span>
 </template>

@@ -28,7 +28,7 @@ describe('MonthlyPaymentForm', () => {
     await flushPromises()
 
     expect(wrapper.emitted('submit')).toBeFalsy()
-    expect(wrapper.text()).toContain('Amount must be greater than zero.')
+    expect(wrapper.text()).toContain('O valor deve ser maior que zero.')
   })
 
   it('surfaces the server error message', async () => {

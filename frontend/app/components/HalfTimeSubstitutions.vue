@@ -62,7 +62,7 @@ function leavingOptions(row: SubstitutionType) {
   )
 
   return [
-    { label: 'Stays on the bench', value: STAYS },
+    { label: 'Fica no banco', value: STAYS },
     ...starters.map(({ playerId }) => ({ label: playerName(playerId), value: playerId })),
   ]
 }
@@ -93,7 +93,7 @@ async function onSave() {
 
 <template>
   <section v-if="editable || groups.length > 0" class="flex flex-col gap-3">
-    <h2 class="text-lg font-semibold text-default">Half-time substitutions</h2>
+    <h2 class="text-lg font-semibold text-default">Substituições do intervalo</h2>
 
     <UAlert
       v-if="error"
@@ -104,7 +104,7 @@ async function onSave() {
     />
 
     <p v-if="groups.length === 0" class="text-sm text-muted">
-      {{ draft ? 'There is nobody on the bench to bring on.' : 'No substitutions yet.' }}
+      {{ draft ? 'Não há ninguém no banco para entrar.' : 'Nenhuma substituição ainda.' }}
     </p>
 
     <section
@@ -133,7 +133,7 @@ async function onSave() {
             v-if="draft"
             v-model="row.playerOutId"
             :items="leavingOptions(row)"
-            :aria-label="`Who leaves for ${playerName(row.playerInId)}`"
+            :aria-label="`Quem sai para entrar ${playerName(row.playerInId)}`"
             class="w-full"
           />
           <span v-else class="flex min-w-0 items-center gap-2 text-muted">
@@ -146,9 +146,9 @@ async function onSave() {
 
     <div v-if="editable" class="flex flex-wrap gap-2">
       <template v-if="draft">
-        <UButton label="Save substitutions" :loading="loading" @click="onSave" />
+        <UButton label="Salvar substituições" :loading="loading" @click="onSave" />
         <UButton
-          label="Cancel"
+          label="Cancelar"
           color="neutral"
           variant="ghost"
           :disabled="loading"
@@ -160,7 +160,7 @@ async function onSave() {
         icon="i-lucide-arrow-up-down"
         color="neutral"
         variant="subtle"
-        label="Suggest substitutions"
+        label="Sugerir substituições"
         :loading="loading"
         @click="onSuggest"
       />

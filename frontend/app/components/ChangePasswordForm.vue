@@ -27,11 +27,11 @@ const serverError = ref<string | null>(null)
 function validate(state: ChangePasswordPayload): FormError[] {
   const errors: FormError[] = []
   if (!state.current_password) {
-    errors.push({ name: 'current_password', message: 'Current password is required.' })
+    errors.push({ name: 'current_password', message: 'Informe a senha atual.' })
   }
-  if (!state.password) errors.push({ name: 'password', message: 'New password is required.' })
+  if (!state.password) errors.push({ name: 'password', message: 'Informe a nova senha.' })
   if (state.password !== state.password_confirmation) {
-    errors.push({ name: 'password_confirmation', message: 'Passwords do not match.' })
+    errors.push({ name: 'password_confirmation', message: 'As senhas não são iguais.' })
   }
   return errors
 }
@@ -79,10 +79,10 @@ async function onSubmit() {
       color="success"
       variant="subtle"
       icon="i-lucide-circle-check"
-      title="Password changed."
+      title="Senha alterada."
     />
 
-    <UFormField name="current_password" label="Current password">
+    <UFormField name="current_password" label="Senha atual">
       <UInput
         v-model="state.current_password"
         type="password"
@@ -91,11 +91,11 @@ async function onSubmit() {
       />
     </UFormField>
 
-    <UFormField name="password" label="New password" help="At least 8 characters.">
+    <UFormField name="password" label="Nova senha" help="Pelo menos 8 caracteres.">
       <UInput v-model="state.password" type="password" autocomplete="new-password" class="w-full" />
     </UFormField>
 
-    <UFormField name="password_confirmation" label="Confirm new password">
+    <UFormField name="password_confirmation" label="Confirme a nova senha">
       <UInput
         v-model="state.password_confirmation"
         type="password"
@@ -104,6 +104,6 @@ async function onSubmit() {
       />
     </UFormField>
 
-    <UButton type="submit" label="Change password" :loading="loading" class="w-fit" />
+    <UButton type="submit" label="Alterar senha" :loading="loading" class="w-fit" />
   </UForm>
 </template>

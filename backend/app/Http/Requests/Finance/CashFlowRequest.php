@@ -44,7 +44,7 @@ class CashFlowRequest extends FormRequest
             $to = $this->input('to');
 
             if (is_string($from) && is_string($to) && $from !== '' && $to !== '' && $to < $from) {
-                $validator->errors()->add('to', 'The to month must be on or after the from month.');
+                $validator->errors()->add('to', __('The to month must be on or after the from month.'));
             }
         });
     }

@@ -23,14 +23,17 @@ const props = defineProps<{
   to?: RouteLocationRaw
 }>()
 
-const names = computed(() => [props.home?.teamName ?? 'TBD', props.away?.teamName ?? 'TBD'])
+const names = computed(() => [
+  props.home?.teamName ?? 'A definir',
+  props.away?.teamName ?? 'A definir',
+])
 
 // The date has no time, so it is formatted in UTC to never shift a day.
 const formattedDate = computed(() =>
-  new Intl.DateTimeFormat('en-GB', {
+  new Intl.DateTimeFormat('pt-BR', {
     weekday: 'short',
-    day: 'numeric',
-    month: 'short',
+    day: '2-digit',
+    month: '2-digit',
     year: 'numeric',
     timeZone: 'UTC',
   }).format(new Date(props.date)),
@@ -43,7 +46,9 @@ const formattedDate = computed(() =>
   >
     <div class="flex items-center justify-between gap-3 bg-black/25 px-4 py-2 text-sm">
       <time :datetime="date">{{ formattedDate }}</time>
-      <UBadge :color="matchStatusColor[status]" variant="solid" size="sm">{{ status }}</UBadge>
+      <UBadge :color="matchStatusColor[status]" variant="solid" size="sm">{{
+        matchStatusLabel[status]
+      }}</UBadge>
     </div>
 
     <div class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-4 py-4">
@@ -78,14 +83,14 @@ const formattedDate = computed(() =>
       >
         {{ home?.result ?? '–' }} – {{ away?.result ?? '–' }}
       </p>
-      <p v-else class="text-xl font-semibold text-white/70">vs</p>
+      <p v-else class="text-xl font-semibold text-white/70">x</p>
     </div>
 
     <NuxtLink
       v-if="to"
       :to="to"
       class="absolute inset-0 outline-none hover:bg-white/5"
-      :aria-label="`${names[0]} vs ${names[1]}`"
+      :aria-label="`${names[0]} x ${names[1]}`"
     />
 
     <div v-if="$slots.default" class="flex justify-center px-4 pb-4">

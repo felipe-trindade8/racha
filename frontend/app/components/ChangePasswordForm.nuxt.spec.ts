@@ -38,7 +38,7 @@ describe('ChangePasswordForm', () => {
       password: 'new-pass-1',
       password_confirmation: 'new-pass-1',
     })
-    expect(wrapper.text()).toContain('Password changed.')
+    expect(wrapper.text()).toContain('Senha alterada.')
     expect(wrapper.findAll('input').map((input) => input.element.value)).toEqual(['', '', ''])
   })
 
@@ -46,7 +46,7 @@ describe('ChangePasswordForm', () => {
     const wrapper = await fillAndSubmit(['old-pass', 'new-pass-1', 'other'])
 
     expect(changePassword).not.toHaveBeenCalled()
-    expect(wrapper.text()).toContain('Passwords do not match.')
+    expect(wrapper.text()).toContain('As senhas não são iguais.')
   })
 
   it('surfaces a wrong current password', async () => {
@@ -57,6 +57,6 @@ describe('ChangePasswordForm', () => {
     const wrapper = await fillAndSubmit(['wrong', 'new-pass-1', 'new-pass-1'])
 
     expect(wrapper.text()).toContain('The password is incorrect.')
-    expect(wrapper.text()).not.toContain('Password changed.')
+    expect(wrapper.text()).not.toContain('Senha alterada.')
   })
 })

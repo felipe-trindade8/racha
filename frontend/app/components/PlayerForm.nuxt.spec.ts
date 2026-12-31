@@ -39,19 +39,19 @@ describe('PlayerForm', () => {
   it('shows rating and status fields for the full (admin) form', async () => {
     const wrapper = await mountSuspended(PlayerForm)
 
-    expect(wrapper.text()).toContain('Rating')
-    expect(wrapper.text()).toContain('Guest')
+    expect(wrapper.text()).toContain('Nota')
+    expect(wrapper.text()).toContain('Convidado')
     expect(wrapper.text()).toContain('Status')
-    expect(wrapper.text()).toContain('Positions')
+    expect(wrapper.text()).toContain('Posições')
   })
 
   it('hides rating and status in restricted mode', async () => {
     const wrapper = await mountSuspended(PlayerForm, { props: { restricted: true } })
 
-    expect(wrapper.text()).not.toContain('Rating')
-    expect(wrapper.text()).not.toContain('Guest')
+    expect(wrapper.text()).not.toContain('Nota')
+    expect(wrapper.text()).not.toContain('Convidado')
     expect(wrapper.text()).not.toContain('Status')
-    expect(wrapper.text()).toContain('Positions')
+    expect(wrapper.text()).toContain('Posições')
   })
 
   it('emits a payload built from the initial values on submit', async () => {
@@ -94,7 +94,7 @@ describe('PlayerForm', () => {
     await flushPromises()
 
     expect(wrapper.emitted('submit')).toBeFalsy()
-    expect(wrapper.text()).toContain('Name is required.')
+    expect(wrapper.text()).toContain('Informe o nome.')
   })
 
   it('surfaces the server error message', async () => {

@@ -44,16 +44,21 @@ const monthFilter = ref<string>('')
 const page = ref(1)
 
 const typeItems = [
-  { label: 'All types', value: ALL },
-  { label: 'Income', value: TransactionType.Income },
-  { label: 'Expense', value: TransactionType.Expense },
+  { label: 'Todos os tipos', value: ALL },
+  { label: 'Receitas', value: TransactionType.Income },
+  { label: 'Despesas', value: TransactionType.Expense },
 ]
 
 const statusItems = [
-  { label: 'All statuses', value: ALL },
-  { label: 'Open', value: TransactionStatus.Open },
-  { label: 'Paid', value: TransactionStatus.Paid },
+  { label: 'Todos os status', value: ALL },
+  { label: 'Em aberto', value: TransactionStatus.Open },
+  { label: 'Pagos', value: TransactionStatus.Paid },
 ]
+
+const statusLabel: Record<TransactionStatus, string> = {
+  [TransactionStatus.Open]: 'Em aberto',
+  [TransactionStatus.Paid]: 'Pago',
+}
 
 const statusBadgeColor: Record<TransactionStatus, 'warning' | 'success'> = {
   [TransactionStatus.Open]: 'warning',
@@ -170,8 +175,8 @@ async function onGenerate(payload: MonthlyPaymentPayload) {
     const created = await generateMonthly(payload)
     await load()
     generateOpen.value = false
-    const month = payload.date.slice(0, 7)
-    generateSuccess.value = `${created.length} monthly payment(s) for ${month}.`
+    const month = formatMonth(payload.date.slice(0, 7))
+    generateSuccess.value = `Mensalidades de ${month}: ${created.length}.`
   } catch (e) {
     const apiError = e as ApiError
     generateError.value = apiError.message
@@ -182,31 +187,31 @@ async function onGenerate(payload: MonthlyPaymentPayload) {
 
 <template>
   <div class="mx-auto flex max-w-2xl flex-col gap-4">
-    <div class="flex items-center justify-between gap-3">
-      <h1 class="text-2xl font-semibold text-default">Finances</h1>
-      <div class="flex items-center gap-2">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h1 class="text-2xl font-semibold text-default">Finanças</h1>
+      <div class="flex flex-wrap items-center gap-2">
         <UButton
           to="/admin/finances/cash-flow"
           icon="i-lucide-chart-column"
-          label="Cash flow"
+          label="Fluxo de caixa"
           color="neutral"
           variant="subtle"
         />
         <UButton
           icon="i-lucide-calendar-plus"
-          label="Generate monthly"
+          label="Gerar mensalidades"
           color="neutral"
           variant="subtle"
           @click="openGenerate"
         />
-        <UButton icon="i-lucide-plus" label="New transaction" color="primary" @click="openCreate" />
+        <UButton icon="i-lucide-plus" label="Novo lançamento" color="primary" @click="openCreate" />
       </div>
     </div>
 
     <div class="flex flex-col gap-3 sm:flex-row">
       <USelect v-model="typeFilter" :items="typeItems" class="w-full sm:w-40" />
       <USelect v-model="statusFilter" :items="statusItems" class="w-full sm:w-40" />
-      <UInput v-model="monthFilter" type="month" class="w-full sm:w-44" aria-label="Month" />
+      <UInput v-model="monthFilter" type="month" class="w-full sm:w-44" aria-label="Mês" />
     </div>
 
     <UAlert
@@ -231,7 +236,7 @@ async function onGenerate(payload: MonthlyPaymentPayload) {
       <USkeleton v-for="n in 4" :key="n" class="h-24 w-full" />
     </div>
 
-    <p v-else-if="!hasResults" class="py-8 text-center text-muted">No transactions found.</p>
+    <p v-else-if="!hasResults" class="py-8 text-center text-muted">Nenhum lançamento encontrado.</p>
 
     <ul v-else class="flex flex-col gap-3">
       <li v-for="transaction in transactions" :key="transaction.id">
@@ -240,9 +245,9 @@ async function onGenerate(payload: MonthlyPaymentPayload) {
             <div class="min-w-0">
               <p class="truncate font-medium text-default">{{ transaction.description }}</p>
               <p class="text-sm text-muted">
-                {{ transaction.date }}
+                {{ formatDate(transaction.date) }}
                 <template v-if="transaction.playerId">
-                  · {{ playerName[transaction.playerId] ?? 'Player' }}
+                  · {{ playerName[transaction.playerId] ?? 'Jogador' }}
                 </template>
               </p>
             </div>
@@ -250,13 +255,14 @@ async function onGenerate(payload: MonthlyPaymentPayload) {
               class="shrink-0 font-semibold tabular-nums"
               :class="transaction.type === TransactionType.Income ? 'text-success' : 'text-error'"
             >
-              {{ transaction.type === TransactionType.Income ? '+' : '−' }}{{ transaction.amount }}
+              {{ transaction.type === TransactionType.Income ? '+' : '−'
+              }}{{ formatMoney(transaction.amount) }}
             </p>
           </div>
 
           <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
             <UBadge :color="statusBadgeColor[transaction.status]" variant="subtle">
-              {{ transaction.status }}
+              {{ statusLabel[transaction.status] }}
             </UBadge>
 
             <div class="flex items-center gap-2">
@@ -266,7 +272,7 @@ async function onGenerate(payload: MonthlyPaymentPayload) {
                   color="neutral"
                   variant="ghost"
                   size="sm"
-                  :aria-label="`Edit ${transaction.description}`"
+                  :aria-label="`Editar ${transaction.description}`"
                   @click="openEdit(transaction)"
                 />
                 <UButton
@@ -274,7 +280,7 @@ async function onGenerate(payload: MonthlyPaymentPayload) {
                   color="primary"
                   variant="subtle"
                   size="sm"
-                  label="Mark paid"
+                  label="Marcar como pago"
                   @click="onPay(transaction)"
                 />
               </template>
@@ -284,7 +290,7 @@ async function onGenerate(payload: MonthlyPaymentPayload) {
                 color="neutral"
                 variant="subtle"
                 size="sm"
-                label="Reopen"
+                label="Reabrir"
                 @click="onReopen(transaction)"
               />
             </div>
@@ -297,13 +303,13 @@ async function onGenerate(payload: MonthlyPaymentPayload) {
       <UPagination v-model:page="page" :total="meta.total" :items-per-page="PER_PAGE" />
     </div>
 
-    <UModal v-model:open="modalOpen" :title="editing ? 'Edit transaction' : 'New transaction'">
+    <UModal v-model:open="modalOpen" :title="editing ? 'Editar lançamento' : 'Novo lançamento'">
       <template #body>
         <TransactionForm
           :key="editing?.id ?? 'new'"
           :initial-values="editing"
           :players="roster"
-          :submit-label="editing ? 'Save changes' : 'Create transaction'"
+          :submit-label="editing ? 'Salvar alterações' : 'Criar lançamento'"
           :submitting="loading"
           :server-error="serverError"
           :validation-errors="validationErrors"
@@ -312,7 +318,7 @@ async function onGenerate(payload: MonthlyPaymentPayload) {
       </template>
     </UModal>
 
-    <UModal v-model:open="generateOpen" title="Generate monthly payments">
+    <UModal v-model:open="generateOpen" title="Gerar mensalidades">
       <template #body>
         <MonthlyPaymentForm
           :submitting="loading"

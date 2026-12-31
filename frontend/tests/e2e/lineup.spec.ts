@@ -12,9 +12,9 @@ async function login(page: Page) {
   await page.goto('/login')
   await page.waitForLoadState('networkidle')
 
-  await page.getByLabel('Email').fill(ADMIN_EMAIL)
-  await page.getByLabel('Password').fill(ADMIN_PASSWORD)
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByLabel('E-mail').fill(ADMIN_EMAIL)
+  await page.getByLabel('Senha').fill(ADMIN_PASSWORD)
+  await page.getByRole('button', { name: 'Entrar' }).click()
   await expect(page).toHaveURL(/\/$/)
 }
 
@@ -55,22 +55,22 @@ test('an administrator lines the teams up by mouse, touch and tap', async ({ pag
   await page.goto(`/matches/${matchId}`)
   await page.waitForLoadState('networkidle')
 
-  await page.getByRole('combobox', { name: 'Formation of Greens' }).click()
+  await page.getByRole('combobox', { name: 'Formação do Greens' }).click()
   await page.getByRole('option', { name: '2-2-2' }).click()
 
   // Mouse: from the players not picked to an empty slot.
   await page.getByRole('button', { name: ana, exact: true }).scrollIntoViewIfNeeded()
   const from = await center(page.getByRole('button', { name: ana, exact: true }))
-  const to = await center(page.getByRole('button', { name: 'Empty FWD slot of Greens' }).first())
+  const to = await center(page.getByRole('button', { name: 'Vaga ATA do Greens' }).first())
   await page.mouse.move(from.x, from.y)
   await page.mouse.down()
   await page.mouse.move(to.x, to.y, { steps: 5 })
   await page.mouse.up()
-  await expect(page.getByRole('button', { name: `${ana}, FWD` })).toBeVisible()
+  await expect(page.getByRole('button', { name: `${ana}, ATA` })).toBeVisible()
 
   // Touch: the same, on the other team's goal.
   const touchFrom = await center(page.getByRole('button', { name: bia, exact: true }))
-  const touchTo = await center(page.getByRole('button', { name: 'Empty GK slot of Whites' }))
+  const touchTo = await center(page.getByRole('button', { name: 'Vaga GOL do Whites' }))
   const cdp = await page.context().newCDPSession(page)
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [touchFrom] })
   const middle = { x: (touchFrom.x + touchTo.x) / 2, y: (touchFrom.y + touchTo.y) / 2 }
@@ -78,19 +78,19 @@ test('an administrator lines the teams up by mouse, touch and tap', async ({ pag
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [point] })
   }
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-  await expect(page.getByRole('button', { name: `${bia}, GK` })).toBeVisible()
+  await expect(page.getByRole('button', { name: `${bia}, GOL` })).toBeVisible()
 
   // Tap a player, then the destination.
   await page.getByRole('button', { name: caio, exact: true }).tap()
-  await page.getByRole('button', { name: 'Move to Whites bench' }).tap()
+  await page.getByRole('button', { name: 'Mover para Banco do Whites' }).tap()
 
-  await page.getByRole('button', { name: 'Save lineup' }).click()
-  await expect(page.getByText('Unsaved lineup')).toBeHidden()
+  await page.getByRole('button', { name: 'Salvar escalação' }).click()
+  await expect(page.getByText('Escalação não salva')).toBeHidden()
 
   await page.reload()
   await page.waitForLoadState('networkidle')
-  await expect(page.getByRole('combobox', { name: 'Formation of Greens' })).toContainText('2-2-2')
-  await expect(page.getByRole('list', { name: 'Greens starters' })).toContainText(ana)
-  await expect(page.getByRole('list', { name: 'Whites starters' })).toContainText(bia)
-  await expect(page.getByRole('region', { name: 'Whites bench' })).toContainText(caio)
+  await expect(page.getByRole('combobox', { name: 'Formação do Greens' })).toContainText('2-2-2')
+  await expect(page.getByRole('list', { name: 'Titulares do Greens' })).toContainText(ana)
+  await expect(page.getByRole('list', { name: 'Titulares do Whites' })).toContainText(bia)
+  await expect(page.getByRole('region', { name: 'Banco do Whites' })).toContainText(caio)
 })

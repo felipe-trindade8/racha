@@ -35,7 +35,7 @@ describe('AbsenceWarnings', () => {
     fetchAbsenceWarnings.mockResolvedValue([makePlayer(1, 'Ana'), makePlayer(2, 'Beatriz', 'Bia')])
     const wrapper = await mountSuspended(AbsenceWarnings)
 
-    expect(wrapper.text()).toContain('Missed the last 4 matches without notice')
+    expect(wrapper.text()).toContain('Faltaram às últimas 4 partidas sem avisar')
     expect(wrapper.findAll('a').map((link) => [link.text(), link.attributes('href')])).toEqual([
       ['Ana', '/admin/players/1/edit'],
       ['Bia', '/admin/players/2/edit'],

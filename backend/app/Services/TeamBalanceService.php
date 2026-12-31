@@ -49,7 +49,7 @@ class TeamBalanceService
     {
         if ($match->status !== GameMatchStatusEnum::Planned) {
             throw ValidationException::withMessages([
-                'status' => 'Teams cannot be generated for a finished or cancelled match.',
+                'status' => __('Teams cannot be generated for a finished or cancelled match.'),
             ]);
         }
 
@@ -57,7 +57,7 @@ class TeamBalanceService
 
         if ($players->count() < self::MINIMUM_PLAYERS) {
             throw ValidationException::withMessages([
-                'players' => 'At least two available players are needed to generate the teams.',
+                'players' => __('At least two available players are needed to generate the teams.'),
             ]);
         }
 

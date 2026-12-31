@@ -22,8 +22,8 @@ describe('PlayerCard', () => {
 
     expect(wrapper.text()).toContain('Marcos Cafu')
     expect(wrapper.text()).toContain('DEF')
-    expect(wrapper.text()).toContain('Guest')
-    expect(wrapper.find('[aria-label="Rating 5"]').exists()).toBe(false)
+    expect(wrapper.text()).toContain('Convidado')
+    expect(wrapper.find('[aria-label="Nota 5"]').exists()).toBe(false)
     expect(wrapper.find('dl').exists()).toBe(false)
   })
 
@@ -31,7 +31,7 @@ describe('PlayerCard', () => {
     const stats = { matches: 4, wins: 2, draws: 1, losses: 1, averageRating: null }
     const wrapper = await mountSuspended(PlayerCard, { props: { player, stats, showRating: true } })
 
-    expect(wrapper.find('[aria-label="Rating 5"]').exists()).toBe(true)
+    expect(wrapper.find('[aria-label="Nota 5"]').exists()).toBe(true)
     expect(wrapper.findAll('dd').map((value) => value.text())).toEqual(['4', '2', '1', '1', '–'])
   })
 })

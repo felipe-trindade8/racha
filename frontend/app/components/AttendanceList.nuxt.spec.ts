@@ -50,7 +50,7 @@ describe('AttendanceList', () => {
     })
 
     const rows = wrapper.findAll('li').map((item) => item.text())
-    expect(rows[0]).toContain('Overdue fee')
+    expect(rows[0]).toContain('Mensalidade atrasada')
     expect(rows.slice(1)).toEqual(['Bia', 'Caio'])
   })
 
@@ -66,8 +66,8 @@ describe('AttendanceList', () => {
     })
 
     const rows = wrapper.findAll('li').map((item) => item.text())
-    expect(rows[0]).toContain('Late')
-    expect(rows[1]).toContain('No-show')
+    expect(rows[0]).toContain('Atrasado')
+    expect(rows[1]).toContain('Faltou')
     expect(rows[2]).toBe('Caio')
     expect(wrapper.findAllComponents(USelect)).toHaveLength(0)
   })
@@ -82,7 +82,7 @@ describe('AttendanceList', () => {
     // USelect is generic, which the test utils do not type as a component.
     const selects = wrapper.findAllComponents(USelect) as unknown as VueWrapper[]
     const arrivals = selects.filter((s) =>
-      String(s.vm.$attrs['aria-label']).startsWith('Arrival of'),
+      String(s.vm.$attrs['aria-label']).startsWith('Chegada de'),
     )
     expect(arrivals).toHaveLength(1)
     arrivals[0]!.vm.$emit('update:modelValue', AttendanceArrival.Late)
@@ -100,7 +100,7 @@ describe('AttendanceList', () => {
     expect(wrapper.get('[aria-labelledby="attendance-unanswered"] li').text()).toContain('Bia')
     const answerOf = (name: string) =>
       (wrapper.findAllComponents(USelect) as unknown as VueWrapper[]).find(
-        (s) => s.vm.$attrs['aria-label'] === `Answer of ${name}`,
+        (s) => s.vm.$attrs['aria-label'] === `Resposta de ${name}`,
       )!
     answerOf('Bia').vm.$emit('update:modelValue', AttendanceStatus.Available)
     answerOf('Ana').vm.$emit('update:modelValue', AttendanceStatus.Missing)
@@ -116,7 +116,7 @@ describe('AttendanceList', () => {
       props: { attendances: [], unanswered: [makeAttendance(1, 'Ana').player] },
     })
 
-    expect(wrapper.text()).toBe('No confirmations yet.')
+    expect(wrapper.text()).toBe('Ninguém confirmou ainda.')
   })
 
   it('flags guests among the answers and the unanswered', async () => {
@@ -130,7 +130,7 @@ describe('AttendanceList', () => {
       },
     })
 
-    const rows = wrapper.findAll('li').map((item) => item.text().includes('Guest'))
+    const rows = wrapper.findAll('li').map((item) => item.text().includes('Convidado'))
     expect(rows).toEqual([true, true, false])
   })
 })

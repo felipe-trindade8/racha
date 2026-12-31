@@ -8,6 +8,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -32,7 +33,17 @@ return Application::configure(basePath: dirname(__DIR__))
         // the standard error envelope with an explicit message.
         $exceptions->render(function (NotFoundHttpException|ModelNotFoundException $e, Request $request): ?JsonResponse {
             return $request->is('api/*')
-                ? ApiResponse::error('Resource not found.', status: 404)
+                ? ApiResponse::error(__('Resource not found.'), status: 404)
                 : null;
+        });
+
+        // The framework's own messages, such as "Unauthenticated.", are in
+        // English; translate them on their way out.
+        $exceptions->respond(function (Response $response): Response {
+            if ($response instanceof JsonResponse && is_string($message = $response->getData(true)['message'] ?? null)) {
+                $response->setData([...$response->getData(true), 'message' => __($message)]);
+            }
+
+            return $response;
         });
     })->create();

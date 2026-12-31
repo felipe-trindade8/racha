@@ -87,7 +87,7 @@ describe('ScoreForm', () => {
     await flushPromises()
 
     expect(wrapper.emitted('submit')).toBeFalsy()
-    expect(wrapper.text()).toContain('Result is required.')
+    expect(wrapper.text()).toContain('Informe o placar.')
   })
 
   it('builds a payload with both results and only the chosen ratings', async () => {

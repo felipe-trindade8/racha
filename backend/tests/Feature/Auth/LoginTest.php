@@ -43,7 +43,7 @@ it('returns 401 in the standard envelope for invalid credentials', function (): 
         'password' => 'wrong-password',
     ])
         ->assertStatus(401)
-        ->assertExactJson(['message' => 'Invalid credentials.']);
+        ->assertExactJson(['message' => 'E-mail ou senha incorretos.']);
 });
 
 it('returns 401 for an unknown email', function (): void {
@@ -52,7 +52,7 @@ it('returns 401 for an unknown email', function (): void {
         'password' => 'secret-password',
     ])
         ->assertStatus(401)
-        ->assertExactJson(['message' => 'Invalid credentials.']);
+        ->assertExactJson(['message' => 'E-mail ou senha incorretos.']);
 });
 
 it('returns 422 with field errors when credentials are missing', function (): void {

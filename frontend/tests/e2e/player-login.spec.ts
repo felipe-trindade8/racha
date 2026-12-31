@@ -9,14 +9,14 @@ async function login(page: Page, email: string, password: string) {
   await page.goto('/login')
   await page.waitForLoadState('networkidle')
 
-  await page.getByLabel('Email').fill(email)
-  await page.getByLabel('Password').fill(password)
-  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByLabel('E-mail').fill(email)
+  await page.getByLabel('Senha').fill(password)
+  await page.getByRole('button', { name: 'Entrar' }).click()
   await expect(page).toHaveURL(/\/$/)
 }
 
 async function logout(page: Page) {
-  await page.getByRole('button', { name: 'Logout' }).click()
+  await page.getByRole('button', { name: 'Sair' }).click()
   await expect(page).toHaveURL(/\/login$/)
 }
 
@@ -29,20 +29,20 @@ test('an administrator creates a login and the player signs in and changes the p
   await login(page, ADMIN_EMAIL, ADMIN_PASSWORD)
   await page.goto('/admin/players/1/edit')
   await page.waitForLoadState('networkidle')
-  await page.getByLabel('Email').fill(email)
-  await page.getByLabel('Password').fill('first-pass')
-  await page.getByRole('button', { name: /Create login|Save login/ }).click()
-  await expect(page.getByText('Login saved.')).toBeVisible()
+  await page.getByLabel('E-mail').fill(email)
+  await page.getByLabel('Senha').fill('first-pass')
+  await page.getByRole('button', { name: /Criar acesso|Salvar acesso/ }).click()
+  await expect(page.getByText('Acesso salvo.')).toBeVisible()
   await logout(page)
 
   await login(page, email, 'first-pass')
   await page.goto('/profile')
   await page.waitForLoadState('networkidle')
-  await page.getByLabel('Current password').fill('first-pass')
-  await page.getByLabel('New password', { exact: true }).fill('second-pass')
-  await page.getByLabel('Confirm new password').fill('second-pass')
-  await page.getByRole('button', { name: 'Change password' }).click()
-  await expect(page.getByText('Password changed.')).toBeVisible()
+  await page.getByLabel('Senha atual').fill('first-pass')
+  await page.getByLabel('Nova senha', { exact: true }).fill('second-pass')
+  await page.getByLabel('Confirme a nova senha').fill('second-pass')
+  await page.getByRole('button', { name: 'Alterar senha' }).click()
+  await expect(page.getByText('Senha alterada.')).toBeVisible()
   await logout(page)
 
   await login(page, email, 'second-pass')

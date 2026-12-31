@@ -17,9 +17,9 @@ const { summary, loading, error, fetchSummary } = useFinances()
 const statusFilter = ref<CashFlowStatus>(CashFlowStatus.Paid)
 
 const statusItems = [
-  { label: 'Paid', value: CashFlowStatus.Paid },
-  { label: 'Open', value: CashFlowStatus.Open },
-  { label: 'All', value: CashFlowStatus.All },
+  { label: 'Pagos', value: CashFlowStatus.Paid },
+  { label: 'Em aberto', value: CashFlowStatus.Open },
+  { label: 'Todos', value: CashFlowStatus.All },
 ]
 
 /** Refetch the summary; errors are surfaced through the composable's `error`. */
@@ -47,9 +47,9 @@ const hasMonthly = computed(() => (summary.value?.monthly.length ?? 0) > 0)
         icon="i-lucide-arrow-left"
         color="neutral"
         variant="ghost"
-        aria-label="Back to finances"
+        aria-label="Voltar para as finanças"
       />
-      <h1 class="text-2xl font-semibold text-default">Cash flow</h1>
+      <h1 class="text-2xl font-semibold text-default">Fluxo de caixa</h1>
       <USelect v-model="statusFilter" :items="statusItems" class="ms-auto w-32" />
     </div>
 
@@ -68,45 +68,43 @@ const hasMonthly = computed(() => (summary.value?.monthly.length ?? 0) > 0)
 
     <template v-else-if="summary">
       <UCard>
-        <p class="text-sm text-muted">Balance</p>
+        <p class="text-sm text-muted">Saldo</p>
         <p
           class="mt-1 text-3xl font-semibold tabular-nums"
           :class="isPositive ? 'text-success' : 'text-error'"
         >
-          {{ summary.totals.balance }}
+          {{ formatMoney(summary.totals.balance) }}
         </p>
       </UCard>
 
       <div class="grid grid-cols-2 gap-4">
         <UCard>
-          <p class="text-sm text-muted">Income</p>
+          <p class="text-sm text-muted">Receitas</p>
           <p class="mt-1 text-xl font-semibold tabular-nums text-success">
-            {{ summary.totals.income }}
+            {{ formatMoney(summary.totals.income) }}
           </p>
         </UCard>
         <UCard>
-          <p class="text-sm text-muted">Expense</p>
+          <p class="text-sm text-muted">Despesas</p>
           <p class="mt-1 text-xl font-semibold tabular-nums text-error">
-            {{ summary.totals.expense }}
+            {{ formatMoney(summary.totals.expense) }}
           </p>
         </UCard>
       </div>
 
       <UCard>
-        <p class="mb-3 font-medium text-default">Monthly breakdown</p>
+        <p class="mb-3 font-medium text-default">Mês a mês</p>
 
-        <p v-if="!hasMonthly" class="py-6 text-center text-muted">
-          No transactions for this period.
-        </p>
+        <p v-if="!hasMonthly" class="py-6 text-center text-muted">Nenhum lançamento no período.</p>
 
         <div v-else class="overflow-x-auto">
           <table class="w-full text-sm">
             <thead>
               <tr class="border-b border-default text-left text-muted">
-                <th class="py-2 pe-3 font-medium">Month</th>
-                <th class="py-2 pe-3 text-right font-medium">Income</th>
-                <th class="py-2 pe-3 text-right font-medium">Expense</th>
-                <th class="py-2 text-right font-medium">Balance</th>
+                <th class="py-2 pe-3 font-medium">Mês</th>
+                <th class="py-2 pe-3 text-right font-medium">Receitas</th>
+                <th class="py-2 pe-3 text-right font-medium">Despesas</th>
+                <th class="py-2 text-right font-medium">Saldo</th>
               </tr>
             </thead>
             <tbody>
@@ -115,14 +113,18 @@ const hasMonthly = computed(() => (summary.value?.monthly.length ?? 0) > 0)
                 :key="month.month"
                 class="border-b border-default/50 last:border-0"
               >
-                <td class="py-2 pe-3 text-default">{{ month.month }}</td>
-                <td class="py-2 pe-3 text-right tabular-nums text-success">{{ month.income }}</td>
-                <td class="py-2 pe-3 text-right tabular-nums text-error">{{ month.expense }}</td>
+                <td class="py-2 pe-3 text-default">{{ formatMonth(month.month) }}</td>
+                <td class="py-2 pe-3 text-right tabular-nums text-success">
+                  {{ formatMoney(month.income) }}
+                </td>
+                <td class="py-2 pe-3 text-right tabular-nums text-error">
+                  {{ formatMoney(month.expense) }}
+                </td>
                 <td
                   class="py-2 text-right font-medium tabular-nums"
                   :class="Number(month.balance) >= 0 ? 'text-success' : 'text-error'"
                 >
-                  {{ month.balance }}
+                  {{ formatMoney(month.balance) }}
                 </td>
               </tr>
             </tbody>

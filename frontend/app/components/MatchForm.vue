@@ -30,7 +30,7 @@ const props = withDefaults(
   }>(),
   {
     submitting: false,
-    submitLabel: 'Create match',
+    submitLabel: 'Criar partida',
     serverError: null,
     validationErrors: null,
   },
@@ -72,8 +72,8 @@ function nextSaturday(): string {
 const state = reactive<FormState>({
   date: nextSaturday(),
   teams: [
-    { teamName: 'Blue', roster: [] },
-    { teamName: 'Red', roster: [] },
+    { teamName: 'Azul', roster: [] },
+    { teamName: 'Vermelho', roster: [] },
   ],
 })
 
@@ -85,7 +85,7 @@ const form = useTemplateRef('form')
 
 const positionItems = computed(() =>
   positions.value.map((position) => ({
-    label: `${position.code} — ${position.name}`,
+    label: `${positionLabel(position.code)} — ${position.name}`,
     value: position.id,
   })),
 )
@@ -120,10 +120,10 @@ function removePlayer(teamIndex: number, rosterIndex: number) {
 
 function validate(state: FormState): FormError[] {
   const errors: FormError[] = []
-  if (!state.date) errors.push({ name: 'date', message: 'Date is required.' })
+  if (!state.date) errors.push({ name: 'date', message: 'Informe a data.' })
   state.teams.forEach((team, index) => {
     if (!team.teamName.trim()) {
-      errors.push({ name: `teams.${index}.team_name`, message: 'Team name is required.' })
+      errors.push({ name: `teams.${index}.team_name`, message: 'Informe o nome do time.' })
     }
   })
   return errors
@@ -174,22 +174,27 @@ function onSubmit(event: FormSubmitEvent<FormState>) {
       :title="serverError"
     />
 
-    <UFormField name="date" label="Date">
+    <UFormField name="date" label="Data">
       <UInput v-model="state.date" type="date" class="w-full sm:w-48" />
     </UFormField>
 
     <div class="flex flex-col gap-6 lg:flex-row">
       <UCard v-for="(team, teamIndex) in state.teams" :key="teamIndex" class="flex-1">
         <template #header>
-          <UFormField :name="`teams.${teamIndex}.team_name`" :label="`Team ${teamIndex + 1} name`">
-            <UInput v-model="team.teamName" :placeholder="`Team ${teamIndex + 1}`" class="w-full" />
+          <UFormField
+            :name="`teams.${teamIndex}.team_name`"
+            :label="`Nome do time ${teamIndex + 1}`"
+          >
+            <UInput v-model="team.teamName" :placeholder="`Time ${teamIndex + 1}`" class="w-full" />
           </UFormField>
         </template>
 
         <div class="flex flex-col gap-3">
-          <p class="text-sm font-medium text-default">Roster</p>
+          <p class="text-sm font-medium text-default">Elenco</p>
 
-          <p v-if="team.roster.length === 0" class="text-sm text-muted">No players assigned yet.</p>
+          <p v-if="team.roster.length === 0" class="text-sm text-muted">
+            Nenhum jogador no time ainda.
+          </p>
 
           <ul v-else class="flex flex-col gap-3">
             <li
@@ -206,7 +211,7 @@ function onSubmit(event: FormSubmitEvent<FormState>) {
                   color="neutral"
                   variant="ghost"
                   size="xs"
-                  :aria-label="`Remove ${playerName(entry.playerId)}`"
+                  :aria-label="`Remover ${playerName(entry.playerId)}`"
                   @click="removePlayer(teamIndex, rosterIndex)"
                 />
               </div>
@@ -215,14 +220,14 @@ function onSubmit(event: FormSubmitEvent<FormState>) {
                   v-model="entry.positionId"
                   :items="positionItems"
                   value-key="value"
-                  placeholder="Position"
+                  placeholder="Posição"
                   class="w-full sm:w-48"
-                  :aria-label="`Position for ${playerName(entry.playerId)}`"
+                  :aria-label="`Posição de ${playerName(entry.playerId)}`"
                 />
                 <USwitch
                   v-model="entry.isStarter"
-                  label="Starter"
-                  :aria-label="`Starter for ${playerName(entry.playerId)}`"
+                  label="Titular"
+                  :aria-label="`Titular: ${playerName(entry.playerId)}`"
                 />
               </div>
             </li>
@@ -233,8 +238,8 @@ function onSubmit(event: FormSubmitEvent<FormState>) {
             :items="availableItems"
             value-key="value"
             icon="i-lucide-user-plus"
-            placeholder="Add player"
-            :aria-label="`Add player to team ${teamIndex + 1}`"
+            placeholder="Adicionar jogador"
+            :aria-label="`Adicionar jogador ao time ${teamIndex + 1}`"
             class="w-full"
             @update:model-value="(value) => addPlayer(teamIndex, value as number | undefined)"
           />

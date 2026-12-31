@@ -17,7 +17,7 @@ async function onLogout() {
           color="neutral"
           variant="ghost"
           icon="i-lucide-log-out"
-          label="Logout"
+          label="Sair"
           @click="onLogout"
         />
       </div>

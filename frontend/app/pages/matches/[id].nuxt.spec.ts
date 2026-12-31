@@ -102,7 +102,7 @@ const bia = makePlayer(2, 'Bia')
 const caio = makePlayer(3, 'Caio')
 
 function generateButton(wrapper: VueWrapper) {
-  return wrapper.findAll('button').find((button) => button.text() === 'Generate balanced teams')
+  return wrapper.findAll('button').find((button) => button.text() === 'Gerar times equilibrados')
 }
 
 describe('match detail page', () => {
@@ -127,7 +127,7 @@ describe('match detail page', () => {
     expect(fetchList).toHaveBeenCalledWith({ per_page: 100 })
     expect(wrapper.findComponent(MatchScoreboard).text()).toContain('Reds')
     expect(wrapper.findComponent(MatchScoreboard).text()).toContain('Blues')
-    expect(wrapper.text()).toContain('No confirmations yet.')
+    expect(wrapper.text()).toContain('Ninguém confirmou ainda.')
   })
 
   it('groups the confirmation list by status', async () => {
@@ -245,9 +245,9 @@ describe('match detail page', () => {
     await flushPromises()
 
     expect(generateTeams).toHaveBeenCalledWith(7)
-    expect(wrapper.get('[aria-label="Reds bench"]').text()).toContain('Ana')
-    expect(wrapper.text()).toContain('avg 3.0')
-    expect(wrapper.get('[aria-label="Blues bench"]').text()).toContain('Bia')
+    expect(wrapper.get('[aria-label="Banco do Reds"]').text()).toContain('Ana')
+    expect(wrapper.text()).toContain('média 3,0')
+    expect(wrapper.get('[aria-label="Banco do Blues"]').text()).toContain('Bia')
   })
 
   it('surfaces an error when the teams cannot be generated', async () => {
@@ -279,28 +279,28 @@ describe('match detail page', () => {
     const wrapper = await mountSuspended(MatchPage)
     const button = (label: string) => wrapper.findAll('button').find((b) => b.text() === label)
 
-    await button('Cancel match')!.trigger('click')
+    await button('Cancelar partida')!.trigger('click')
     await flushPromises()
 
     expect(cancel).toHaveBeenCalledWith(7)
-    expect(wrapper.text()).toContain('cancelled')
+    expect(wrapper.text()).toContain('Cancelada')
     expect(wrapper.findComponent(AttendanceConfirm).exists()).toBe(false)
     expect(generateButton(wrapper)).toBeUndefined()
     expect(wrapper.find('a[href="/admin/matches/7/score"]').exists()).toBe(false)
 
-    await button('Reopen match')!.trigger('click')
+    await button('Reabrir partida')!.trigger('click')
     await flushPromises()
 
     expect(reopen).toHaveBeenCalledWith(7)
-    expect(button('Cancel match')).toBeDefined()
+    expect(button('Cancelar partida')).toBeDefined()
   })
 
   it('does not offer cancelling to players or on a finished match', async () => {
-    expect((await mountSuspended(MatchPage)).text()).not.toContain('Cancel match')
+    expect((await mountSuspended(MatchPage)).text()).not.toContain('Cancelar partida')
 
     isAdmin.value = true
     fetchMatch.mockResolvedValue(makeMatch(MatchStatus.Finished))
-    expect((await mountSuspended(MatchPage)).text()).not.toContain('Cancel match')
+    expect((await mountSuspended(MatchPage)).text()).not.toContain('Cancelar partida')
   })
 
   it('links only administrators to the score page', async () => {
@@ -310,7 +310,7 @@ describe('match detail page', () => {
 
     isAdmin.value = true
     const asAdmin = await mountSuspended(MatchPage)
-    expect(asAdmin.get('a[href="/admin/matches/7/score"]').text()).toBe('Correct score')
+    expect(asAdmin.get('a[href="/admin/matches/7/score"]').text()).toBe('Corrigir placar')
   })
 
   it('surfaces a load error', async () => {

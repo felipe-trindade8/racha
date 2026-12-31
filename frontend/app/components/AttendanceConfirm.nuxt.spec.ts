@@ -17,7 +17,7 @@ describe('AttendanceConfirm', () => {
     })
 
     const pressed = wrapper.findAll('[aria-pressed="true"]')
-    expect(pressed.map((button) => button.text())).toEqual(['Injured'])
+    expect(pressed.map((button) => button.text())).toEqual(['Lesionado'])
   })
 
   it('emits the status of each option', async () => {

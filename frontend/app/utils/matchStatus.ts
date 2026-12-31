@@ -6,3 +6,9 @@ export const matchStatusColor = {
   [MatchStatus.Finished]: 'success',
   [MatchStatus.Cancelled]: 'neutral',
 } as const satisfies Record<MatchStatus, string>
+
+export const matchStatusLabel = {
+  [MatchStatus.Planned]: 'Agendada',
+  [MatchStatus.Finished]: 'Encerrada',
+  [MatchStatus.Cancelled]: 'Cancelada',
+} as const satisfies Record<MatchStatus, string>

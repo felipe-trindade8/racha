@@ -62,7 +62,7 @@ class RecordGameMatchScoreRequest extends FormRequest
             if ($match instanceof GameMatch && $match->status !== GameMatchStatusEnum::Planned) {
                 $validator->errors()->add(
                     'status',
-                    'A finished or cancelled match cannot be scored. Reopen it before scoring.',
+                    __('A finished or cancelled match cannot be scored. Reopen it before scoring.'),
                 );
             }
         });

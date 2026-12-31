@@ -16,6 +16,6 @@ class LogoutController extends Controller
     {
         $this->authService->logout($request->user());
 
-        return ApiResponse::success(['message' => 'Logged out.']);
+        return ApiResponse::success(['message' => __('Logged out.')]);
     }
 }

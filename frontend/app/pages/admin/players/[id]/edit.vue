@@ -74,9 +74,9 @@ async function onSaveLogin(payload: PlayerLoginPayload) {
         icon="i-lucide-arrow-left"
         color="neutral"
         variant="ghost"
-        aria-label="Back to players"
+        aria-label="Voltar para os jogadores"
       />
-      <h1 class="text-2xl font-semibold text-default">Edit player</h1>
+      <h1 class="text-2xl font-semibold text-default">Editar jogador</h1>
     </div>
 
     <UAlert
@@ -92,7 +92,7 @@ async function onSaveLogin(payload: PlayerLoginPayload) {
 
       <PlayerForm
         :initial-values="player"
-        submit-label="Save changes"
+        submit-label="Salvar alterações"
         :submitting="loading"
         :server-error="serverError"
         :validation-errors="validationErrors"
@@ -102,13 +102,13 @@ async function onSaveLogin(payload: PlayerLoginPayload) {
       <USeparator />
 
       <section class="flex flex-col gap-4" aria-labelledby="login-heading">
-        <h2 id="login-heading" class="text-lg font-semibold text-default">Login</h2>
+        <h2 id="login-heading" class="text-lg font-semibold text-default">Acesso</h2>
         <UAlert
           v-if="loginSaved"
           color="success"
           variant="subtle"
           icon="i-lucide-circle-check"
-          title="Login saved."
+          title="Acesso salvo."
         />
         <PlayerLoginForm
           :login="login"

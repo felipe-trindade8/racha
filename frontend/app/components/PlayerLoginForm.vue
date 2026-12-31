@@ -32,9 +32,9 @@ const form = useTemplateRef('form')
 
 function validate(state: FormState): FormError[] {
   const errors: FormError[] = []
-  if (!state.email.trim()) errors.push({ name: 'email', message: 'Email is required.' })
+  if (!state.email.trim()) errors.push({ name: 'email', message: 'Informe o e-mail.' })
   if (!props.login && !state.password) {
-    errors.push({ name: 'password', message: 'Password is required.' })
+    errors.push({ name: 'password', message: 'Informe a senha.' })
   }
   return errors
 }
@@ -84,17 +84,17 @@ function onSubmit(event: FormSubmitEvent<FormState>) {
       :title="error.message"
     />
 
-    <UFormField name="email" label="Email">
+    <UFormField name="email" label="E-mail">
       <UInput v-model="state.email" type="email" autocomplete="off" class="w-full" />
     </UFormField>
 
     <UFormField
       name="password"
-      label="Password"
+      label="Senha"
       :help="
         login
-          ? 'Leave blank to keep the current password. Changing it signs the player out.'
-          : 'At least 8 characters. The player can change it in their profile.'
+          ? 'Deixe em branco para manter a senha atual. Ao trocar a senha, o jogador precisa entrar de novo.'
+          : 'Pelo menos 8 caracteres. O jogador pode trocar a senha no próprio perfil.'
       "
     >
       <UInput v-model="state.password" type="password" autocomplete="new-password" class="w-full" />
@@ -102,7 +102,7 @@ function onSubmit(event: FormSubmitEvent<FormState>) {
 
     <UButton
       type="submit"
-      :label="login ? 'Save login' : 'Create login'"
+      :label="login ? 'Salvar acesso' : 'Criar acesso'"
       :loading="submitting"
       class="w-fit"
     />

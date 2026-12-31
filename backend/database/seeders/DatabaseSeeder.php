@@ -18,7 +18,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         User::factory()->administrator()->create([
-            'name' => 'Administrator',
+            'name' => 'Administrador',
             'email' => 'admin@example.com',
         ]);
 
@@ -39,7 +39,7 @@ class DatabaseSeeder extends Seeder
         $player = Player::factory()->create(['name' => 'Seeded Player']);
 
         User::factory()->create([
-            'name' => 'Player',
+            'name' => 'Jogador',
             'email' => 'player@example.com',
             'player_id' => $player->id,
         ]);

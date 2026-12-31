@@ -30,9 +30,9 @@ const emit = defineEmits<{
 }>()
 
 const arrivals = [
-  { label: 'On time', value: AttendanceArrival.OnTime },
-  { label: 'Late', value: AttendanceArrival.Late },
-  { label: 'No-show', value: AttendanceArrival.Absent },
+  { label: 'No horário', value: AttendanceArrival.OnTime },
+  { label: 'Atrasado', value: AttendanceArrival.Late },
+  { label: 'Faltou', value: AttendanceArrival.Absent },
 ]
 
 function arrivalLabel(arrival: AttendanceArrival) {
@@ -40,9 +40,9 @@ function arrivalLabel(arrival: AttendanceArrival) {
 }
 
 const sections = [
-  { status: AttendanceStatus.Available, label: 'Available', color: 'success' },
-  { status: AttendanceStatus.Injured, label: 'Injured', color: 'warning' },
-  { status: AttendanceStatus.Missing, label: "Can't make it", color: 'neutral' },
+  { status: AttendanceStatus.Available, label: 'Disponível', color: 'success' },
+  { status: AttendanceStatus.Injured, label: 'Lesionado', color: 'warning' },
+  { status: AttendanceStatus.Missing, label: 'Não vai', color: 'neutral' },
 ] as const
 
 const answers = sections.map(({ status, label }) => ({ label, value: status }))
@@ -65,7 +65,7 @@ const groups = computed(() =>
       class="flex flex-col gap-2"
     >
       <div class="flex items-center gap-2">
-        <h3 id="attendance-unanswered" class="font-medium text-default">No answer</h3>
+        <h3 id="attendance-unanswered" class="font-medium text-default">Sem resposta</h3>
         <UBadge color="neutral" variant="subtle">{{ unanswered.length }}</UBadge>
       </div>
       <ul class="divide-y divide-default rounded-lg border border-default">
@@ -79,15 +79,15 @@ const groups = computed(() =>
             <span v-if="player.nickname" class="text-sm text-muted">({{ player.nickname }})</span>
           </span>
           <span class="flex shrink-0 items-center gap-2">
-            <UBadge v-if="player.isGuest" color="info" variant="subtle">Guest</UBadge>
+            <UBadge v-if="player.isGuest" color="info" variant="subtle">Convidado</UBadge>
             <USelect
               :model-value="undefined"
               :items="answers"
               :disabled="saving"
-              placeholder="Answer"
+              placeholder="Resposta"
               size="sm"
               class="w-32 shrink-0"
-              :aria-label="`Answer of ${player.name}`"
+              :aria-label="`Resposta de ${player.name}`"
               @update:model-value="emit('answer', player, $event)"
             />
           </span>
@@ -95,7 +95,7 @@ const groups = computed(() =>
       </ul>
     </section>
 
-    <p v-if="groups.length === 0" class="py-8 text-center text-muted">No confirmations yet.</p>
+    <p v-if="groups.length === 0" class="py-8 text-center text-muted">Ninguém confirmou ainda.</p>
 
     <section
       v-for="group in groups"
@@ -122,8 +122,12 @@ const groups = computed(() =>
             </span>
           </span>
           <span class="flex shrink-0 items-center gap-2">
-            <UBadge v-if="attendance.player.isGuest" color="info" variant="subtle">Guest</UBadge>
-            <UBadge v-if="attendance.isOverdue" color="error" variant="subtle">Overdue fee</UBadge>
+            <UBadge v-if="attendance.player.isGuest" color="info" variant="subtle"
+              >Convidado</UBadge
+            >
+            <UBadge v-if="attendance.isOverdue" color="error" variant="subtle"
+              >Mensalidade atrasada</UBadge
+            >
             <USelect
               v-if="editable"
               :model-value="attendance.status"
@@ -131,7 +135,7 @@ const groups = computed(() =>
               :disabled="saving"
               size="sm"
               class="w-32"
-              :aria-label="`Answer of ${attendance.player.name}`"
+              :aria-label="`Resposta de ${attendance.player.name}`"
               @update:model-value="emit('answer', attendance.player, $event)"
             />
             <template v-if="group.status === AttendanceStatus.Available">
@@ -142,7 +146,7 @@ const groups = computed(() =>
                 :disabled="saving"
                 size="sm"
                 class="w-28"
-                :aria-label="`Arrival of ${attendance.player.name}`"
+                :aria-label="`Chegada de ${attendance.player.name}`"
                 @update:model-value="emit('arrival', attendance, $event)"
               />
               <UBadge

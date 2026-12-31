@@ -27,11 +27,15 @@ const statusBadgeColor: Record<PlayerStatus, 'success' | 'warning' | 'neutral'> 
 const numbers = computed(() =>
   props.stats
     ? [
-        { label: 'Matches', value: props.stats.matches },
-        { label: 'Wins', value: props.stats.wins },
-        { label: 'Draws', value: props.stats.draws },
-        { label: 'Losses', value: props.stats.losses },
-        { label: 'Average', value: props.stats.averageRating?.toFixed(1) ?? '–' },
+        { label: 'Jogos', value: props.stats.matches },
+        { label: 'Vitórias', value: props.stats.wins },
+        { label: 'Empates', value: props.stats.draws },
+        { label: 'Derrotas', value: props.stats.losses },
+        {
+          label: 'Média',
+          value:
+            props.stats.averageRating === null ? '–' : formatDecimal(props.stats.averageRating),
+        },
       ]
     : [],
 )
@@ -44,7 +48,7 @@ const numbers = computed(() =>
         <span
           v-if="showRating"
           class="text-3xl leading-none font-bold tabular-nums"
-          :aria-label="`Rating ${player.rating}`"
+          :aria-label="`Nota ${player.rating}`"
           role="img"
         >
           {{ player.rating }}
@@ -66,12 +70,12 @@ const numbers = computed(() =>
             :title="position.name"
             class="rounded bg-white/15 px-1.5 text-xs leading-5 font-semibold"
           >
-            {{ position.code }}
+            {{ positionLabel(position.code) }}
           </span>
           <UBadge :color="statusBadgeColor[player.status]" variant="solid" size="sm">
-            {{ player.status }}
+            {{ playerStatusLabel[player.status] }}
           </UBadge>
-          <UBadge v-if="player.isGuest" color="info" variant="solid" size="sm">Guest</UBadge>
+          <UBadge v-if="player.isGuest" color="info" variant="solid" size="sm">Convidado</UBadge>
         </div>
       </div>
 

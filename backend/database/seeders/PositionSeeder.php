@@ -13,10 +13,10 @@ class PositionSeeder extends Seeder
      * @var list<array{code: string, name: string}>
      */
     private const POSITIONS = [
-        ['code' => 'GK', 'name' => 'Goalkeeper'],
-        ['code' => 'DEF', 'name' => 'Defender'],
-        ['code' => 'MID', 'name' => 'Midfielder'],
-        ['code' => 'FWD', 'name' => 'Forward'],
+        ['code' => 'GK', 'name' => 'Goleiro'],
+        ['code' => 'DEF', 'name' => 'Defensor'],
+        ['code' => 'MID', 'name' => 'Meio-campista'],
+        ['code' => 'FWD', 'name' => 'Atacante'],
     ];
 
     /**

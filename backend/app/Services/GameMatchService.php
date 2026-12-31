@@ -194,7 +194,7 @@ class GameMatchService
     {
         if ($match->status !== GameMatchStatusEnum::Planned) {
             throw ValidationException::withMessages([
-                'status' => 'Only a planned match can be cancelled.',
+                'status' => __('Only a planned match can be cancelled.'),
             ]);
         }
 
@@ -218,7 +218,7 @@ class GameMatchService
     {
         if ($match->status === GameMatchStatusEnum::Planned) {
             throw ValidationException::withMessages([
-                'status' => 'Only a finished or cancelled match can be reopened.',
+                'status' => __('Only a finished or cancelled match can be reopened.'),
             ]);
         }
 
@@ -241,7 +241,7 @@ class GameMatchService
     {
         if (count($teams) !== 2) {
             throw ValidationException::withMessages([
-                'teams' => 'A match must have exactly two teams.',
+                'teams' => __('A match must have exactly two teams.'),
             ]);
         }
 
@@ -250,7 +250,7 @@ class GameMatchService
 
         if ($playerIds->count() !== $playerIds->unique()->count()) {
             throw ValidationException::withMessages([
-                'players' => 'A player cannot be rostered more than once in a match.',
+                'players' => __('A player cannot be rostered more than once in a match.'),
             ]);
         }
 
@@ -259,7 +259,7 @@ class GameMatchService
 
             if (count($starters) > GameMatchTeam::MAX_STARTERS) {
                 throw ValidationException::withMessages([
-                    'players' => 'A team cannot have more than '.GameMatchTeam::MAX_STARTERS.' starters.',
+                    'players' => __('A team cannot have more than :max starters.', ['max' => GameMatchTeam::MAX_STARTERS]),
                 ]);
             }
         }

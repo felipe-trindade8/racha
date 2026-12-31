@@ -13,6 +13,12 @@ export default defineNuxtConfig({
   },
 
   css: ['~/assets/css/main.css'],
+  app: {
+    head: {
+      title: 'Racha',
+      htmlAttrs: { lang: 'pt-BR' },
+    },
+  },
 
   // Universal (SSR) mode is intentional — see docs/architecture.md.
   ssr: true,

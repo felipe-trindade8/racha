@@ -75,7 +75,7 @@ describe('players list page', () => {
 
     expect(wrapper.text()).toContain('Marcos Cafu')
     expect(wrapper.text()).toContain('Cafu')
-    expect(wrapper.text()).toContain('active')
+    expect(wrapper.text()).toContain('Ativo')
     expect(wrapper.text()).toContain('RB')
   })
 
@@ -85,7 +85,7 @@ describe('players list page', () => {
 
     expect(statsOf).toHaveBeenCalledWith(cafu.id)
     expect(wrapper.get('dl').text()).toContain('12')
-    expect(wrapper.get('dl').text()).toContain('3.5')
+    expect(wrapper.get('dl').text()).toContain('3,5')
   })
 
   it('lists the players even when the numbers cannot be loaded', async () => {
@@ -100,13 +100,13 @@ describe('players list page', () => {
     fetchAbsenceWarnings.mockResolvedValue([cafu])
     const wrapper = await mountSuspended(PlayersPage)
 
-    expect(wrapper.text()).toContain('Missed the last 4 matches without notice')
+    expect(wrapper.text()).toContain('Faltaram às últimas 4 partidas sem avisar')
   })
 
   it('links the create button to the new player page for an administrator', async () => {
     const wrapper = await mountSuspended(PlayersPage)
 
-    const createLink = wrapper.findAll('a').find((a) => a.text().includes('New player'))
+    const createLink = wrapper.findAll('a').find((a) => a.text().includes('Novo jogador'))
     expect(createLink).toBeDefined()
     expect(createLink!.attributes('href')).toBe('/admin/players/new')
   })
@@ -115,14 +115,14 @@ describe('players list page', () => {
     isAdmin.value = false
     const wrapper = await mountSuspended(PlayersPage)
 
-    expect(wrapper.text()).not.toContain('New player')
+    expect(wrapper.text()).not.toContain('Novo jogador')
   })
 
   it('shows an empty state when there are no players', async () => {
     players.value = []
     const wrapper = await mountSuspended(PlayersPage)
 
-    expect(wrapper.text()).toContain('No players found.')
+    expect(wrapper.text()).toContain('Nenhum jogador encontrado.')
   })
 
   it('debounces search input and refetches from the first page', async () => {

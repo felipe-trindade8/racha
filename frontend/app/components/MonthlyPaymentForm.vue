@@ -21,7 +21,7 @@ const props = withDefaults(
   }>(),
   {
     submitting: false,
-    submitLabel: 'Generate',
+    submitLabel: 'Gerar',
     serverError: null,
     validationErrors: null,
   },
@@ -47,9 +47,9 @@ const form = useTemplateRef('form')
 
 function validate(state: FormState): FormError[] {
   const errors: FormError[] = []
-  if (!state.date) errors.push({ name: 'date', message: 'Date is required.' })
+  if (!state.date) errors.push({ name: 'date', message: 'Informe a data.' })
   if (state.amount === undefined || state.amount <= 0) {
-    errors.push({ name: 'amount', message: 'Amount must be greater than zero.' })
+    errors.push({ name: 'amount', message: 'O valor deve ser maior que zero.' })
   }
   return errors
 }
@@ -92,22 +92,23 @@ function onSubmit(event: FormSubmitEvent<FormState>) {
     />
 
     <p class="text-sm text-muted">
-      Generates one open income charge per active player for the date's month, due by its second
-      Saturday. Injured players pay half. Re-running the same month does not create duplicates.
+      Gera uma mensalidade em aberto para cada jogador ativo no mês da data, com vencimento no
+      segundo sábado. Lesionados pagam metade. Gerar o mesmo mês de novo não cria cobranças
+      repetidas.
     </p>
 
     <div class="flex flex-col gap-4 sm:flex-row">
-      <UFormField name="date" label="Date" class="w-full">
+      <UFormField name="date" label="Data" class="w-full">
         <UInput v-model="state.date" type="date" class="w-full" />
       </UFormField>
 
-      <UFormField name="amount" label="Amount per player" class="w-full">
+      <UFormField name="amount" label="Valor por jogador" class="w-full">
         <UInput
           v-model.number="state.amount"
           type="number"
           step="0.01"
           min="0"
-          placeholder="0.00"
+          placeholder="0,00"
           class="w-full"
         />
       </UFormField>

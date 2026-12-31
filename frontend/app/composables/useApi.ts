@@ -32,7 +32,7 @@ export function normalizeApiError(error: unknown): ApiError {
   const message =
     (typeof envelope?.message === 'string' && envelope.message) ||
     (typeof source.message === 'string' && source.message) ||
-    'Unexpected error. Please try again.'
+    'Erro inesperado. Tente de novo.'
 
   const normalized: ApiError = { message }
 

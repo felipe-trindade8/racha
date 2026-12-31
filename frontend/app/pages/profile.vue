@@ -50,14 +50,14 @@ async function onSubmit(payload: PlayerPayload) {
 
 <template>
   <div class="mx-auto flex max-w-2xl flex-col gap-4">
-    <h1 class="text-2xl font-semibold text-default">My profile</h1>
+    <h1 class="text-2xl font-semibold text-default">Meu perfil</h1>
 
     <UAlert
       v-if="playerId === null"
       color="neutral"
       variant="subtle"
       icon="i-lucide-info"
-      title="Your account is not linked to a player yet."
+      title="Sua conta ainda não está ligada a um jogador."
     />
 
     <UAlert
@@ -74,7 +74,7 @@ async function onSubmit(payload: PlayerPayload) {
         color="success"
         variant="subtle"
         icon="i-lucide-circle-check"
-        title="Profile updated."
+        title="Perfil atualizado."
       />
 
       <PlayerCard :player="player" />
@@ -82,7 +82,7 @@ async function onSubmit(payload: PlayerPayload) {
       <PlayerForm
         :initial-values="player"
         restricted
-        submit-label="Save changes"
+        submit-label="Salvar alterações"
         :submitting="loading"
         :server-error="serverError"
         :validation-errors="validationErrors"
@@ -93,7 +93,7 @@ async function onSubmit(payload: PlayerPayload) {
     <USeparator />
 
     <section class="flex flex-col gap-4" aria-labelledby="password-heading">
-      <h2 id="password-heading" class="text-lg font-semibold text-default">Password</h2>
+      <h2 id="password-heading" class="text-lg font-semibold text-default">Senha</h2>
       <ChangePasswordForm />
     </section>
   </div>
